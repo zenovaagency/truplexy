@@ -1,6 +1,7 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, hasCode, type Scope } from '@/lib/api/client';
 import type { AddonQuote, Billing, BillingAddon, BillingInterval, CheckoutPlan, LedgerEntry, Subscription } from '@/lib/api/types';
+import { deviceHeaders } from '@/lib/device';
 import { outcomeUnknown, purchaseKey, releasePurchaseKey } from '@/lib/idempotency';
 import { openCheckout } from '@/lib/paddle';
 import { qk } from '@/lib/query-keys';
@@ -24,7 +25,8 @@ function useSubscriptionState<T>(select: (state: SubscriptionState) => T, enable
   const scope = useScope();
   return useQuery({
     queryKey: qk.tenant(scope, 'billing', 'subscription'),
-    queryFn: ({ signal }) => api<SubscriptionState>('/billing/subscription', { scope, signal }),
+    // The device lets the API tell whether this browser has had a trial.
+    queryFn: async ({ signal }) => api<SubscriptionState>('/billing/subscription', { scope, signal, headers: await deviceHeaders() }),
     select,
     staleTime: 30_000,
     enabled,
@@ -62,7 +64,8 @@ export function useStartCheckout() {
   const refresh = useRefreshPlan();
   return useMutation({
     mutationFn: async (v: { plan: CheckoutPlan; interval: BillingInterval }) => {
-      const create = () => api<{ transaction_id: string }>('/billing/checkout', { method: 'POST', body: v, scope });
+      const headers = await deviceHeaders();
+      const create = () => api<{ transaction_id: string }>('/billing/checkout', { method: 'POST', body: v, scope, headers });
       // Another request (a double click, a second tab) may be setting the
       // checkout up; the API answers CHECKOUT_IN_PROGRESS and shares it once it is.
       const { transaction_id } = await create().catch(async (e: unknown) => {

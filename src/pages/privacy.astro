@@ -96,11 +96,21 @@ const processors: [name: string, role: string, data: string][] = [
     security tooling record when the service is used. We use these to run, bill for and protect the service.
   </p>
 
+  <h3>Free-trial checks</h3>
+  <p>
+    To keep free trials to one per customer, the dashboard keeps a random device identifier in your browser (local
+    storage and a first-party cookie, <code>tpx_did</code>) and works out a fingerprint of the browser (screen, graphics,
+    time zone, installed fonts and how it draws text). When you look at plans or start a checkout, both are sent to us.
+    When a trial starts we also read, from Paddle, the card brand, last four digits and expiry date, or the PayPal
+    account’s email, used for it. We keep only keyed hashes of these, of the billing email and of the device details,
+    never the card number, the address or the identifiers themselves, and use them only to recognise a repeat trial.
+  </p>
+
   <h2 id="use">How we use it</h2>
   <ul>
     <li><strong>To provide the service:</strong> create and secure accounts, run conversations across channels, keep one thread per customer, hand off to a person, show usage and balances.</li>
     <li><strong>To take payment and keep records</strong> through Paddle, and to meet tax and accounting duties.</li>
-    <li><strong>To keep the service safe:</strong> detect abuse, fraud and security incidents, enforce our terms and limits.</li>
+    <li><strong>To keep the service safe:</strong> detect abuse, fraud and security incidents, enforce our terms and limits, including one free trial per customer.</li>
     <li><strong>To support you</strong> and send service messages: sign-in links, invitations, security and billing notices, and changes to our terms.</li>
     <li><strong>To improve Truplexy,</strong> using aggregated and de-identified statistics, and error and performance logs. We do not use customer data to advertise to anyone, and we do not sell personal data.</li>
   </ul>
@@ -200,6 +210,7 @@ const processors: [name: string, role: string, data: string][] = [
     <li><strong>Deleted businesses</strong> can be restored for 30 days. After that, all of their records, knowledge-base files and search vectors are permanently erased.</li>
     <li><strong>Customers</strong> a business deletes are removed from its customer list. Past conversations and tickets are kept for the plan’s history period.</li>
     <li><strong>Billing and tax records</strong> are kept as long as the law requires, typically several years.</li>
+    <li><strong>Free-trial records</strong> (the hashes described under “Free-trial checks”) are kept after a business is deleted, so a trial can’t be claimed again by deleting and recreating it. We delete them on an erasure request.</li>
     <li><strong>Backups and logs</strong> expire on a rolling schedule after deletion.</li>
   </ul>
 

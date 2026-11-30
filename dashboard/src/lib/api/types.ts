@@ -1500,6 +1500,12 @@ export interface Subscription {
   current_period_end: string | null;
   /** Set when a cancellation is scheduled: access ends then. */
   cancel_at: string | null;
+  /**
+   * True when the API canceled this subscription at once because its free
+   * trial repeated an earlier one (same account, email, device or payment
+   * method). Nothing was charged. Absent from an API that predates it.
+   */
+  trial_refused?: boolean;
 }
 
 export type LedgerKind = 'credit' | 'debit' | 'token_addon' | 'overage';

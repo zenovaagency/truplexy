@@ -5627,10 +5627,17 @@ paths:
     get:
       operationId: getBillingSubscription
       summary: The business's Paddle subscription (v2)
-      description: usage.read. subscription is null when the business has never subscribed. trial_eligible is whether a checkout now, by the person asking, would be sold with the free trial; show "start your free trial" only when it is true.
+      description: usage.read. subscription is null when the business has never subscribed. trial_eligible is whether a checkout now, by the person asking from this device, would be sold with the free trial; show "start your free trial" only when it is true.
       security:
         - AdminKey: []
         - MemberToken: []
+      parameters:
+        - name: X-Truplexy-Device
+          in: header
+          required: false
+          description: The dashboard's device ID and browser fingerprint, "<uuid>.<64 hex>", for the trial guard. A malformed part is ignored.
+          schema:
+            type: string
       responses:
         '200':
           description: OK.
@@ -5683,6 +5690,13 @@ paths:
       security:
         - AdminKey: []
         - MemberToken: []
+      parameters:
+        - name: X-Truplexy-Device
+          in: header
+          required: false
+          description: The dashboard's device ID and browser fingerprint, "<uuid>.<64 hex>", for the trial guard. A malformed part is ignored.
+          schema:
+            type: string
       requestBody:
         required: true
         content:
@@ -7447,6 +7461,9 @@ components:
           format: date-time
           nullable: true
           description: Set when a cancellation is scheduled; access ends then.
+        trial_refused:
+          type: boolean
+          description: True when the trial guard canceled this subscription because its trial repeated an earlier one (same card, PayPal, account, email or device). Nothing was charged.
     BillingSummary:
       type: object
       required: [currency, balance, month, plan, tokens, token_addon, addons]

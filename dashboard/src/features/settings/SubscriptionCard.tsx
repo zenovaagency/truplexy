@@ -186,11 +186,21 @@ export function SubscriptionCard({ plan }: { plan: PlanId }) {
       }
     >
       <div className="grid gap-4">
-        {subscription?.status === 'canceled' && (
-          <Callout tone="neutral" title="Your last subscription ended">
-            Pick a plan to subscribe again.
-          </Callout>
-        )}
+        {subscription?.status === 'canceled' &&
+          (subscription.trial_refused ? (
+            <Callout tone="warn" icon={<AlertTriangle />} title="Your free trial was canceled">
+              A free trial has already been used with this account, email, device or payment method, so this one was canceled and nothing was
+              charged. Subscribe below to keep going. If you think this is wrong, write to{' '}
+              <a className="font-medium text-accent hover:underline" href="mailto:hello@truplexy.com?subject=Free%20trial">
+                hello@truplexy.com
+              </a>
+              .
+            </Callout>
+          ) : (
+            <Callout tone="neutral" title="Your last subscription ended">
+              Pick a plan to subscribe again.
+            </Callout>
+          ))}
         <div className="inline-flex w-fit rounded-full border border-line bg-paper p-1" role="group" aria-label="Billing period">
           {(['monthly', 'yearly'] as const).map((iv) => (
             <button
