@@ -46,7 +46,7 @@ export const FAQS: Faq[] = [
   },
   {
     q: 'How much does it cost?',
-    a: `Starter is $${price('starter')} a month and Pro is $${price('pro')} a month, or less when billed yearly. Both start with a ${TRIAL_DAYS}-day free trial. Enterprise is priced to your volume: ${enterprise.cta.label.toLowerCase()} for a quote. Prices are in US dollars, excluding any sales tax or VAT.`,
+    a: `Starter is $${price('starter')} a month and Pro is $${price('pro')} a month, or less when billed yearly. Both start with a ${TRIAL_DAYS}-day free trial, one per customer. Enterprise is priced to your volume: ${enterprise.cta.label.toLowerCase()} for a quote. Prices are in US dollars, excluding any sales tax or VAT.`,
     link: { href: '/pricing', label: 'Compare plans' },
   },
   {
