@@ -2497,7 +2497,7 @@ Off by default. The trial belongs to the Paddle price, so without the guard ever
 | billing email | keyed hash, `+tags` removed and Gmail dots ignored | at checkout (login email) and webhook (Paddle customer's email) |
 | device ID | `X-Truplexy-Device`, keyed hash, signed into the transaction | at checkout and webhook |
 | browser fingerprint | `X-Truplexy-Device`, keyed hash, signed into the transaction | at checkout; at the webhook it is only reported |
-| card | brand, last 4 and expiry of the customer's saved card (`GET /customers/{id}/payment-methods`), keyed hash | at the webhook, and by the billing sync |
+| card | brand, last 4 and expiry recorded on the trial's own $0 transaction (`payments[].method_details.card`), or else the customer's saved card; keyed hash | at the webhook, and by the billing sync |
 | PayPal account | its email, normalized, keyed hash | at the webhook, and by the billing sync |
 
 Hashes are HMAC-SHA256 under `TRIAL_GUARD_KEY`; no address, card number or device ID is stored. A browser can send any `X-Truplexy-Device`, so the device marks narrow repeat trials without proving anything.
@@ -2506,11 +2506,11 @@ Hashes are HMAC-SHA256 under `TRIAL_GUARD_KEY`; no address, card number or devic
 - `enforce`: as shadow, and `POST /billing/checkout` sells a customer with any mark of an earlier trial the matching `PADDLE_PRICE_*_NOTRIAL` price (`billing.trial_withheld` in the activity log). The response is unchanged. Startup needs all four no-trial prices. If the marks cannot be read the checkout fails rather than selling a second trial; a webhook whose claim cannot be written is answered 5xx so Paddle delivers it again.
 - **Repeat trials are canceled (enforce).** The card is known only once the trial has started. A trial whose card, PayPal account, customer, person, email or device repeats an earlier trial is canceled at once in Paddle (`effective_from: immediately`) before anything is charged. The business goes back to no plan, and `GET /billing/subscription` returns it `canceled` with `trial_refused: true`; the activity log gets `billing.trial_refused` (the kind of mark is there, never in the API). Its own marks are kept, so its next checkout is sold the no-trial price rather than canceled again. If Paddle refuses the cancel the webhook is answered 5xx and delivered again. A browser fingerprint alone, which identical devices share, never cancels a trial: it is reported.
 
-The billing sync (`GET /internal/cron/billing`) reads the payment methods of trials whose card isn't known yet (`billing_trial_checks`): trials from before `0063`, and trials whose methods couldn't be read when their webhook came. It reads up to 50 a run (`trial_payments_checked`, `trial_payments_failed`) and cancels a repeat that is still trialing (`trials_refused`).
+The billing sync (`GET /internal/cron/billing`) reads the cards of trials not read yet (`billing_trial_checks`): trials from before `0063`, and trials whose transaction couldn't be read when their webhook came. It reads up to 50 a run: `trial_payments_checked` (a card or PayPal account found), `trial_payments_empty` (none to recognise, such as Google Pay), `trial_payments_failed` (tried again next run). It cancels a repeat still trialing (`trials_refused`), except among trials from before `0063`, which started under the old rules: those are only reported.
 
-**Paddle API key permissions:** `customer.read` and `payment_method.read` (to read emails and cards) and `subscription.write` (to cancel). Without `payment_method.read` cards aren't checked and each trial is logged as not read; without `subscription.write` a repeat can't be canceled and its webhook is retried.
+**Paddle API key permissions:** `customer.read`, `transaction.read` and `payment_method.read` (emails and cards) and `subscription.write` (to cancel). Without the read permissions cards aren't checked and each trial is logged as not read; without `subscription.write` a repeat can't be canceled and its webhook is retried.
 
-A subscription on a no-trial price is recognised like the others. Apple Pay and Google Pay are recognised only when Paddle gives their card details, and Apple Pay's card number differs per device. The guard cannot identify someone who uses another account, email, device and card.
+A subscription on a no-trial price is recognised like the others. **Google Pay and Apple Pay trials can't be recognised by card:** Paddle records them without card details (seen on live Google Pay trials), so only the other marks apply to them. The guard cannot identify someone who uses another account, email, device and card.
 
 #### `GET /billing/subscription`
 
