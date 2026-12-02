@@ -10,7 +10,7 @@ Billed yearly, Starter is $23 a month ($276 a year) and Pro is $63 a month ($756
 
 ## What does the Starter plan include?
 Starter costs $29 a month ($23 a month billed yearly). It includes:
-- About 10,000 estimated AI replies and 10M AI tokens per month.
+- About 2,500 estimated AI replies and 10M AI tokens per month.
 - 3 bots, 300 knowledge documents per bot, and 10 team members.
 - Website chat, WhatsApp, Messenger, Instagram, Telegram, Discord and Email.
 - Shopify, WooCommerce and WordPress.
@@ -19,10 +19,10 @@ Starter costs $29 a month ($23 a month billed yearly). It includes:
 
 ## What does the Pro plan include?
 Pro costs $79 a month ($63 a month billed yearly). It includes everything in Starter, plus:
-- About 50,000 estimated AI replies and 50M AI tokens per month.
+- About 12,500 estimated AI replies and 50M AI tokens per month.
 - 10 bots, 1,000 knowledge documents per bot, and 25 team members.
 - The full REST API and webhooks.
-- Web search for the AI agent, as listed on the pricing page.
+- Web search for the AI agent, up to 1,000 searches a month. Starter does not include web search.
 - Priority support.
 - HubSpot, Zendesk, Slack and Microsoft Teams, which are coming soon (see the channels article).
 
@@ -35,10 +35,10 @@ Enterprise is priced on request. It includes everything in Pro, plus:
 To get a quote, use https://truplexy.com/demo?topic=sales.
 
 ## What are AI tokens?
-Tokens are how AI models measure text: short pieces of words. Every reply uses tokens for what the assistant reads (the customer's message, the conversation so far and the knowledge it looks up) and for what it writes. The monthly token allowance resets each month.
+Tokens are how AI models measure text: short pieces of words. Every reply uses tokens for what the assistant reads (the customer's message, the conversation so far and the knowledge it looks up) and for what it writes. Premium models such as Claude Sonnet count their tokens 5x against the allowance. The monthly token allowance resets each month.
 
 ## What does "est. AI replies" mean?
-Est. AI replies is a guide to how many replies your monthly tokens cover at a typical length. Long conversations and long knowledge passages use more tokens per reply, so your real number can be higher or lower.
+Est. AI replies is a guide to how many replies your monthly tokens cover at a typical length and a typical mix of models. Long conversations, long knowledge passages and premium models use more tokens per reply, so your real number can be higher or lower.
 
 ## Can I buy extra tokens?
 Yes. Extra tokens cost $8 per 1M on Starter, with up to 5M extra per month. On Pro they cost $6 per 1M, with up to 30M extra per month. Enterprise add-ons are custom. Add-on tokens expire at the end of the month they were bought in and do not roll over.

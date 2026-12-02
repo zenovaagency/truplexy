@@ -53,7 +53,7 @@ export const PLANS: Plan[] = [
     blurb: 'For small teams putting AI support on every channel their customers use.',
     price: { monthly: 29, yearly: 23 },
     trial: true,
-    usage: { replies: '10,000', tokens: '10M' },
+    usage: { replies: '2,500', tokens: '10M' },
     includes: 'Includes',
     features: [
       'Website chat, WhatsApp, Messenger, Instagram, Telegram, Discord & Email',
@@ -72,7 +72,7 @@ export const PLANS: Plan[] = [
     price: { monthly: 79, yearly: 63 },
     trial: true,
     featured: true,
-    usage: { replies: '50,000', tokens: '50M' },
+    usage: { replies: '12,500', tokens: '50M' },
     includes: 'Everything in Starter, plus',
     features: [
       'HubSpot, Zendesk, Slack & Microsoft Teams',
@@ -126,11 +126,11 @@ export interface CompareRow {
 export const USAGE_TERMS = {
   tokens: {
     term: 'AI tokens',
-    text: 'Tokens are how AI models measure text: short pieces of words. Every reply uses tokens for what the assistant reads (the customer’s message, the conversation so far and the knowledge it looks up) and for what it writes. Your allowance resets each month.',
+    text: 'Tokens are how AI models measure text: short pieces of words. Every reply uses tokens for what the assistant reads (the customer’s message, the conversation so far and the knowledge it looks up) and for what it writes. Premium models such as Claude Sonnet count their tokens 5x. Your allowance resets each month.',
   },
   replies: {
     term: 'Est. AI replies',
-    text: 'A guide to how many replies your monthly tokens cover at a typical length. Long conversations and long knowledge passages use more tokens per reply, so your real number can be higher or lower.',
+    text: 'A guide to how many replies your monthly tokens cover at a typical length and a typical mix of models. Long conversations, long knowledge passages and premium models use more tokens per reply, so your real number can be higher or lower.',
   },
 } as const;
 
@@ -147,7 +147,7 @@ export const COMPARISON: { group: string; rows: CompareRow[] }[] = [
   {
     group: 'AI & knowledge',
     rows: [
-      { ...row('Est. AI replies per month', '10,000', '50,000', 'Unlimited'), note: '*' },
+      { ...row('Est. AI replies per month', '2,500', '12,500', 'Unlimited'), note: '*' },
       { ...row('AI tokens per month', '10M', '50M', 'Unlimited'), note: '†' },
       row('Bots', '3', '10', '100'),
       row('Knowledge documents per bot', '300', '1,000', '1,000'),
