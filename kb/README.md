@@ -22,7 +22,7 @@ A past test found that a new bot can drift off-topic (a store bot wrote a poem w
 
 - HubSpot, Zendesk, Slack and Microsoft Teams are written as **coming soon**. The marketing registry (`src/data/channels.ts`) still marks them `live`, while the dashboard catalog marks them `soon` and the backend has no code for them. The registry and the pricing/FAQ copy should be fixed separately.
 - WhatsApp, Messenger and Instagram are written as **your own Meta app** (IDs and tokens, 24-hour reply window). Some site copy still says "one click, sign in with Meta".
-- Web search is described as the pricing page lists it (Pro and above). The backend also allows it on Starter. Confirm which is right.
+- Web search is Pro and above (Pro: 1,000 searches a month), as the pricing page lists it. Since 2026-12-02 the backend matches: Starter has none.
 - Left out on purpose: the "Founding 100" offer (not launched), MCP (parked), picture input (not switched on, mentioned only to say it is unavailable), and any customers or reviews (none yet).
 - `hello@truplexy.com` is a placeholder inbox in `src/data/site.ts`. Make sure it is monitored before the bot sends people there.
 - Retention periods (90 days / 1 year / 7 days) come from the privacy page. They were not found enforced in the backend, so treat them as stated policy.

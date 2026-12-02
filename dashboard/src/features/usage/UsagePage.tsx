@@ -144,7 +144,7 @@ export default function UsagePage() {
           </Card>
         ) : (
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            {allowance('Tokens', <Hash />, t?.usage.tokens_this_month, t?.limits.tokens_per_month, formatCompact, 'Tokens used by every bot this month, against your plan.')}
+            {allowance('Tokens', <Hash />, t?.usage.tokens_this_month, t?.limits.tokens_per_month, formatCompact, 'Tokens used by every bot this month, against your plan. Premium models such as Claude Sonnet count their tokens 5x, and mid-priced models 2x.')}
             {allowance('Replies', <MessagesSquare />, t?.usage.replies_this_month, t?.limits.replies_per_month, formatNumber, 'Replies sent by every bot this month, against your plan.')}
             {allowance('Bots', <Bot />, t?.usage.bots, t?.limits.bots, formatNumber, 'Bots in this business.')}
             {allowance('Team members', <Users />, t?.usage.members, t?.limits.members, formatNumber, 'People in this business.')}
