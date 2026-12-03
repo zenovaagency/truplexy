@@ -8,7 +8,6 @@
 {"id":"starter-limits","question":"How many bots and team members are on Starter?","expected_answer":"Starter has 3 bots and 10 team members.","expected_facts":["3 bots","10 team members"]}
 {"id":"pro-docs","question":"How many knowledge documents can a bot have on Pro?","expected_answer":"Pro allows 1,000 knowledge documents per bot.","expected_facts":["1,000"]}
 {"id":"tokens-out","question":"What happens when my tokens run out?","expected_answer":"Replies are paid from your account balance; at zero balance the assistant stops replying until you add funds or the next month starts.","expected_facts":["balance","stops replying"]}
-{"id":"addon-price","question":"price of extra tokens on pro","expected_answer":"$6 per 1M tokens, up to +30M per month.","expected_facts":["$6","30M"]}
 {"id":"channels","question":"Which channels do you support?","expected_answer":"Website chat, WhatsApp, Messenger, Instagram, Telegram, Discord and Email, plus Shopify, WooCommerce and WordPress.","expected_facts":["WhatsApp","Instagram","Telegram","Discord"]}
 {"id":"hubspot","question":"Do you integrate with HubSpot?","expected_answer":"Not yet; HubSpot is coming soon.","expected_facts":["coming soon"]}
 {"id":"slack","question":"Can my team answer from Slack?","expected_answer":"Not yet; Slack is coming soon.","expected_facts":["coming soon"]}

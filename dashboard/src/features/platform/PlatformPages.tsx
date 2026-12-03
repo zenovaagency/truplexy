@@ -828,7 +828,7 @@ function BalanceSection({ business: b }: { business: PlatformBusiness }) {
         </span>
         <span className="grid">
           <span className="text-xl font-semibold tabular-nums text-ink">{formatCurrency(b.balance)}</span>
-          <span className="text-xs text-ink-faint">Pays for extra tokens and for replies past the month's tokens.</span>
+          <span className="text-xs text-ink-faint">Pays for replies past the month's tokens.</span>
         </span>
       </div>
       <div className="grid gap-3 sm:grid-cols-[140px_1fr]">

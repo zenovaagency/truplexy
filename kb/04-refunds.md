@@ -17,13 +17,13 @@ A refund of a first payment ends the paid plan. Your account and its data stay, 
 ## What is not refundable?
 These are not refundable:
 - Renewals of monthly or yearly plans. Cancel before the renewal date if you don't want to be charged.
-- Token add-ons that have been used, and replies already billed against your balance, because the AI model cost has been incurred.
+- Replies already billed against your balance, because the AI model cost has been incurred.
 - Payments after the 14 days of your first payment, and upgrades after that window.
 - Accounts closed for breaking the acceptable-use rules.
 - Third-party costs, such as fees charged by messaging platforms or other services you connect.
 
 ## Can I get a refund for account balance I added?
-If you ask within 14 days of adding funds, Truplexy refunds the part of that payment you have not used. Used funds and add-on tokens already consumed are not refundable. Add-on tokens expire at the end of the month they are bought in.
+If you ask within 14 days of adding funds, Truplexy refunds the part of that payment you have not used. Used funds are not refundable.
 
 ## What if I was charged the wrong amount?
 If you were charged the wrong amount, charged twice, or charged after a cancellation that went through in time, tell Truplexy and it will fix it and refund the difference, whenever it is spotted. Report it as soon as you can.

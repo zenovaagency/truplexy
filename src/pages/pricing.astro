@@ -5,13 +5,8 @@ import Footer from '../components/chrome/Footer.astro';
 import FinalCta from '../components/home/FinalCta.astro';
 import PlanCards from '../components/pricing/PlanCards.astro';
 import CompareTable from '../components/pricing/CompareTable.astro';
-import { COMPARISON, PRICED } from '../data/pricing';
 import { SITE } from '../data/site';
 
-// The add-on prices come straight from the table, so the two can't drift.
-const addOns = COMPARISON.find((s) => s.group === 'Token add-ons')!.rows;
-const [extra, max] = addOns;
-const offered = PRICED.filter((p) => typeof max.values[p.id] === 'string');
 ---
 
 <Base
@@ -50,23 +45,6 @@ const offered = PRICED.filter((p) => typeof max.values[p.id] === 'string');
           <CompareTable />
         </div>
 
-        <div class="card mt-14 grid gap-6 !bg-ground-cream !shadow-none p-6 sm:p-8 md:grid-cols-[1.2fr_1fr] md:items-center">
-          <div>
-            <h2 class="text-xl font-bold tracking-tight">Need more AI tokens?</h2>
-            <p class="mt-2 text-[0.95rem] leading-relaxed text-ink-muted">
-              Starter and Pro can add tokens each month without moving up a plan. Enterprise allowances are set with you.
-            </p>
-          </div>
-          <ul class="grid gap-3 sm:grid-cols-2">
-            {offered.map((plan) => (
-              <li class="rounded-xl border border-line bg-surface p-4">
-                <p class="mono text-ink-faint">{plan.name}</p>
-                <p class="mt-2 text-[1.35rem] font-bold tracking-tight tabular-nums">{extra.values[plan.id]}</p>
-                <p class="mt-1 text-[0.85rem] text-ink-muted">Up to {max.values[plan.id]}</p>
-              </li>
-            ))}
-          </ul>
-        </div>
 
         <p class="mt-8 text-center text-[0.9rem] text-ink-faint">
           Not sure which plan fits? <a href={SITE.demoUrl} class="font-semibold text-accent hover:underline">Book a demo</a> and we’ll walk you through it.
