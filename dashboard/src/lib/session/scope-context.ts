@@ -15,6 +15,8 @@ export interface ScopeContextValue {
   bots: BotRef[];
   role: Role | null;
   isPlatformAdmin: boolean;
+  /** Tokens, model names and AI cost show on the platform console only, never inside a business. */
+  seesTokens: boolean;
   can: (p: Permission) => boolean;
   /** Path to a tab in this scope, e.g. href('tickets'). */
   href: (path?: string) => string;

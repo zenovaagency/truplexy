@@ -163,6 +163,7 @@ export function ScopeLayout() {
       bots,
       role,
       isPlatformAdmin,
+      seesTokens: false,
       can: (p) => isPlatformAdmin || perms.has(p),
       href: (path = 'overview') => `/${path}`,
     };
