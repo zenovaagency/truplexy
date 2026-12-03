@@ -366,6 +366,7 @@ const TIMINGS: [string, string][] = [
 ];
 
 export function SearchTab() {
+  const { isPlatformAdmin } = useScopeCtx();
   const { openDoc } = useOutletContext<Ctx>();
   const search = useSearchKnowledge();
   const [query, setQuery] = useState('');
@@ -433,7 +434,7 @@ export function SearchTab() {
                 {CONFIDENCE[r.result.confidence].label}
               </Badge>
               <Badge tone="outline">{r.result.candidates} candidates</Badge>
-              <Badge tone="outline">{formatNumber(r.result.context_tokens)} context tokens</Badge>
+              {isPlatformAdmin && <Badge tone="outline">{formatNumber(r.result.context_tokens)} context tokens</Badge>}
               <Badge tone="outline">{formatMs(total)}</Badge>
               {trace.rewrite && trace.rewrite !== r.result.query && (
                 <span className="text-xs text-ink-faint">

@@ -13,6 +13,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { useMe } from '@/lib/api/endpoints/account';
+import { useBilling } from '@/lib/api/endpoints/billing';
 import { useAudit, useMembers, useTenant } from '@/lib/api/endpoints/business';
 import { useSupportStats, useUsageSummary } from '@/lib/api/endpoints/stats';
 import { useRecentTickets } from '@/lib/api/endpoints/tickets';
@@ -77,6 +78,8 @@ export default function OverviewPage() {
   const support = useSupportStats(range, statsScope);
   const prevSupport = useSupportStats(prevRange, statsScope);
   const tenant = useTenant();
+  // Customers don't see tokens, but still learn when the AI has paused.
+  const billing = useBilling(!isPlatformAdmin && can('usage.read')).data;
 
   const s = support.data;
   // A placeholder still holds the last range's previous period, which would compare the wrong days.
@@ -89,7 +92,8 @@ export default function OverviewPage() {
   const replyTime = s?.ai_reply_time;
   // Durations come in seconds; AI replies take a few, so they read better in ms or s.
   const ms = (seconds: number | null | undefined) => (seconds == null ? undefined : seconds * 1000);
-  const plan = t ? planUsage(t) : undefined;
+  const plan = t ? planUsage(t, isPlatformAdmin) : undefined;
+  const aiPaused = !isPlatformAdmin && Boolean(billing?.ai_paused);
   // Tokens and cost are for platform admins; a business sees requests only.
   const shown: Metric = isPlatformAdmin ? metric : 'requests';
   const backlogCounts = s
@@ -209,19 +213,25 @@ export default function OverviewPage() {
             label="Plan usage"
             icon={<Gauge />}
             loading={!t}
-            value={t ? (hasNoPlan(t.plan) ? 'Off' : plan ? formatPercent(plan.share) : 'Unlimited') : '—'}
+            value={t ? (hasNoPlan(t.plan) ? 'Off' : aiPaused ? 'Paused' : plan ? formatPercent(plan.share) : 'Unlimited') : '—'}
             sub={
               t &&
               (hasNoPlan(t.plan)
                 ? "No plan, so your bots don't reply. Start a trial on the Plan page."
-                : plan
+                : aiPaused
+                  ? "This month's included AI usage is used up, so your bots don't reply. See Settings → Billing."
+                  : plan
                   ? `${formatCompact(plan.used)} of ${formatCompact(plan.limit)} ${plan.unit} this month · resets ${formatDate(nextMonthStart(), { month: 'short', day: 'numeric', timeZone: 'UTC' })}`
                   : `No monthly limit on the ${t.plan} plan`)
             }
             // Unlimited plans get an empty bar so the card keeps the same footer as its neighbours.
             meter={t ? (plan?.share ?? 0) : undefined}
-            tone={(t && hasNoPlan(t.plan)) || (plan && plan.share >= 1) ? 'danger' : plan && plan.share >= 0.9 ? 'warn' : undefined}
-            info="This month's replies and tokens across every bot, against your plan. Shows whichever is closer to its limit."
+            tone={(t && hasNoPlan(t.plan)) || aiPaused || (plan && plan.share >= 1) ? 'danger' : plan && plan.share >= 0.9 ? 'warn' : undefined}
+            info={
+              isPlatformAdmin
+                ? "This month's replies and tokens across every bot, against your plan. Shows whichever is closer to its limit."
+                : "This month's replies across every bot, against your plan."
+            }
           />
         </div>
       )}

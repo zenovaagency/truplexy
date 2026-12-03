@@ -42,8 +42,8 @@ const SUB_PAGES: { label: string; path: string; permission: Permission; keywords
   { label: 'Webhook', path: 'integrations/webhook', permission: 'integrations.read', keywords: ['events'] },
   { label: 'Invitations', path: 'team/invitations', permission: 'members.read' },
   { label: 'Roles & permissions', path: 'team/roles', permission: 'members.read' },
-  { label: 'Plan & usage', path: 'settings/plan', permission: 'members.read', keywords: ['limits', 'tokens'] },
-  { label: 'Billing', path: 'settings/billing', permission: 'usage.read', keywords: ['balance', 'extra tokens', 'top-up', 'ledger'] },
+  { label: 'Plan & usage', path: 'settings/plan', permission: 'members.read', keywords: ['limits', 'replies'] },
+  { label: 'Billing', path: 'settings/billing', permission: 'usage.read', keywords: ['balance', 'top-up', 'ledger'] },
   { label: 'Bots', path: 'settings/bots', permission: 'members.read' },
   { label: 'Backup & restore', path: 'settings/backup', permission: 'bot.read', keywords: ['export', 'import'] },
 ];

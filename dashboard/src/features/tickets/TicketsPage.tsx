@@ -430,7 +430,7 @@ function ExportDialog({ open, onOpenChange, query, viewCount, allCount }: {
   viewCount?: number;
   allCount?: number;
 }) {
-  const { scope } = useScopeCtx();
+  const { scope, isPlatformAdmin } = useScopeCtx();
   const [which, setWhich] = useState<'view' | 'all'>('view');
   const [format, setFormat] = useState<TicketExportFormat>('zip');
   const [progress, setProgress] = useState<TicketExportProgress | null>(null);
@@ -449,7 +449,7 @@ function ExportDialog({ open, onOpenChange, query, viewCount, allCount }: {
     abort.current = ctl;
     setProgress({ stage: 'list', done: 0 });
     try {
-      const out = await exportTickets(scope, which === 'all' ? { view: 'all' } : query, format, { signal: ctl.signal, onProgress: setProgress });
+      const out = await exportTickets(scope, which === 'all' ? { view: 'all' } : query, format, { signal: ctl.signal, onProgress: setProgress, withUsage: isPlatformAdmin });
       ctl.signal.throwIfAborted();
       downloadBlob(out.blob, out.filename);
       notifySuccess('Tickets exported', `${out.count} ticket${out.count === 1 ? '' : 's'}.`);

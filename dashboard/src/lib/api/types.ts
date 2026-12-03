@@ -1479,6 +1479,10 @@ export interface Billing {
     remaining: number | null;
   };
   token_addon: TokenAddon | null;
+  /** The month's included AI usage is used up and the balance is empty: the bots don't reply. Sent to everyone, without counting tokens; absent on an older API. */
+  ai_paused?: boolean;
+  /** Used up, but replies are still paid from the balance. */
+  on_balance?: boolean;
   /** Bought this month, newest first. */
   addons: BillingAddon[];
 }

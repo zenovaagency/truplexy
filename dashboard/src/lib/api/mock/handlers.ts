@@ -230,6 +230,8 @@ function billingOf(t: MockTenant): Billing {
     plan: { id: plan.id, name: plan.name },
     tokens: { unlimited, plan_allowance: planAllowance, addons: extra, allowance, used: t.tokens_this_month, remaining: unlimited ? null : Math.max(0, allowance - t.tokens_this_month) },
     token_addon: unlimited ? null : plan.token_addon,
+    ai_paused: !unlimited && t.tokens_this_month >= allowance && t.balance <= 0,
+    on_balance: !unlimited && t.tokens_this_month >= allowance && t.balance > 0,
     addons,
   };
 }

@@ -28,7 +28,9 @@ const HEAD = [
   'id', 'subject', 'status', 'assignee', 'channel', 'channel_type', 'customer_id', 'conversation_id',
   'escalated', 'source', 'reopen_count', 'created_at', 'first_response_at', 'closed_at', 'updated_at',
 ];
-const DETAIL_HEAD = ['messages', 'replies', 'notes', 'total_tokens', 'cost'];
+const DETAIL_HEAD = ['messages', 'replies', 'notes'];
+/** Only for platform admins: customers don't see tokens, cost or models. */
+const USAGE_HEAD = ['total_tokens', 'cost'];
 
 function row(t: Ticket) {
   return [
@@ -37,26 +39,28 @@ function row(t: Ticket) {
   ];
 }
 
-function detailRow(t: TicketDetail) {
+function detailRow(t: TicketDetail, withUsage: boolean) {
   return [
     ...row(t),
     t.messages.length,
     t.replies.filter((r) => r.kind === 'reply').length,
     t.replies.filter((r) => r.kind === 'note').length,
-    t.usage?.total_tokens ?? 0,
-    t.usage?.cost ?? 0,
+    ...(withUsage ? [t.usage?.total_tokens ?? 0, t.usage?.cost ?? 0] : []),
   ];
 }
 
 /** Picture links expire after an hour, so the archive keeps what each picture was, not where. */
-function withoutLinks(t: TicketDetail): TicketDetail {
+function withoutLinks(t: TicketDetail, withUsage: boolean): TicketDetail {
+  const { usage, ...rest } = t;
   return {
-    ...t,
-    messages: t.messages.map((m) =>
-      m.attachments?.length
-        ? { ...m, attachments: m.attachments.map(({ url: _url, url_expires_at: _exp, ...a }) => a) as unknown as typeof m.attachments }
-        : m,
-    ),
+    ...(withUsage ? t : ({ ...rest, usage: { replies: usage?.replies ?? 0 } } as unknown as TicketDetail)),
+    messages: t.messages.map((m) => {
+      const { model: _model, usage: _usage, ...kept } = m;
+      const base = withUsage ? m : (kept as typeof m);
+      return base.attachments?.length
+        ? { ...base, attachments: base.attachments.map(({ url: _url, url_expires_at: _exp, ...a }) => a) as unknown as typeof m.attachments }
+        : base;
+    }),
   };
 }
 
@@ -165,7 +169,7 @@ export async function exportTickets(
   scope: Scope,
   query: TicketQuery,
   format: TicketExportFormat,
-  { signal, onProgress }: { signal?: AbortSignal; onProgress?: (p: TicketExportProgress) => void } = {},
+  { signal, onProgress, withUsage = false }: { signal?: AbortSignal; onProgress?: (p: TicketExportProgress) => void; withUsage?: boolean } = {},
 ): Promise<TicketExport> {
   const at = new Date();
   const base = `truplexy-tickets-${scope.tenant}-${scope.bot}-${isoDay(at)}`;
@@ -181,7 +185,7 @@ export async function exportTickets(
     tickets,
     PARALLEL,
     async (t) => {
-      const d = withoutLinks(await api<TicketDetail>(`/tickets/${t.id}`, { scope, signal }));
+      const d = withoutLinks(await api<TicketDetail>(`/tickets/${t.id}`, { scope, signal }), withUsage);
       onProgress?.({ stage: 'details', done: ++done, total: tickets.length });
       return d;
     },
@@ -193,7 +197,7 @@ export async function exportTickets(
   const json = { format: 'truplexy-tickets', version: 1, exported_at: at.toISOString(), business: scope.tenant, bot: scope.bot, filters: query, tickets: details };
   const blob = await makeZip([
     { name: 'README.txt', data: readme(scope, query, details.length, at), date: at },
-    { name: 'tickets.csv', data: toCsv([...HEAD, ...DETAIL_HEAD], details.map(detailRow)), date: at },
+    { name: 'tickets.csv', data: toCsv([...HEAD, ...DETAIL_HEAD, ...(withUsage ? USAGE_HEAD : [])], details.map((d) => detailRow(d, withUsage))), date: at },
     { name: 'tickets.json', data: JSON.stringify(json, null, 2), date: at },
     ...details.map((d) => ({
       name: `tickets/${[d.id, safeFileName(d.subject)].filter(Boolean).join(' - ')}.md`,

@@ -19,9 +19,9 @@ export function quoteTokens(a: TokenAddon, millions: number): AddonQuote {
 }
 
 /** The monthly limit closest to running out, or null when the plan has none. */
-export function planUsage(t: Business) {
+export function planUsage(t: Business, withTokens = true) {
   const limits = [
-    { unit: 'tokens', used: t.usage.tokens_this_month, limit: t.limits.tokens_per_month },
+    ...(withTokens ? [{ unit: 'tokens', used: t.usage.tokens_this_month, limit: t.limits.tokens_per_month }] : []),
     { unit: 'replies', used: t.usage.replies_this_month, limit: t.limits.replies_per_month },
   ]
     .filter((l) => l.limit > 0)
@@ -44,6 +44,9 @@ export const LEDGER_KIND: Record<LedgerKind, { label: string; tone: 'live' | 'wa
   token_addon: { label: 'Extra tokens', tone: 'accent' },
   overage: { label: 'Reply past tokens', tone: 'neutral' },
 };
+
+/** What a customer sees for the kinds that name tokens: they count replies, not tokens. */
+export const LEDGER_KIND_CUSTOMER: Partial<Record<LedgerKind, string>> = { token_addon: 'Extra AI usage', overage: 'Reply from balance' };
 
 /** The plan of a business without one: it can be set up, but its bots don't reply until a trial starts. */
 export const NO_PLAN = 'none';

@@ -2279,7 +2279,7 @@ export function verify(rawBody, header, secret) {
 
 #### `GET /usage/summary`
 
-`usage.read`. The bot's model usage and answer quality. `from` and `to` are inclusive UTC days (`YYYY-MM-DD`). By default the range is the last 30 days, at most 366.
+`usage.read`. The bot's model usage and answer quality. Token counts, cost and `by_model` are filled in only for platform admins and the service key; for everyone else the totals are `0` and `by_model` is empty, and `requests` is the number to show. `from` and `to` are inclusive UTC days (`YYYY-MM-DD`). By default the range is the last 30 days, at most 366.
 
 **200**:
 
@@ -2417,7 +2417,7 @@ Offer `min_millions` to `max_millions` in steps of `step_millions`. For the pric
 
 #### `GET /billing`
 
-`usage.read`. **200**:
+`usage.read`. Only platform admins and the service key see `tokens`, `token_addon` and `addons`; for everyone else they are zero, `null` and empty, and the extra-token endpoints below answer `400 ADDON_NOT_AVAILABLE`. The same holds for token fields in `GET /tenant`, `GET /plans` (`tokens_per_month`, `token_addon`) and `GET /tickets/{id}` (`usage`, message `model`). **200**:
 
 ```text
 {
