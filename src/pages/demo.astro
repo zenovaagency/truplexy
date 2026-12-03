@@ -16,6 +16,8 @@ import { LIMITS, TEAM_SIZES, TOPICS } from '../data/demo-request';
  * `?topic=sales` (the Enterprise "Contact sales" button) preselects the topic.
  */
 const bookingUrl = import.meta.env.PUBLIC_BOOKING_URL as string | undefined;
+/** Cloudflare Turnstile, the dashboard sign-in's widget. Unset: no check on the page. */
+const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY as string | undefined;
 
 const input =
   'mt-2 block w-full rounded-xl border border-line-strong bg-surface px-3.5 py-2.5 text-[0.95rem] text-ink placeholder:text-ink-faint focus:border-ink focus:outline-none focus:ring-2 focus:ring-ink/10';
@@ -115,6 +117,9 @@ const expect = [
             </div>
             <input type="hidden" name="started" value="" data-started />
 
+            <!-- Invisible unless Cloudflare needs a click; then the check shows here. -->
+            {turnstileSiteKey && <div data-turnstile data-sitekey={turnstileSiteKey}></div>}
+
             <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <button type="submit" class="btn btn-md btn-primary flex-none whitespace-nowrap" data-submit>
                 <span class="btn-roll"><span class="btn-text">Request a demo</span></span>
@@ -143,6 +148,8 @@ const expect = [
 
     const MESSAGES: Record<string, string> = {
       invalid: 'Please add your name and a valid email address.',
+      captcha: `We couldn’t confirm you’re human. Refresh the page and try again, or email ${SITE.email}.`,
+      captcha_load: `The human check didn’t complete. Refresh the page and try again (content blockers can stop it), or email ${SITE.email}.`,
       unavailable: `The form isn’t connected yet. Please email ${SITE.email} instead.`,
       failed: `Something went wrong sending that. Please try again, or email ${SITE.email}.`,
     };
@@ -159,13 +166,87 @@ const expect = [
     const err = params.get('error');
     if (err) showError(err);
 
+    // Cloudflare Turnstile, as on the dashboard sign-in: invisible unless Cloudflare
+    // needs a click. A token works once, so the widget is reset after every send.
+    type TurnstileApi = {
+      render(el: HTMLElement, options: Record<string, unknown>): string;
+      reset(widgetId: string): void;
+    };
+    const human = form.querySelector<HTMLElement>('[data-turnstile]');
+    let widgetId: string | undefined;
+    let token: string | undefined;
+    let humanFailed = false;
+    let waiting: ((t: string | undefined) => void)[] = [];
+    const settle = (t: string | undefined) => {
+      waiting.forEach((resolve) => resolve(t));
+      waiting = [];
+    };
+    if (human) {
+      const script = document.createElement('script');
+      script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+      script.async = true;
+      script.onload = () => {
+        const api = (window as unknown as { turnstile?: TurnstileApi }).turnstile;
+        if (!api) {
+          humanFailed = true;
+          settle(undefined);
+          return;
+        }
+        widgetId = api.render(human, {
+          sitekey: human.dataset.sitekey,
+          action: 'demo-request',
+          appearance: 'interaction-only',
+          callback: (t: string) => {
+            humanFailed = false;
+            token = t;
+            settle(t);
+          },
+          'expired-callback': () => (token = undefined),
+          'timeout-callback': () => (token = undefined),
+          'error-callback': () => {
+            token = undefined;
+            humanFailed = true;
+            settle(undefined);
+          },
+        });
+      };
+      script.onerror = () => {
+        humanFailed = true;
+        settle(undefined);
+      };
+      document.head.appendChild(script);
+    }
+    /** The token to send: '' when there is no check, undefined when it couldn't be had. */
+    const humanToken = (): Promise<string | undefined> => {
+      if (!human) return Promise.resolve('');
+      if (token) return Promise.resolve(token);
+      if (humanFailed) return Promise.resolve(undefined);
+      return new Promise((resolve) => {
+        waiting.push(resolve);
+        setTimeout(() => resolve(undefined), 20000);
+      });
+    };
+    const resetHuman = () => {
+      token = undefined;
+      const api = (window as unknown as { turnstile?: TurnstileApi }).turnstile;
+      if (api && widgetId) api.reset(widgetId);
+    };
+
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       if (!form.reportValidity()) return;
       errorBox.classList.add('hidden');
       submit.disabled = true;
       try {
-        const res = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { accept: 'application/json' } });
+        const t = await humanToken();
+        if (t === undefined) {
+          showError('captcha_load');
+          submit.disabled = false;
+          return;
+        }
+        const body = new FormData(form);
+        if (t) body.set('cf-turnstile-response', t);
+        const res = await fetch(form.action, { method: 'POST', body, headers: { accept: 'application/json' } });
         const data = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
         if (data.ok) {
           location.assign('/demo/thanks');
@@ -175,6 +256,7 @@ const expect = [
       } catch {
         showError('failed');
       }
+      resetHuman();
       submit.disabled = false;
     });
   }
