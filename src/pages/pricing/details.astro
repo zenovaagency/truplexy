@@ -6,14 +6,14 @@ import { TRIAL_DAYS, USAGE_TERMS } from '../../data/pricing';
 
 const toc = [
   ['billing', 'Prices, tax and payments'],
-  ['usage-tokens', USAGE_TERMS.tokens.term],
+  ['usage-tickets', USAGE_TERMS.tickets.term],
   ['usage-replies', USAGE_TERMS.replies.term],
 ] as const;
 ---
 
 <Docs
   title="How pricing works — Truplexy"
-  description={`How Truplexy pricing works: prices and tax, payments through Paddle, the ${LEGAL.refundWindowDays}-day refund, and what AI tokens and estimated AI replies mean.`}
+  description={`How Truplexy pricing works: prices and tax, payments through Paddle, the ${LEGAL.refundWindowDays}-day refund, and what estimated tickets and estimated AI replies mean.`}
   breadcrumbs={[
     { name: 'Pricing', path: '/pricing' },
     { name: 'How pricing works', path: '/pricing/details' },
@@ -35,8 +35,8 @@ const toc = [
     <li>Your first payment on a paid plan has a {LEGAL.refundWindowDays}-day refund. See the <a href="/refunds">Refund Policy</a>.</li>
   </ul>
 
-  <h2 id="usage-tokens">{USAGE_TERMS.tokens.term}</h2>
-  <p>{USAGE_TERMS.tokens.text}</p>
+  <h2 id="usage-tickets">{USAGE_TERMS.tickets.term}</h2>
+  <p>{USAGE_TERMS.tickets.text}</p>
 
   <h2 id="usage-replies">{USAGE_TERMS.replies.term}</h2>
   <p>{USAGE_TERMS.replies.text}</p>
