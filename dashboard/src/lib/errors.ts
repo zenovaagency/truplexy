@@ -132,7 +132,7 @@ export function describeError(e: unknown): Described {
     const c = COPY[e.code];
     let detail = c?.useMessage || !c ? e.message : c.hint;
     if ((e.code === 'RATE_LIMITED' || e.code === 'CHECKOUT_IN_PROGRESS') && e.retryAfter) detail = `Try again in ${e.retryAfter} second${e.retryAfter === 1 ? '' : 's'}.`;
-    else if (e.code === 'PLAN_LIMIT_REACHED' && e.limit === 'tokens_per_month') detail = "This month's tokens are used up and the balance is empty. Buy extra tokens in Settings → Billing.";
+    else if (e.code === 'PLAN_LIMIT_REACHED' && e.limit === 'tokens_per_month') detail = "This month's included AI usage is used up and the balance is empty. Ask Truplexy for a top-up in Settings → Billing.";
     else if (e.code === 'SOLE_OWNER' && e.tenants?.length) detail = `Make someone else an owner of ${e.tenants.map((t) => t.name).join(', ')} first.`;
     else if (e.code === 'PLAN_LIMIT_REACHED' && e.limit === 'web_search') detail = "This business's plan doesn't include web search. See Settings → Plan & usage.";
     else if (e.code === 'PLAN_LIMIT_REACHED' && e.limit === 'no_plan') detail = "This business has no plan, so its bots don't reply. Start one in Settings → Plan & usage.";

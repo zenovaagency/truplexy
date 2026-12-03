@@ -17,7 +17,7 @@ export const ROLE_LABEL: Record<Role, string> = {
 
 export const ROLE_DESCRIPTION: Record<Role, string> = {
   owner: 'Everything, including managing other owners and asking to delete the business.',
-  admin: 'Team, integrations, channels, API keys, bots, business details, extra tokens and the activity log.',
+  admin: 'Team, integrations, channels, API keys, bots, business details, billing and the activity log.',
   editor: 'Bot configuration, knowledge, tools, products, query types, custom properties, and read access to integrations.',
   agent: 'Works tickets, queries and customers, and uses the playground.',
   viewer: 'Read-only access to tickets, knowledge, tools and usage.',

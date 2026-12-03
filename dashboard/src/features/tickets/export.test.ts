@@ -121,8 +121,17 @@ describe('exportTickets', () => {
     const json = files.get('tickets.json')!;
     expect(json).not.toContain('sig=secret');
     expect(JSON.parse(json).tickets[0].messages[0].attachments[0]).toEqual({ id: 'att_1', content_type: 'image/jpeg', width: 8, height: 6, size: 90 });
-    expect(files.get('tickets.csv')).toContain('"messages","replies","notes","total_tokens","cost"');
+    expect(files.get('tickets.csv')).toContain('"messages","replies","notes"');
+    expect(files.get('tickets.csv')).not.toContain('total_tokens');
+    expect(json).not.toContain('total_tokens');
     expect(files.get('README.txt')).toContain('view=all');
+  });
+
+  it('adds tokens and cost to the archive for a platform admin only', async () => {
+    fakeApi(tickets);
+    const out = await exportTickets(scope, { view: 'all' }, 'zip', { withUsage: true });
+    const files = await entries(out.blob);
+    expect(files.get('tickets.csv')).toContain('"messages","replies","notes","total_tokens","cost"');
   });
 
   it('stops when cancelled', async () => {

@@ -78,7 +78,7 @@ const VERB: Record<string, string> = {
   'limits.changed': 'changed plan limits',
   'billing.credit': 'credited the balance',
   'billing.debit': 'debited the balance',
-  'billing.token_addon': 'bought extra tokens',
+  'billing.token_addon': 'topped up the plan allowance',
   'webhook.updated': 'updated the webhook',
   'webhook.deleted': 'removed the webhook',
   'webhook.secret_rotated': 'rotated the webhook secret',
