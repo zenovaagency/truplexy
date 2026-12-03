@@ -22,19 +22,18 @@ import { useQueryClient } from '@tanstack/react-query';
 import { api, hasCode } from '@/lib/api/client';
 import { useBusinessTypes, usePlans } from '@/lib/api/endpoints/account';
 import { useBots, useCreateBot, useDeletionRequest, useLeaveTenant, useRemoveBotAvatar, useRemoveTenantLogo, useRequestDeletion, useSetBotAvatar, useSetTenantLogo, useTenant, useUpdateTenant, useWithdrawDeletion } from '@/lib/api/endpoints/business';
-import { useAddonQuote, useBilling, useBillingLedger, useBuyTokens } from '@/lib/api/endpoints/billing';
+import { useBilling, useBillingLedger } from '@/lib/api/endpoints/billing';
 import { useWorkspace } from '@/lib/api/endpoints/bot';
 import { useDocuments } from '@/lib/api/endpoints/knowledge';
-import type { Billing, BotConfig, BusinessTypeId, DocumentList, KnowledgeDocument, LedgerEntry } from '@/lib/api/types';
-import { formatMonth, hasNoPlan, LEDGER_KIND, LEDGER_KIND_CUSTOMER, ordinal, planLabel, quoteTokens } from '@/lib/billing';
+import type { BotConfig, BusinessTypeId, DocumentList, KnowledgeDocument, LedgerEntry } from '@/lib/api/types';
+import { formatMonth, hasNoPlan, LEDGER_KIND, LEDGER_KIND_CUSTOMER, planLabel } from '@/lib/billing';
 import { cn } from '@/lib/cn';
 import { downloadBlob } from '@/lib/export';
-import { formatCompact, formatCurrency, formatDate, formatDateTime, formatNumber, formatPerM, isoDay } from '@/lib/format';
+import { formatCompact, formatCurrency, formatDate, formatDateTime, formatNumber, isoDay } from '@/lib/format';
 import { AUTO_CLOSE_MAX_HOURS, AutoCloseField } from '@/components/domain/AutoCloseField';
 import { ImageUploader } from '@/components/domain/ImageUploader';
 import { ReasonDialog } from '@/components/domain/ReasonDialog';
 import { SubscriptionCard } from './SubscriptionCard';
-import { useDebounce } from '@/hooks';
 import { notifyError, notifySuccess } from '@/lib/notify';
 import { qk } from '@/lib/query-keys';
 import { scopeLink, useScopeCtx } from '@/lib/session/scope-context';
@@ -213,7 +212,6 @@ export function PlanTab() {
     ? tokenAllowance > 0 && b.usage.tokens_this_month >= tokenAllowance && b.balance <= 0
     : Boolean(billing?.ai_paused);
   const onBalance = !seesTokens && Boolean(billing?.on_balance);
-  const currentPlan = plans.data?.find((p) => p.id === b.plan);
   const noPlan = hasNoPlan(b.plan);
 
   return (
@@ -260,7 +258,7 @@ export function PlanTab() {
             {repliesOut
               ? "This month's replies are used up. Customers get no AI answer until the 1st, or until your plan changes."
               : seesTokens
-                ? "This month's tokens are used up and the balance is empty. Customers get no AI answer until the 1st, until you buy extra tokens, or until the balance is topped up."
+                ? "This month's tokens are used up and the balance is empty. Customers get no AI answer until the 1st, or until the balance is topped up."
                 : "This month's included AI usage is used up and the balance is empty. Customers get no AI answer until the 1st, or until the balance is topped up."}
             {tokensOut && can('usage.read') && (
               <Button asChild size="xs" className="mt-2">
@@ -289,7 +287,6 @@ export function PlanTab() {
                   <th className="text-right">Bots</th>
                   <th className="text-right">Documents / bot</th>
                   <th className="text-right">Members</th>
-                  {seesTokens && <th className="text-right">Extra tokens</th>}
                 </tr>
               </thead>
               <tbody>
@@ -306,9 +303,6 @@ export function PlanTab() {
                     <td className="text-right tabular-nums">{limitText(p.limits.bots)}</td>
                     <td className="text-right tabular-nums">{limitText(p.limits.documents_per_bot)}</td>
                     <td className="text-right tabular-nums">{limitText(p.limits.members)}</td>
-                    {seesTokens && <td className="text-right tabular-nums text-ink-muted">
-                      {p.token_addon ? `${formatPerM(p.token_addon.price_per_million)} / M, up to ${formatNumber(p.token_addon.max_millions)}M` : '—'}
-                    </td>}
                   </tr>
                 ))}
               </tbody>
@@ -318,11 +312,6 @@ export function PlanTab() {
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line px-5 py-4">
           <p className="text-[0.8125rem] text-ink-muted">Need more replies, bots or seats?</p>
           <div className="flex flex-wrap gap-2">
-            {seesTokens && currentPlan?.token_addon && can('usage.read') && (
-              <Button asChild variant="soft" size="xs">
-                <Link to={href('settings/billing')}>Extra tokens</Link>
-              </Button>
-            )}
             <Button asChild variant="ghost" size="xs">
               <a href="mailto:hello@truplexy.com?subject=Enterprise%20plan">
                 Talk to sales about Enterprise <ArrowRight />
@@ -345,7 +334,7 @@ const limitText = (n: number) => (n > 0 ? formatNumber(n) : 'Unlimited');
 const TOP_UP_MAIL = 'mailto:hello@truplexy.com?subject=Balance%20top-up';
 
 export function BillingTab() {
-  const { href, seesTokens } = useScopeCtx();
+  const { seesTokens } = useScopeCtx();
   const q = useBilling();
   if (q.isPending) return <Card><SkeletonRows rows={4} /></Card>;
   if (q.isError) return <Card><ErrorState error={q.error} onRetry={() => q.refetch()} /></Card>;
@@ -360,13 +349,13 @@ export function BillingTab() {
         (!paused ? (
           <Callout tone="warn" icon={<AlertTriangle />} title={seesTokens ? "This month's tokens are used up" : "This month's included AI usage is used up"}>
             {seesTokens
-              ? "Each further reply is paid from the balance at its model's price, until the 1st or until you buy extra tokens."
+              ? "Each further reply is paid from the balance at its model's price, until the 1st."
               : 'Each further reply is paid from the balance, until the 1st.'}
           </Callout>
         ) : (
           <Callout tone="danger" icon={<AlertTriangle />} title="Your assistant has stopped replying">
             {seesTokens
-              ? "This month's tokens are used up and the balance is empty. Buy extra tokens, or ask Truplexy for a top-up."
+              ? "This month's tokens are used up and the balance is empty. Ask Truplexy for a top-up."
               : "This month's included AI usage is used up and the balance is empty. Ask Truplexy for a top-up."}
           </Callout>
         ))}
@@ -378,7 +367,7 @@ export function BillingTab() {
               <Wallet className="size-4 text-accent" /> Balance
             </span>
           }
-          description={seesTokens ? "Pays for extra tokens and, once the month's tokens are used up, for each further reply." : 'Your account balance.'}
+          description={seesTokens ? "Pays for each further reply once the month's tokens are used up." : 'Your account balance.'}
         >
           <div className="grid gap-2">
             <p className="text-3xl font-semibold tabular-nums text-ink">{formatCurrency(bl.balance)}</p>
@@ -399,160 +388,15 @@ export function BillingTab() {
             <div className="grid gap-2">
               <LimitBar label="Used" used={t.used} limit={t.allowance} format={formatCompact} />
               <p className="text-xs text-ink-faint">
-                {formatCompact(t.plan_allowance)} from the plan{t.addons > 0 && ` + ${formatCompact(t.addons)} extra`} · {formatCompact(t.remaining)} left
+                {formatCompact(t.plan_allowance)} from the plan · {formatCompact(t.remaining)} left
               </p>
             </div>
           )}
         </Card>}
       </div>
 
-      {!seesTokens ? null : bl.token_addon ? (
-        <ExtraTokens billing={bl} />
-      ) : (
-        <Card title="Extra tokens">
-          <p className="text-[0.8125rem] text-ink-muted">
-            {t.unlimited ? (
-              "This business's tokens are unlimited, so it needs no extra tokens."
-            ) : (
-              <>
-                The {bl.plan.name} plan doesn't include extra tokens.{' '}
-                <Link className="font-medium text-accent hover:underline" to={href('settings/plan')}>
-                  See plans
-                </Link>
-              </>
-            )}
-          </p>
-        </Card>
-      )}
-
       <LedgerCard />
     </div>
-  );
-}
-
-function ExtraTokens({ billing: bl }: { billing: Billing }) {
-  const a = bl.token_addon!;
-  const tiered = a.tiers.length > 1;
-  const { can } = useScopeCtx();
-  const confirm = useConfirm();
-  const buy = useBuyTokens();
-  const [millions, setMillions] = useState(a.min_millions);
-  const quote = useAddonQuote(useDebounce(millions, 250));
-  // The API's quote is authoritative; the tiers price the slider while it moves.
-  const estimate = useMemo(() => quoteTokens(a, millions), [a, millions]);
-  const priced = quote.data?.millions === millions ? quote.data : estimate;
-  const short = priced.price > bl.balance;
-  const clamp = (n: number) => {
-    const stepped = a.min_millions + Math.round((n - a.min_millions) / a.step_millions) * a.step_millions;
-    return Math.max(a.min_millions, Math.min(a.max_millions, stepped));
-  };
-
-  const purchase = () =>
-    confirm({
-      title: `Buy ${formatNumber(millions)}M extra tokens?`,
-      description: `${formatCurrency(priced.price)} comes out of the balance now. The tokens are for ${formatMonth(bl.month)} only and don't carry over.`,
-      confirmLabel: `Buy for ${formatCurrency(priced.price)}`,
-      onConfirm: () => buy.mutateAsync(millions),
-    });
-
-  return (
-    <Card
-      title="Extra tokens"
-      description={`More tokens for ${formatMonth(bl.month)}, paid from the balance. ${tiered ? 'Larger purchases cost less per million.' : `${formatPerM(a.price_per_million)} per million.`}`}
-    >
-      <div className="grid gap-5">
-        {tiered && (
-          <div className="flex flex-wrap gap-1.5">
-            {a.tiers.map((tier, i) => {
-              const next = a.tiers[i + 1]?.from_millions;
-              const on = millions >= tier.from_millions;
-              return (
-                <Badge key={tier.from_millions} tone={on ? 'accent' : 'outline'}>
-                  {ordinal(tier.from_millions)}
-                  {next ? `–${ordinal(Math.min(next - 1, a.max_millions))}` : ' on'} million: {formatPerM(tier.price_per_million)}
-                </Badge>
-              );
-            })}
-          </div>
-        )}
-
-        <Field label="How many million tokens" aside={`${formatNumber(a.min_millions)}–${formatNumber(a.max_millions)}M`}>
-          <div className="flex items-center gap-3">
-            <input
-              type="range"
-              min={a.min_millions}
-              max={a.max_millions}
-              step={a.step_millions}
-              value={millions}
-              onChange={(e) => setMillions(clamp(Number(e.target.value)))}
-              className="w-full accent-[var(--color-btn)]"
-              aria-label="Million tokens"
-            />
-            <Input
-              type="number"
-              min={a.min_millions}
-              max={a.max_millions}
-              step={a.step_millions}
-              value={millions}
-              onChange={(e) => setMillions(clamp(Number(e.target.value) || a.min_millions))}
-              className="w-24 font-mono"
-              aria-label="Million tokens"
-            />
-          </div>
-        </Field>
-
-        <div className="grid gap-3 rounded-[12px] bg-surface-2 p-4 sm:grid-cols-[1fr_auto] sm:items-end">
-          <div className="grid gap-1.5">
-            <p className="text-xs text-ink-faint">
-              {formatNumber(priced.tokens)} tokens · {formatPerM(priced.average_per_million)} per million on average
-            </p>
-            <p className="text-2xl font-semibold tabular-nums text-ink">{formatCurrency(priced.price)}</p>
-            <ul className="grid gap-0.5 text-xs text-ink-muted">
-              {priced.breakdown.map((x) => (
-                <li key={x.from_millions} className="tabular-nums">
-                  {formatNumber(x.millions)}M × {formatPerM(x.price_per_million)} = {formatCurrency(x.amount)}
-                </li>
-              ))}
-            </ul>
-          </div>
-          {can('billing.write') ? (
-            <div className="grid justify-items-end gap-1.5">
-              <Button variant="accent" disabled={short} loading={buy.isPending} onClick={() => void purchase()}>
-                Buy for {formatCurrency(priced.price)}
-              </Button>
-              {short && (
-                <p className="max-w-[260px] text-right text-xs text-danger">
-                  More than the balance of {formatCurrency(bl.balance)}. Buy fewer tokens, or{' '}
-                  <a className="underline" href={TOP_UP_MAIL}>
-                    ask for a top-up
-                  </a>
-                  .
-                </p>
-              )}
-            </div>
-          ) : (
-            <p className="max-w-[260px] text-xs text-ink-faint">Admins and owners can buy extra tokens.</p>
-          )}
-        </div>
-
-        {bl.addons.length > 0 && (
-          <div className="grid gap-2">
-            <p className="mono text-ink-faint">Bought in {formatMonth(bl.month)}</p>
-            <ul className="grid gap-1.5 text-[0.8125rem]">
-              {bl.addons.map((x) => (
-                <li key={x.id} className="flex flex-wrap items-center gap-x-3 gap-y-0.5">
-                  <span className="font-medium text-ink">{formatCompact(x.tokens)} tokens</span>
-                  <span className="tabular-nums text-ink-muted">{formatCurrency(x.price)}</span>
-                  <span className="text-xs text-ink-faint">
-                    {x.actor} · {formatDateTime(x.created_at)}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
-      </div>
-    </Card>
   );
 }
 

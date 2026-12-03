@@ -40,11 +40,8 @@ Tokens are how AI models measure text: short pieces of words. Every reply uses t
 ## What does "est. AI replies" mean?
 Est. AI replies is a guide to how many replies your monthly tokens cover at a typical length and a typical mix of models. Long conversations, long knowledge passages and premium models use more tokens per reply, so your real number can be higher or lower.
 
-## Can I buy extra tokens?
-Yes. Extra tokens cost $8 per 1M on Starter, with up to 5M extra per month. On Pro they cost $6 per 1M, with up to 30M extra per month. Enterprise add-ons are custom. Add-on tokens expire at the end of the month they were bought in and do not roll over.
-
 ## What happens when my monthly tokens run out?
-Further replies and add-on tokens are paid from your account balance. If the balance reaches zero, the assistant stops replying until you add funds or the next month starts.
+Further replies are paid from your account balance. If the balance reaches zero, the assistant stops replying until you add funds or the next month starts.
 
 ## Who processes payments?
 Paddle (Paddle.com Market Limited) is the Merchant of Record. It takes payment, collects and pays any sales tax or VAT, and issues invoices.

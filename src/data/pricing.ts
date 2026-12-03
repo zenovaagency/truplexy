@@ -199,13 +199,6 @@ export const COMPARISON: { group: string; rows: CompareRow[] }[] = [
     rows: [{ label: 'Conversation analytics', values: all }],
   },
   {
-    group: 'Token add-ons',
-    rows: [
-      row('Extra tokens', '$8 / 1M', '$6 / 1M', 'Custom'),
-      row('Maximum add-on', '+5M / month', '+30M / month', 'Unlimited tokens'),
-    ],
-  },
-  {
     group: 'Support',
     rows: [row('Support', 'Email', 'Priority', 'Dedicated')],
   },
