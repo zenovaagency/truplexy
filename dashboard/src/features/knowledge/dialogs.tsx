@@ -503,7 +503,7 @@ export function DocumentSheet({
   onEdit: (doc: KnowledgeDocument) => void;
   onReplace: (doc: KnowledgeDocument) => void;
 }) {
-  const { scope, can, href, isPlatformAdmin } = useScopeCtx();
+  const { scope, can, href, seesTokens } = useScopeCtx();
   const q = useDocument(id);
   const confirmDelete = useConfirmDeleteDocument();
   const qc = useQueryClient();
@@ -678,7 +678,7 @@ export function DocumentSheet({
                 },
                 { label: 'Size', value: formatBytes(d.byte_size) },
                 { label: 'Passages', value: formatNumber(d.chunk_count) },
-                { label: 'Tokens', value: formatNumber(d.token_count), hidden: !isPlatformAdmin },
+                { label: 'Tokens', value: formatNumber(d.token_count), hidden: !seesTokens },
                 {
                   label: 'Source URL',
                   value: d.source_url ? (

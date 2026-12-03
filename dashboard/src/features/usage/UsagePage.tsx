@@ -35,7 +35,7 @@ function nextMonthStart() {
 
 /** What this business and bot use: the plan's allowances, the volume handled, and what the model costs. */
 export default function UsagePage() {
-  const { bot, isPlatformAdmin } = useScopeCtx();
+  const { bot, seesTokens } = useScopeCtx();
   const [days, setDays] = useStoredState<Days>('truplexy.usage.days', '30');
   const [metric, setMetric] = useState<Metric>('estimated_cost');
   const range = useMemo(() => dayRange(Number(days)), [days]);
@@ -46,7 +46,7 @@ export default function UsagePage() {
   const s = support.data;
   const t = tenant.data;
   // Tokens, cost and models are for platform admins; a business sees requests only.
-  const shown: Metric = isPlatformAdmin ? metric : 'requests';
+  const shown: Metric = seesTokens ? metric : 'requests';
 
   // The API reports the five busiest models; the rest of the requests are counted in the totals.
   const { rows, otherRequests } = useMemo(() => {
@@ -116,7 +116,7 @@ export default function UsagePage() {
       <PageHeader
         title="Usage"
         description={
-          isPlatformAdmin
+          seesTokens
             ? `What your plan allows and what ${bot.name} is using: replies, tokens, conversations and model costs.`
             : `What your plan allows and what ${bot.name} is handling: replies, conversations and tickets.`
         }
@@ -144,7 +144,7 @@ export default function UsagePage() {
           </Card>
         ) : (
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            {isPlatformAdmin && allowance('Tokens', <Hash />, t?.usage.tokens_this_month, t?.limits.tokens_per_month, formatCompact, 'Tokens used by every bot this month, against your plan. Premium models such as Claude Sonnet count their tokens 5x.')}
+            {seesTokens && allowance('Tokens', <Hash />, t?.usage.tokens_this_month, t?.limits.tokens_per_month, formatCompact, 'Tokens used by every bot this month, against your plan. Premium models such as Claude Sonnet count their tokens 5x.')}
             {allowance('Replies', <MessagesSquare />, t?.usage.replies_this_month, t?.limits.replies_per_month, formatNumber, 'Replies sent by every bot this month, against your plan.')}
             {allowance('Bots', <Bot />, t?.usage.bots, t?.limits.bots, formatNumber, 'Bots in this business.')}
             {allowance('Team members', <Users />, t?.usage.members, t?.limits.members, formatNumber, 'People in this business.')}
@@ -165,14 +165,14 @@ export default function UsagePage() {
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
               <StatCard label="Conversations" icon={<MessagesSquare />} loading={!s} value={formatNumber(s?.conversations.total)} sub={s && `${formatPercent(s.conversations.deflection_rate)} answered by the assistant alone`} trend={s?.by_day.map((d) => d.conversations)} />
               <StatCard label="Tickets opened" icon={<Ticket />} loading={!s} value={formatNumber(s?.tickets.created)} sub={s && `${formatNumber(s.tickets.closed)} closed · ${formatNumber(s.conversations.handed_off)} handed to a person`} trend={s?.by_day.map((d) => d.tickets_created)} />
-              {isPlatformAdmin ? (
+              {seesTokens ? (
                 <StatCard label="Cost per conversation" icon={<Coins />} loading={!s} value={formatCurrency(s?.cost.per_conversation)} sub={s && `${formatCurrency(s.cost.per_ai_resolved)} per answer without a person`} />
               ) : (
                 <StatCard label="Average latency" icon={<Gauge />} loading={!u} value={formatMs(u?.avg_latency_ms)} sub="From request to full reply" />
               )}
               <StatCard label="Requests" icon={<Activity />} loading={!u} value={formatNumber(u?.requests)} trend={u?.by_day.map((d) => d.requests)} />
             </div>
-            {isPlatformAdmin && (
+            {seesTokens && (
               <div className="grid gap-4 sm:grid-cols-3">
                 <StatCard
                   label="Tokens"
@@ -196,9 +196,9 @@ export default function UsagePage() {
 
             <Card
               title="Per day"
-              description={isPlatformAdmin ? "Model requests made for this bot's customers, per UTC day." : "AI requests made for this bot's customers, per UTC day."}
+              description={seesTokens ? "Model requests made for this bot's customers, per UTC day." : "AI requests made for this bot's customers, per UTC day."}
               actions={
-                isPlatformAdmin && (
+                seesTokens && (
                   <Segmented
                     size="xs"
                     label="Metric"
@@ -216,7 +216,7 @@ export default function UsagePage() {
               )}
             </Card>
 
-            {isPlatformAdmin && (
+            {seesTokens && (
               <Card title="By model" description="The models that answered in this period. Truplexy picks one for each message." flush>
                 {!u ? (
                   <div className="p-5">

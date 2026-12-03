@@ -197,7 +197,7 @@ export function BusinessTab() {
 /* ------------------------------------------------------------------ */
 
 export function PlanTab() {
-  const { can, href, isPlatformAdmin } = useScopeCtx();
+  const { can, href, seesTokens } = useScopeCtx();
   const t = useTenant();
   const plans = usePlans();
   const billing = useBilling(can('usage.read')).data;
@@ -209,10 +209,10 @@ export function PlanTab() {
   // Extra tokens bought this month raise the allowance above the plan's.
   const tokenAllowance = billing ? (billing.tokens.unlimited ? 0 : billing.tokens.allowance) : b.limits.tokens_per_month;
   const repliesOut = b.limits.replies_per_month > 0 && b.usage.replies_this_month >= b.limits.replies_per_month;
-  const tokensOut = isPlatformAdmin
+  const tokensOut = seesTokens
     ? tokenAllowance > 0 && b.usage.tokens_this_month >= tokenAllowance && b.balance <= 0
     : Boolean(billing?.ai_paused);
-  const onBalance = !isPlatformAdmin && Boolean(billing?.on_balance);
+  const onBalance = !seesTokens && Boolean(billing?.on_balance);
   const currentPlan = plans.data?.find((p) => p.id === b.plan);
   const noPlan = hasNoPlan(b.plan);
 
@@ -236,7 +236,7 @@ export function PlanTab() {
           {!noPlan && (
             <>
               <LimitBar label="AI replies this month" used={b.usage.replies_this_month} limit={b.limits.replies_per_month} format={formatCompact} />
-              {isPlatformAdmin && (
+              {seesTokens && (
               <LimitBar
                 label={billing?.tokens.addons ? `Tokens this month (incl. ${formatCompact(billing.tokens.addons)} extra)` : 'Tokens this month'}
                 used={b.usage.tokens_this_month}
@@ -259,7 +259,7 @@ export function PlanTab() {
           <Callout tone="danger" icon={<AlertTriangle />} title="Your assistant has stopped replying" className="mt-5">
             {repliesOut
               ? "This month's replies are used up. Customers get no AI answer until the 1st, or until your plan changes."
-              : isPlatformAdmin
+              : seesTokens
                 ? "This month's tokens are used up and the balance is empty. Customers get no AI answer until the 1st, until you buy extra tokens, or until the balance is topped up."
                 : "This month's included AI usage is used up and the balance is empty. Customers get no AI answer until the 1st, or until the balance is topped up."}
             {tokensOut && can('usage.read') && (
@@ -285,11 +285,11 @@ export function PlanTab() {
                 <tr>
                   <th>Plan</th>
                   <th className="text-right">AI replies / month</th>
-                  {isPlatformAdmin && <th className="text-right">Tokens / month</th>}
+                  {seesTokens && <th className="text-right">Tokens / month</th>}
                   <th className="text-right">Bots</th>
                   <th className="text-right">Documents / bot</th>
                   <th className="text-right">Members</th>
-                  {isPlatformAdmin && <th className="text-right">Extra tokens</th>}
+                  {seesTokens && <th className="text-right">Extra tokens</th>}
                 </tr>
               </thead>
               <tbody>
@@ -302,11 +302,11 @@ export function PlanTab() {
                       </span>
                     </td>
                     <td className="text-right tabular-nums">{limitText(p.limits.replies_per_month)}</td>
-                    {isPlatformAdmin && <td className="text-right tabular-nums">{p.limits.tokens_per_month > 0 ? formatCompact(p.limits.tokens_per_month) : 'Unlimited'}</td>}
+                    {seesTokens && <td className="text-right tabular-nums">{p.limits.tokens_per_month > 0 ? formatCompact(p.limits.tokens_per_month) : 'Unlimited'}</td>}
                     <td className="text-right tabular-nums">{limitText(p.limits.bots)}</td>
                     <td className="text-right tabular-nums">{limitText(p.limits.documents_per_bot)}</td>
                     <td className="text-right tabular-nums">{limitText(p.limits.members)}</td>
-                    {isPlatformAdmin && <td className="text-right tabular-nums text-ink-muted">
+                    {seesTokens && <td className="text-right tabular-nums text-ink-muted">
                       {p.token_addon ? `${formatPerM(p.token_addon.price_per_million)} / M, up to ${formatNumber(p.token_addon.max_millions)}M` : '—'}
                     </td>}
                   </tr>
@@ -318,7 +318,7 @@ export function PlanTab() {
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line px-5 py-4">
           <p className="text-[0.8125rem] text-ink-muted">Need more replies, bots or seats?</p>
           <div className="flex flex-wrap gap-2">
-            {isPlatformAdmin && currentPlan?.token_addon && can('usage.read') && (
+            {seesTokens && currentPlan?.token_addon && can('usage.read') && (
               <Button asChild variant="soft" size="xs">
                 <Link to={href('settings/billing')}>Extra tokens</Link>
               </Button>
@@ -345,27 +345,27 @@ const limitText = (n: number) => (n > 0 ? formatNumber(n) : 'Unlimited');
 const TOP_UP_MAIL = 'mailto:hello@truplexy.com?subject=Balance%20top-up';
 
 export function BillingTab() {
-  const { href, isPlatformAdmin } = useScopeCtx();
+  const { href, seesTokens } = useScopeCtx();
   const q = useBilling();
   if (q.isPending) return <Card><SkeletonRows rows={4} /></Card>;
   if (q.isError) return <Card><ErrorState error={q.error} onRetry={() => q.refetch()} /></Card>;
   const bl = q.data;
   const t = bl.tokens;
-  const tokensOut = isPlatformAdmin ? !t.unlimited && t.remaining === 0 : Boolean(bl.ai_paused || bl.on_balance);
-  const paused = isPlatformAdmin ? bl.balance <= 0 : Boolean(bl.ai_paused);
+  const tokensOut = seesTokens ? !t.unlimited && t.remaining === 0 : Boolean(bl.ai_paused || bl.on_balance);
+  const paused = seesTokens ? bl.balance <= 0 : Boolean(bl.ai_paused);
 
   return (
     <div className="grid gap-5">
       {tokensOut &&
         (!paused ? (
-          <Callout tone="warn" icon={<AlertTriangle />} title={isPlatformAdmin ? "This month's tokens are used up" : "This month's included AI usage is used up"}>
-            {isPlatformAdmin
+          <Callout tone="warn" icon={<AlertTriangle />} title={seesTokens ? "This month's tokens are used up" : "This month's included AI usage is used up"}>
+            {seesTokens
               ? "Each further reply is paid from the balance at its model's price, until the 1st or until you buy extra tokens."
               : 'Each further reply is paid from the balance, until the 1st.'}
           </Callout>
         ) : (
           <Callout tone="danger" icon={<AlertTriangle />} title="Your assistant has stopped replying">
-            {isPlatformAdmin
+            {seesTokens
               ? "This month's tokens are used up and the balance is empty. Buy extra tokens, or ask Truplexy for a top-up."
               : "This month's included AI usage is used up and the balance is empty. Ask Truplexy for a top-up."}
           </Callout>
@@ -378,7 +378,7 @@ export function BillingTab() {
               <Wallet className="size-4 text-accent" /> Balance
             </span>
           }
-          description={isPlatformAdmin ? "Pays for extra tokens and, once the month's tokens are used up, for each further reply." : 'Your account balance.'}
+          description={seesTokens ? "Pays for extra tokens and, once the month's tokens are used up, for each further reply." : 'Your account balance.'}
         >
           <div className="grid gap-2">
             <p className="text-3xl font-semibold tabular-nums text-ink">{formatCurrency(bl.balance)}</p>
@@ -390,7 +390,7 @@ export function BillingTab() {
             </p>
           </div>
         </Card>
-        {isPlatformAdmin && <Card title="Tokens this month" description={`${bl.plan.name} plan · ${formatMonth(bl.month)} · resets on the 1st (UTC)`}>
+        {seesTokens && <Card title="Tokens this month" description={`${bl.plan.name} plan · ${formatMonth(bl.month)} · resets on the 1st (UTC)`}>
           {t.unlimited ? (
             <p className="text-[0.8125rem] text-ink-muted">
               Unlimited. <span className="tabular-nums text-ink">{formatCompact(t.used)}</span> used so far.
@@ -406,7 +406,7 @@ export function BillingTab() {
         </Card>}
       </div>
 
-      {!isPlatformAdmin ? null : bl.token_addon ? (
+      {!seesTokens ? null : bl.token_addon ? (
         <ExtraTokens billing={bl} />
       ) : (
         <Card title="Extra tokens">
@@ -557,7 +557,7 @@ function ExtraTokens({ billing: bl }: { billing: Billing }) {
 }
 
 function LedgerCard() {
-  const { isPlatformAdmin } = useScopeCtx();
+  const { seesTokens } = useScopeCtx();
   const q = useBillingLedger();
   const rows = useMemo(() => q.data?.pages.flatMap((p) => p.data) ?? [], [q.data]);
   return (
@@ -579,7 +579,7 @@ function LedgerCard() {
                 header: 'What',
                 cell: (e) => (
                   <span className="flex min-w-0 items-center gap-2">
-                    <Badge tone={LEDGER_KIND[e.kind].tone}>{isPlatformAdmin ? LEDGER_KIND[e.kind].label : (LEDGER_KIND_CUSTOMER[e.kind] ?? LEDGER_KIND[e.kind].label)}</Badge>
+                    <Badge tone={LEDGER_KIND[e.kind].tone}>{seesTokens ? LEDGER_KIND[e.kind].label : (LEDGER_KIND_CUSTOMER[e.kind] ?? LEDGER_KIND[e.kind].label)}</Badge>
                     {e.note && <span className="truncate text-ink-muted">{e.note}</span>}
                   </span>
                 ),

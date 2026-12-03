@@ -37,7 +37,7 @@ afterEach(async () => {
 });
 
 async function render(t: TicketDetail, reload = vi.fn(async () => {}), isPlatformAdmin = false) {
-  const ctx = { isPlatformAdmin, can: () => true } as unknown as ScopeContextValue;
+  const ctx = { isPlatformAdmin, seesTokens: isPlatformAdmin, can: () => true } as unknown as ScopeContextValue;
   const refresher = createImageRefresher(reload);
   const container = document.createElement('div');
   document.body.append(container);
@@ -75,7 +75,7 @@ describe('the ticket transcript', () => {
     expect(container.textContent).not.toContain('$');
   });
 
-  it('shows a platform admin the model and cost of a reply', async () => {
+  it('shows the model and cost only where tokens are visible', async () => {
     const { container } = await render(reply(), undefined, true);
     expect(container.textContent).toContain('gpt-4.1-mini');
     expect(container.textContent).toContain('$');

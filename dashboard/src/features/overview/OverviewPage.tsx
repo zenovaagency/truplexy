@@ -66,7 +66,7 @@ function greeting() {
 }
 
 export default function OverviewPage() {
-  const { bots, businessName, bot, can, href, isPlatformAdmin } = useScopeCtx();
+  const { bots, businessName, bot, can, href, seesTokens } = useScopeCtx();
   const me = useMe();
   const [days, setDays] = useStoredState<Days>('truplexy.overview.days', '30');
   const [statsScope, setStatsScope] = useState<'bot' | 'business'>('bot');
@@ -79,7 +79,7 @@ export default function OverviewPage() {
   const prevSupport = useSupportStats(prevRange, statsScope);
   const tenant = useTenant();
   // Customers don't see tokens, but still learn when the AI has paused.
-  const billing = useBilling(!isPlatformAdmin && can('usage.read')).data;
+  const billing = useBilling(!seesTokens && can('usage.read')).data;
 
   const s = support.data;
   // A placeholder still holds the last range's previous period, which would compare the wrong days.
@@ -92,10 +92,10 @@ export default function OverviewPage() {
   const replyTime = s?.ai_reply_time;
   // Durations come in seconds; AI replies take a few, so they read better in ms or s.
   const ms = (seconds: number | null | undefined) => (seconds == null ? undefined : seconds * 1000);
-  const plan = t ? planUsage(t, isPlatformAdmin) : undefined;
-  const aiPaused = !isPlatformAdmin && Boolean(billing?.ai_paused);
+  const plan = t ? planUsage(t, seesTokens) : undefined;
+  const aiPaused = !seesTokens && Boolean(billing?.ai_paused);
   // Tokens and cost are for platform admins; a business sees requests only.
-  const shown: Metric = isPlatformAdmin ? metric : 'requests';
+  const shown: Metric = seesTokens ? metric : 'requests';
   const backlogCounts = s
     ? [
         { key: 'open', label: 'Open', value: s.backlog.total, to: 'tickets' },
@@ -186,7 +186,7 @@ export default function OverviewPage() {
             trend={replyTime && s?.by_day.map((d) => d.ai_reply_seconds ?? 0)}
             info="How long the assistant takes to write a reply, from the customer's message to the answer."
           />
-          {isPlatformAdmin ? (
+          {seesTokens ? (
             <StatCard
               label="Cost per AI resolution"
               icon={<Coins />}
@@ -228,7 +228,7 @@ export default function OverviewPage() {
             meter={t ? (plan?.share ?? 0) : undefined}
             tone={(t && hasNoPlan(t.plan)) || aiPaused || (plan && plan.share >= 1) ? 'danger' : plan && plan.share >= 0.9 ? 'warn' : undefined}
             info={
-              isPlatformAdmin
+              seesTokens
                 ? "This month's replies and tokens across every bot, against your plan. Shows whichever is closer to its limit."
                 : "This month's replies across every bot, against your plan."
             }
@@ -278,13 +278,13 @@ export default function OverviewPage() {
         title="AI usage"
         description={
           u
-            ? isPlatformAdmin
+            ? seesTokens
               ? `${formatNumber(u.requests)} requests · ${formatCompact(u.total_tokens)} tokens · ${formatCurrency(u.estimated_cost)} · ${formatMs(u.avg_latency_ms)} average latency`
               : `${formatNumber(u.requests)} requests · ${formatMs(u.avg_latency_ms)} average latency`
             : 'AI requests for this bot.'
         }
         actions={
-          isPlatformAdmin && (
+          seesTokens && (
             <Segmented
               size="xs"
               label="Metric"
@@ -304,8 +304,8 @@ export default function OverviewPage() {
         )}
       </Card>
 
-      <div className={cn('grid gap-4', isPlatformAdmin ? 'lg:grid-cols-3' : 'lg:grid-cols-2')}>
-        {isPlatformAdmin && (
+      <div className={cn('grid gap-4', seesTokens ? 'lg:grid-cols-3' : 'lg:grid-cols-2')}>
+        {seesTokens && (
           <Card title="Models" description="Requests per model.">
             {u ? (
               <BarList
