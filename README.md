@@ -80,9 +80,16 @@ Everything below is off until configured, and runs only after the visitor accept
 ## Demo requests
 
 "Book a demo" and "Contact sales" open `/demo` (`src/pages/demo.astro`). It has a request form that posts to
-`/api/demo-request` (`src/pages/api/demo-request.ts`, the site's only on-demand route), which forwards each request as
-JSON (`text` and `content`) to `DEMO_REQUEST_WEBHOOK_URL`, so a Slack incoming webhook, a Discord webhook or a
-Zapier/Make hook works as is. Without that variable the form tells visitors to email instead. Set
+`/api/demo-request` (`src/pages/api/demo-request.ts`, the site's only on-demand route), which passes each request on
+to every target that is configured (Vercel environment variables, then redeploy):
+
+- **Email** (`RESEND_API_KEY`, a Resend sending key): a plain-text email to `DEMO_REQUEST_TO` (default
+  `hello@truplexy.com`) from `DEMO_REQUEST_FROM` (default `Truplexy website <website@truplexy.com>`; the domain must
+  be verified in Resend), with Reply-To set to the visitor.
+- **Webhook** (`DEMO_REQUEST_WEBHOOK_URL`, optional): JSON with the text as `text` and `content`, so a Slack incoming
+  webhook, a Discord webhook or a Zapier/Make hook works as is.
+
+A request counts as sent when at least one target took it. With neither set, the form tells visitors to email instead. Set
 `PUBLIC_BOOKING_URL` at build time to an embeddable scheduling page (Cal.com, Calendly …) to show a calendar above the form.
 
 ## Trust content

@@ -10,8 +10,9 @@ import { LIMITS, TEAM_SIZES, TOPICS } from '../data/demo-request';
  * - A booking calendar, when PUBLIC_BOOKING_URL is set at build time to an
  *   embeddable scheduling page (Cal.com, Calendly, Google Calendar
  *   appointment schedule …). PLACEHOLDER until the real link exists.
- * - A request form, always. It posts to /api/demo-request, which forwards it
- *   to DEMO_REQUEST_WEBHOOK_URL (see that file).
+ * - A request form, always. It posts to /api/demo-request, which emails it to
+ *   the team (RESEND_API_KEY) and/or forwards it to DEMO_REQUEST_WEBHOOK_URL
+ *   (see that file).
  * `?topic=sales` (the Enterprise "Contact sales" button) preselects the topic.
  */
 const bookingUrl = import.meta.env.PUBLIC_BOOKING_URL as string | undefined;

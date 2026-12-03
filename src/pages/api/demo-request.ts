@@ -1,13 +1,21 @@
 import type { APIRoute } from 'astro';
 import { LIMITS, TEAM_SIZES, THANKS_PATH, TOPICS } from '../../data/demo-request';
+import { SITE } from '../../data/site';
 
 /**
- * Receives the /demo form and passes it on to the team.
+ * Receives the /demo form and passes it on to the team, to every target that
+ * is configured (set these in the Vercel project's environment variables):
  *
- * The request is posted as JSON to the URL in DEMO_REQUEST_WEBHOOK_URL (set
- * it in the Vercel project's environment variables). The body carries the
- * request as `text` and as `content`, so a Slack incoming webhook, a Discord
- * webhook, or a Zapier/Make catch hook all accept it without setup.
+ * - Email, when RESEND_API_KEY is set: sent through Resend to DEMO_REQUEST_TO
+ *   (default SITE.email) from DEMO_REQUEST_FROM (default
+ *   website@truplexy.com; its domain must be verified in Resend). Reply-To is
+ *   the visitor, so replying answers them. Plain text only.
+ * - A webhook, when DEMO_REQUEST_WEBHOOK_URL is set: the request is posted as
+ *   JSON with the text as `text` and as `content`, so a Slack incoming
+ *   webhook, a Discord webhook, or a Zapier/Make catch hook all accept it.
+ *
+ * The request counts as sent when at least one target took it. With neither
+ * configured the form tells visitors to email instead.
  *
  * Works with and without JS: a plain form post is redirected to the thanks
  * page (or back to the form with ?error=…); a fetch() that asks for JSON gets
@@ -20,8 +28,12 @@ const sizes = new Set<string>(TEAM_SIZES);
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 /** A person takes longer than this to fill in the form; bots usually don't. */
 const MIN_FILL_MS = 2500;
+const TIMEOUT_MS = 8000;
 
 type Failure = 'invalid' | 'unavailable' | 'failed';
+
+const env = (name: string): string | undefined =>
+  (process.env[name] ?? (import.meta.env[name] as string | undefined))?.trim() || undefined;
 
 export const POST: APIRoute = async ({ request, redirect }) => {
   const wantsJson = (request.headers.get('accept') ?? '').includes('application/json');
@@ -53,8 +65,9 @@ export const POST: APIRoute = async ({ request, redirect }) => {
     return fail('invalid', 400);
   }
 
-  const webhook = process.env.DEMO_REQUEST_WEBHOOK_URL ?? import.meta.env.DEMO_REQUEST_WEBHOOK_URL;
-  if (!webhook) return fail('unavailable', 503);
+  const resendKey = env('RESEND_API_KEY');
+  const webhook = env('DEMO_REQUEST_WEBHOOK_URL');
+  if (!resendKey && !webhook) return fail('unavailable', 503);
 
   const topicLabel = TOPICS.find((t) => t.id === topic)?.label ?? 'A walkthrough of Truplexy';
   const lines = [
@@ -65,20 +78,54 @@ export const POST: APIRoute = async ({ request, redirect }) => {
     teamSize && `Team size: ${teamSize}`,
     message && `Message: ${message}`,
   ].filter(Boolean);
-  // Discord caps a message at 2,000 characters.
-  const text = lines.join('\n').slice(0, 1990);
+  const body = lines.join('\n');
 
-  try {
-    const res = await fetch(webhook, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ text, content: text }),
-      signal: AbortSignal.timeout(8000),
+  const deliveries: { target: string; send: () => Promise<void> }[] = [];
+
+  if (resendKey) {
+    const subject = `Demo request: ${topicLabel} — ${name}${company ? ` (${company})` : ''}`
+      .replace(/[\r\n]+/g, ' ')
+      .slice(0, 200);
+    deliveries.push({
+      target: 'email',
+      send: async () => {
+        const res = await fetch('https://api.resend.com/emails', {
+          method: 'POST',
+          headers: { authorization: `Bearer ${resendKey}`, 'content-type': 'application/json' },
+          body: JSON.stringify({
+            from: env('DEMO_REQUEST_FROM') ?? 'Truplexy website <website@truplexy.com>',
+            to: [env('DEMO_REQUEST_TO') ?? SITE.email],
+            reply_to: email,
+            subject,
+            text: body,
+          }),
+          signal: AbortSignal.timeout(TIMEOUT_MS),
+        });
+        if (!res.ok) throw new Error(`Resend answered ${res.status}: ${(await res.text().catch(() => '')).slice(0, 300)}`);
+      },
     });
-    if (!res.ok) throw new Error(`webhook answered ${res.status}`);
-  } catch (err) {
-    console.error('demo-request: could not deliver', err);
-    return fail('failed', 502);
   }
-  return done();
+
+  if (webhook) {
+    // Discord caps a message at 2,000 characters.
+    const text = body.slice(0, 1990);
+    deliveries.push({
+      target: 'webhook',
+      send: async () => {
+        const res = await fetch(webhook, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ text, content: text }),
+          signal: AbortSignal.timeout(TIMEOUT_MS),
+        });
+        if (!res.ok) throw new Error(`webhook answered ${res.status}`);
+      },
+    });
+  }
+
+  const results = await Promise.allSettled(deliveries.map((d) => d.send()));
+  results.forEach((r, i) => {
+    if (r.status === 'rejected') console.error(`demo-request: could not deliver by ${deliveries[i].target}`, r.reason);
+  });
+  return results.some((r) => r.status === 'fulfilled') ? done() : fail('failed', 502);
 };
