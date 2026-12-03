@@ -17,6 +17,13 @@ import { SITE } from '../../data/site';
  * The request counts as sent when at least one target took it. With neither
  * configured the form tells visitors to email instead.
  *
+ * Bots: a honeypot field and a minimum fill time always; and, when
+ * TURNSTILE_SECRET_KEY is set, a Cloudflare Turnstile token is required and
+ * checked with Cloudflare before anything is sent. It is the same widget as
+ * the dashboard's sign-in (PUBLIC_TURNSTILE_SITE_KEY on the page; truplexy.com
+ * must be in the widget's hostnames). The token must come from this form
+ * (action TURNSTILE_ACTION), so one from the sign-in page doesn't count.
+ *
  * Works with and without JS: a plain form post is redirected to the thanks
  * page (or back to the form with ?error=…); a fetch() that asks for JSON gets
  * JSON back.
@@ -30,10 +37,39 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MIN_FILL_MS = 2500;
 const TIMEOUT_MS = 8000;
 
-type Failure = 'invalid' | 'unavailable' | 'failed';
+type Failure = 'invalid' | 'captcha' | 'unavailable' | 'failed';
 
 const env = (name: string): string | undefined =>
   (process.env[name] ?? (import.meta.env[name] as string | undefined))?.trim() || undefined;
+
+/** Must match the `action` the form renders the Turnstile widget with. */
+const TURNSTILE_ACTION = 'demo-request';
+
+/** Asks Cloudflare whether a Turnstile token is valid. Any doubt counts as no. */
+async function passesHumanCheck(secret: string, token: string, ip: string | undefined): Promise<boolean> {
+  const form = new URLSearchParams({ secret, response: token });
+  if (ip) form.set('remoteip', ip);
+  try {
+    const res = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
+      method: 'POST',
+      body: form,
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
+    const data = (await res.json()) as { success?: boolean; action?: string; 'error-codes'?: string[] };
+    if (!data.success) {
+      console.warn('demo-request: human check refused', data['error-codes']);
+      return false;
+    }
+    if (data.action && data.action !== TURNSTILE_ACTION) {
+      console.warn('demo-request: human check token is for another form', data.action);
+      return false;
+    }
+    return true;
+  } catch (err) {
+    console.error('demo-request: human check unavailable', err);
+    return false;
+  }
+}
 
 export const POST: APIRoute = async ({ request, redirect }) => {
   const wantsJson = (request.headers.get('accept') ?? '').includes('application/json');
@@ -63,6 +99,13 @@ export const POST: APIRoute = async ({ request, redirect }) => {
 
   if (!name || !EMAIL.test(email) || (teamSize && !sizes.has(teamSize)) || (topic && !topicIds.has(topic))) {
     return fail('invalid', 400);
+  }
+
+  const turnstileSecret = env('TURNSTILE_SECRET_KEY');
+  if (turnstileSecret) {
+    const token = field('cf-turnstile-response', 2048);
+    const ip = request.headers.get('x-real-ip') ?? request.headers.get('x-forwarded-for')?.split(',')[0]?.trim();
+    if (!token || !(await passesHumanCheck(turnstileSecret, token, ip || undefined))) return fail('captcha', 403);
   }
 
   const resendKey = env('RESEND_API_KEY');

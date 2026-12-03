@@ -89,7 +89,13 @@ to every target that is configured (Vercel environment variables, then redeploy)
 - **Webhook** (`DEMO_REQUEST_WEBHOOK_URL`, optional): JSON with the text as `text` and `content`, so a Slack incoming
   webhook, a Discord webhook or a Zapier/Make hook works as is.
 
-A request counts as sent when at least one target took it. With neither set, the form tells visitors to email instead. Set
+A request counts as sent when at least one target took it. With neither set, the form tells visitors to email instead.
+
+Bots and spam: a hidden honeypot field and a minimum fill time, always. With `TURNSTILE_SECRET_KEY` (server, Sensitive)
+and `PUBLIC_TURNSTILE_SITE_KEY` (build) set, the form also runs Cloudflare Turnstile, the same widget as the dashboard
+sign-in (`VITE_TURNSTILE_SITE_KEY`), and the route checks the token with Cloudflare before sending. `truplexy.com` must
+be in that widget's hostnames. Set both in the same deploy: with only the site key the check runs but isn't enforced;
+with only the secret every request is refused. Set
 `PUBLIC_BOOKING_URL` at build time to an embeddable scheduling page (Cal.com, Calendly …) to show a calendar above the form.
 
 ## Trust content
