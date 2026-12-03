@@ -25,7 +25,7 @@ export interface Plan {
   trial?: boolean;
   featured?: boolean;
   /** What a month on the plan covers, as shown on the card. */
-  usage: { replies: string; tokens: string };
+  usage: { replies: string; tickets: string };
   /** Heading above the feature list, e.g. "Everything in Starter, plus". */
   includes: string;
   features: string[];
@@ -53,7 +53,7 @@ export const PLANS: Plan[] = [
     blurb: 'For small teams putting AI support on every channel their customers use.',
     price: { monthly: 29, yearly: 23 },
     trial: true,
-    usage: { replies: '2,500', tokens: '10M' },
+    usage: { replies: '2,500', tickets: '600' },
     includes: 'Includes',
     features: [
       'Website chat, WhatsApp, Messenger, Instagram, Telegram, Discord & Email',
@@ -72,7 +72,7 @@ export const PLANS: Plan[] = [
     price: { monthly: 79, yearly: 63 },
     trial: true,
     featured: true,
-    usage: { replies: '12,500', tokens: '50M' },
+    usage: { replies: '12,500', tickets: '3,000' },
     includes: 'Everything in Starter, plus',
     features: [
       'HubSpot, Zendesk, Slack & Microsoft Teams',
@@ -87,11 +87,11 @@ export const PLANS: Plan[] = [
     name: 'Enterprise',
     blurb: 'For larger teams that need limits, onboarding and support shaped around their volume.',
     price: null,
-    usage: { replies: 'Unlimited', tokens: 'Unlimited' },
+    usage: { replies: 'Unlimited', tickets: 'Unlimited' },
     includes: 'Everything in Pro, plus',
     features: [
       'Custom limits for bots, team members and knowledge',
-      'Unlimited AI tokens available',
+      'Unlimited AI usage available',
       'Hands-on onboarding for your channels and tools',
       'Dedicated support',
     ],
@@ -124,19 +124,19 @@ export interface CompareRow {
  * so they're readable without hovering.
  */
 export const USAGE_TERMS = {
-  tokens: {
-    term: 'AI tokens',
-    text: 'Tokens are how AI models measure text: short pieces of words. Every reply uses tokens for what the assistant reads (the customer’s message, the conversation so far and the knowledge it looks up) and for what it writes. Premium models such as Claude Sonnet count their tokens 5x. Your allowance resets each month.',
+  tickets: {
+    term: 'Est. tickets',
+    text: 'A guide to how many customer conversations (tickets) a month your plan covers, at about four AI replies each. Long conversations, long knowledge passages and premium models use more of your allowance per reply, so your real number can be higher or lower. It resets each month.',
   },
   replies: {
     term: 'Est. AI replies',
-    text: 'A guide to how many replies your monthly tokens cover at a typical length and a typical mix of models. Long conversations, long knowledge passages and premium models use more tokens per reply, so your real number can be higher or lower.',
+    text: 'A guide to how many AI replies your plan covers each month at a typical length and a typical mix of models. Long conversations, long knowledge passages and premium models use more of your allowance per reply, so your real number can be higher or lower.',
   },
 } as const;
 
 export const FOOTNOTES: Record<string, string> = {
   '*': `${USAGE_TERMS.replies.term}: ${USAGE_TERMS.replies.text}`,
-  '†': `${USAGE_TERMS.tokens.term}: ${USAGE_TERMS.tokens.text}`,
+  '†': `${USAGE_TERMS.tickets.term}: ${USAGE_TERMS.tickets.text}`,
 };
 
 const all = { starter: true, pro: true, enterprise: true };
@@ -148,7 +148,7 @@ export const COMPARISON: { group: string; rows: CompareRow[] }[] = [
     group: 'AI & knowledge',
     rows: [
       { ...row('Est. AI replies per month', '2,500', '12,500', 'Unlimited'), note: '*' },
-      { ...row('AI tokens per month', '10M', '50M', 'Unlimited'), note: '†' },
+      { ...row('Est. tickets per month', '600', '3,000', 'Unlimited'), note: '†' },
       row('Bots', '3', '10', '100'),
       row('Knowledge documents per bot', '300', '1,000', '1,000'),
       { label: 'Custom tools', values: all },
