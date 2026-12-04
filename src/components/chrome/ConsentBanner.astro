@@ -8,13 +8,16 @@
  * settings" choice keeps it off. The footer's Cookie settings button reopens this.
  */
 const pixelId = (import.meta.env.PUBLIC_META_PIXEL_ID as string | undefined) ?? '';
-const enabled = Boolean(pixelId || import.meta.env.PUBLIC_TRACKING);
+const gaId = (import.meta.env.PUBLIC_GA_ID as string | undefined) ?? '';
+const clarityId = (import.meta.env.PUBLIC_CLARITY_ID as string | undefined) ?? '';
+const enabled = Boolean(pixelId || gaId || clarityId || import.meta.env.PUBLIC_TRACKING);
 ---
 
 {enabled && (
-  <div class="consent" data-consent data-pixel-id={pixelId} role="dialog" aria-label="Cookie choices" hidden>
+  <div class="consent" data-consent data-pixel-id={pixelId} data-ga-id={gaId} data-clarity-id={clarityId} role="dialog" aria-label="Cookie choices" hidden>
     <p class="consent-text">
-      We use cookies and similar storage to measure our ads and see which visits lead to sign-ups. Decline and nothing is
+      We use cookies and similar storage to measure our ads, see which visits lead to sign-ups and understand how the site
+      is used (Google Analytics, and Microsoft Clarity session recordings with form fields masked). Decline and nothing is
       kept or sent. <a href="/privacy#site">Details</a>
     </p>
     <div class="consent-actions">
@@ -63,10 +66,12 @@ const enabled = Boolean(pixelId || import.meta.env.PUBLIC_TRACKING);
 <script>
   import { clearAttribution, initAttribution } from '../../lib/attribution';
   import { getConsent, loadPixel, revokePixel, setConsent } from '../../lib/meta-pixel';
+  import { loadAnalytics, revokeAnalytics } from '../../lib/analytics';
 
   const banner = document.querySelector<HTMLElement>('[data-consent]');
   if (banner) {
     const id = banner.dataset.pixelId ?? '';
+    const ids = { ga: banner.dataset.gaId ?? '', clarity: banner.dataset.clarityId ?? '' };
     const show = () => {
       banner.hidden = false;
     };
@@ -77,6 +82,7 @@ const enabled = Boolean(pixelId || import.meta.env.PUBLIC_TRACKING);
     const consent = getConsent();
     if (consent === 'granted') {
       loadPixel(id);
+      loadAnalytics(ids);
       initAttribution();
     } else if (consent === null) show();
 
@@ -84,12 +90,14 @@ const enabled = Boolean(pixelId || import.meta.env.PUBLIC_TRACKING);
       setConsent('granted');
       initAttribution();
       loadPixel(id);
+      loadAnalytics(ids);
       hide();
     });
     banner.querySelector('[data-consent-no]')?.addEventListener('click', () => {
       setConsent('denied');
       clearAttribution();
       revokePixel();
+      revokeAnalytics();
       hide();
     });
     document.querySelectorAll('[data-cookie-settings]').forEach((b) => b.addEventListener('click', show));
