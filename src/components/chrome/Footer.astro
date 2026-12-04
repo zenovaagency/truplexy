@@ -33,6 +33,7 @@ const link = 'text-white/60 transition-colors hover:text-white';
 // Cookie settings only exist once the consent banner does (see ConsentBanner).
 const hasPixel = Boolean(
   import.meta.env.PUBLIC_META_PIXEL_ID ||
+    import.meta.env.PUBLIC_GTM_ID ||
     import.meta.env.PUBLIC_GA_ID ||
     import.meta.env.PUBLIC_CLARITY_ID ||
     import.meta.env.PUBLIC_TRACKING,
