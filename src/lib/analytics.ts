@@ -6,7 +6,7 @@
  */
 import Clarity from '@microsoft/clarity';
 
-export type AnalyticsIds = { ga?: string; clarity?: string };
+export type AnalyticsIds = { gtm?: string; ga?: string; clarity?: string };
 
 declare global {
   interface Window {
@@ -16,11 +16,29 @@ declare global {
 }
 
 let gaLoaded = false;
+let gtmLoaded = false;
 let clarityLoaded = false;
 
 /** Loads whichever tools have an ID. Safe to call again. */
-export function loadAnalytics({ ga, clarity }: AnalyticsIds): void {
-  if (ga && !gaLoaded) {
+export function loadAnalytics({ gtm, ga, clarity }: AnalyticsIds): void {
+  if (gtm) {
+    // Tag Manager replaces the direct GA4 tag: the GA4 tag lives in the container.
+    if (!gtmLoaded) {
+      gtmLoaded = true;
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function gtag() {
+        // eslint-disable-next-line prefer-rest-params
+        window.dataLayer!.push(arguments);
+      };
+      window.gtag('consent', 'default', { analytics_storage: 'denied', ad_storage: 'denied' });
+      window.gtag('consent', 'update', { analytics_storage: 'granted', ad_storage: 'denied' });
+      window.dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' });
+      const s = document.createElement('script');
+      s.async = true;
+      s.src = `https://www.googletagmanager.com/gtm.js?id=${encodeURIComponent(gtm)}`;
+      document.head.appendChild(s);
+    } else window.gtag?.('consent', 'update', { analytics_storage: 'granted' });
+  } else if (ga && !gaLoaded) {
     gaLoaded = true;
     window.dataLayer = window.dataLayer || [];
     window.gtag = function gtag() {

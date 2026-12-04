@@ -6,9 +6,9 @@ import { loadAnalytics, revokeAnalytics } from '@/lib/analytics';
 import { Button } from '@/components/ui';
 
 /** Whether a Pixel applies here at all: an ID is set and this is not the demo (mock) dashboard. */
-export const pixelEnabled = () => Boolean(env.metaPixelId || env.gaId || env.clarityId) && !env.useMocks;
+export const pixelEnabled = () => Boolean(env.metaPixelId || env.gtmId || env.gaId || env.clarityId) && !env.useMocks;
 
-const ids = () => ({ ga: env.gaId, clarity: env.clarityId });
+const ids = () => ({ gtm: env.gtmId, ga: env.gaId, clarity: env.clarityId });
 
 /**
  * Consent for the Meta Pixel on the sign-in / sign-up page. Renders nothing, and loads nothing, without

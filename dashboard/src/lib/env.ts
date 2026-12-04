@@ -12,6 +12,7 @@ export const env = {
   /** Meta Pixel ID (public). Empty means no Pixel and no consent banner. Used on the sign-in / sign-up page only. */
   metaPixelId: (import.meta.env.VITE_META_PIXEL_ID || '').trim(),
   /** Google Analytics 4 measurement ID (G-XXXX) and Clarity project ID (public). Empty means off. Sign-in / sign-up page only, after consent. */
+  gtmId: (import.meta.env.VITE_GTM_ID || '').trim(),
   gaId: (import.meta.env.VITE_GA_ID || '').trim(),
   clarityId: (import.meta.env.VITE_CLARITY_ID || '').trim(),
   /** The site's checkout page, on the domain Paddle approved. It opens `?_ptxn=` transactions. */
