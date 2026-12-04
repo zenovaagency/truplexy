@@ -30,6 +30,8 @@ const processors: [name: string, role: string, data: string][] = [
   ['Google', 'Optional “Continue with Google” sign-in', 'Name, email and profile picture you approve'],
   ['jsDelivr', 'Delivers the chat widget script to your website', 'Your visitors’ IP address and browser details, as for any file request'],
   ['Paddle', 'Takes payment as Merchant of Record, handles tax and invoices', 'Billing details, payment data, purchase history'],
+  ['Google (Analytics 4)', 'Counts visits and shows how the site is used, only if you accept the cookie banner', 'Page views, pages visited, IP address (anonymised), browser and device details, cookies _ga and _ga_*'],
+  ['Microsoft (Clarity)', 'Session recordings and heatmaps of how the site is used, only if you accept the cookie banner', 'Clicks, scrolling and pages visited, browser and device details, cookies _clck and _clsk; form fields are masked'],
   ['Meta Platforms', 'Measures our Facebook and Instagram ads, only if you accept the cookie banner', 'Page views, sign-up, trial and subscription events, a hashed email address, IP address and browser details'],
 ];
 ---
@@ -171,8 +173,8 @@ const processors: [name: string, role: string, data: string][] = [
     <strong>Ad measurement, only if you accept.</strong> This marketing site ({SITE.url}) and the sign-in and sign-up page
     of the dashboard (app.truplexy.com) can measure our Facebook and Instagram ads: which visits come from an ad, and
     which of them go on to create an account, start a trial or subscribe. A banner asks the first time you visit, and
-    until you accept, nothing is kept in your browser for this and nothing is loaded from Meta. The signed-in dashboard,
-    with your business’s conversations and data, never loads the Meta Pixel.
+    until you accept, nothing is kept in your browser for this and nothing is loaded from Meta, Google or Microsoft. The signed-in dashboard,
+    with your business’s conversations and data, never loads the Meta Pixel or the analytics tools.
   </p>
   <p>
     If you accept, three things happen. First, this site keeps the details of your first visit in your browser’s local
@@ -188,7 +190,18 @@ const processors: [name: string, role: string, data: string][] = [
     own purposes, which we do not control.
   </p>
   <p>
-    You can change your mind at any time with “Cookie settings” in the footer: declining stops the Pixel, removes its
+    If you accept, two analytics tools also run on this site and the sign-in and sign-up pages (never the signed-in
+    dashboard). Google Analytics 4, from Google, receives your page views, anonymised IP address, browser and device
+    details and the identifiers in the cookies it sets (_ga and _ga_*). Microsoft Clarity records how you click, scroll
+    and move through pages so we can see where visitors get stuck; form fields are masked, so what you type is not
+    recorded. Clarity sets the cookies _clck and _clsk. Both tools use this data under their own terms
+    (<a href="https://policies.google.com/privacy" rel="noopener noreferrer">Google</a>,
+    <a href="https://privacy.microsoft.com/privacystatement" rel="noopener noreferrer">Microsoft</a>), and neither is
+    used for advertising by us.
+  </p>
+  <p>
+    You can change your mind at any time with “Cookie settings” in the footer: declining stops the Pixel and both
+    analytics tools, removes their
     cookies and the details kept in this browser. Details already saved against an account are deleted with the account.
     If you decline, or never answer, none of the above applies to you.
   </p>

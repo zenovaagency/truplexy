@@ -2,10 +2,13 @@ import { useEffect, useState } from 'react';
 import { env } from '@/lib/env';
 import { clearAttribution } from '@/lib/attribution';
 import { COOKIE_SETTINGS_EVENT, getConsent, loadPixel, revokePixel, setConsent } from '@/lib/metaPixel';
+import { loadAnalytics, revokeAnalytics } from '@/lib/analytics';
 import { Button } from '@/components/ui';
 
 /** Whether a Pixel applies here at all: an ID is set and this is not the demo (mock) dashboard. */
-export const pixelEnabled = () => Boolean(env.metaPixelId) && !env.useMocks;
+export const pixelEnabled = () => Boolean(env.metaPixelId || env.gaId || env.clarityId) && !env.useMocks;
+
+const ids = () => ({ ga: env.gaId, clarity: env.clarityId });
 
 /**
  * Consent for the Meta Pixel on the sign-in / sign-up page. Renders nothing, and loads nothing, without
@@ -17,7 +20,10 @@ export function PixelConsent() {
 
   useEffect(() => {
     if (!enabled) return;
-    if (getConsent() === 'granted') loadPixel(env.metaPixelId);
+    if (getConsent() === 'granted') {
+      loadPixel(env.metaPixelId);
+      loadAnalytics(ids());
+    }
     const reopen = () => setOpen(true);
     window.addEventListener(COOKIE_SETTINGS_EVENT, reopen);
     return () => window.removeEventListener(COOKIE_SETTINGS_EVENT, reopen);
@@ -27,10 +33,13 @@ export function PixelConsent() {
 
   const choose = (granted: boolean) => {
     setConsent(granted ? 'granted' : 'denied');
-    if (granted) loadPixel(env.metaPixelId);
-    else {
+    if (granted) {
+      loadPixel(env.metaPixelId);
+      loadAnalytics(ids());
+    } else {
       clearAttribution();
       revokePixel();
+      revokeAnalytics();
     }
     setOpen(false);
   };
@@ -42,7 +51,7 @@ export function PixelConsent() {
       className="fixed inset-x-4 bottom-4 z-50 grid max-w-md gap-3 rounded-2xl border border-line bg-surface p-4 text-sm text-ink shadow-lg sm:right-auto"
     >
       <p className="text-ink-muted">
-        We use cookies and similar storage to measure our ads and see which visits lead to sign-ups. Decline and nothing is kept or sent.{' '}
+        We use cookies and similar storage to measure our ads, see which visits lead to sign-ups and understand how the site is used (Google Analytics, and Microsoft Clarity recordings with form fields masked). Decline and nothing is kept or sent.{' '}
         <a className="text-ink underline" href="https://truplexy.com/privacy#site" target="_blank" rel="noopener noreferrer">
           Details
         </a>
