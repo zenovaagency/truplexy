@@ -7,9 +7,10 @@ import DataTable from '../../components/docs/DataTable.astro';
 import Flow from '../../components/docs/Flow.astro';
 import SendingPictures from '../../components/docs/SendingPictures.astro';
 import { SITE } from '../../data/site';
+import { techArticle } from '../../lib/schema';
 import { channel } from '../../data/channels';
 import { OVERVIEW_IDS } from '../../data/channel-pages';
-import { COMMON_TROUBLESHOOTING, DOC_IDS, GUIDES, availability, docsHref, type DocId } from '../../data/setup-guides';
+import { COMMON_TROUBLESHOOTING, DOC_IDS, DOC_SEO_TITLES, GUIDES, availability, docsHref, type DocId } from '../../data/setup-guides';
 import { codeTabs, webhookTabs, verifyTabs } from '../../data/snippets';
 import { CHAT_API_ENDPOINTS, CUSTOMER_RULES } from '../../../dashboard/src/features/integrations/snippets/chat-api';
 
@@ -78,7 +79,8 @@ const next = guide.next.slice(0, 3);
 ---
 
 <Docs
-  title={`${guide.name} setup guide — Truplexy`}
+  title={DOC_SEO_TITLES[id]}
+  schema={[techArticle(heading, `/docs/${id}`)]}
   description={guide.summary}
   breadcrumbs={[{ name: 'Docs', path: '/docs' }, { name: guide.name, path: `/docs/${id}` }]}
   eyebrow={`Setup guide · ${guide.name}`}

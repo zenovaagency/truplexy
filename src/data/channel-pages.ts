@@ -490,3 +490,25 @@ export const PAGES: Record<OverviewId, ChannelPage> = {
 
 export const OVERVIEW_IDS = Object.keys(PAGES) as OverviewId[];
 
+/**
+ * The <title> of each channel page: the phrase someone would search for, then
+ * the brand. Kept to 60 characters or fewer so results don't cut it off
+ * (verify:seo checks). The on-page heading stays the plain channel name.
+ */
+export const SEO_TITLES: Record<OverviewId, string> = {
+  web: 'Website Chat Widget with AI Support | Truplexy',
+  telegram: 'Telegram AI Support Bot for Customers | Truplexy',
+  discord: 'AI Support Bot for Discord Communities | Truplexy',
+  whatsapp: 'WhatsApp Business AI Assistant | Truplexy',
+  messenger: 'Facebook Messenger AI Customer Support | Truplexy',
+  instagram: 'Instagram DM AI Customer Support | Truplexy',
+  email: 'AI Email Support Automation | Truplexy',
+  shopify: 'Shopify AI Support Chatbot | Truplexy',
+  woocommerce: 'WooCommerce AI Support Chatbot | Truplexy',
+  wordpress: 'WordPress AI Chat Plugin for Support | Truplexy',
+  hubspot: 'HubSpot AI Support Assistant | Truplexy',
+  zendesk: 'Zendesk AI First-Reply Automation | Truplexy',
+  slack: 'Slack Handoff for AI Customer Support | Truplexy',
+  teams: 'Microsoft Teams Handoff for AI Support | Truplexy',
+};
+

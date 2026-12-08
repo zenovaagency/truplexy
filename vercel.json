@@ -53,6 +53,18 @@
       "permanent": true
     },
     {
+      "source": "/index.html",
+      "has": [{ "type": "host", "value": "truplexy.com" }],
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/(.+)/index.html",
+      "has": [{ "type": "host", "value": "truplexy.com" }],
+      "destination": "/$1",
+      "permanent": true
+    },
+    {
       "source": "/sitemap-index.xml",
       "destination": "/sitemap.xml",
       "permanent": true

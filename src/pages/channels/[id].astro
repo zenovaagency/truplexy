@@ -6,7 +6,7 @@ import Flow from '../../components/docs/Flow.astro';
 import ChannelDemo from '../../components/channels/ChannelDemo.astro';
 import { SITE } from '../../data/site';
 import { GROUP_LABEL, channel } from '../../data/channels';
-import { OVERVIEW_IDS, PAGES, type OverviewId } from '../../data/channel-pages';
+import { OVERVIEW_IDS, PAGES, SEO_TITLES, type OverviewId } from '../../data/channel-pages';
 import { availability, setupHref } from '../../data/setup-guides';
 
 export function getStaticPaths() {
@@ -40,7 +40,7 @@ const glance: [string, string][] = [
 ---
 
 <Docs
-  title={`${ch.name} — Truplexy`}
+  title={SEO_TITLES[id]}
   description={page.summary}
   breadcrumbs={[{ name: 'Channels', path: '/channels' }, { name: ch.name, path: `/channels/${id}` }]}
   eyebrow={GROUP_LABEL[ch.group]}

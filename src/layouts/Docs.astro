@@ -18,11 +18,13 @@ interface Props {
   lede: string;
   /** [anchor id, label] pairs for the "On this page" list. */
   toc: readonly (readonly string[])[];
+  /** Extra JSON-LD nodes for the page (e.g. a TechArticle on a setup guide). */
+  schema?: Record<string, unknown>[];
 }
-const { title, description, breadcrumbs, eyebrow, heading, lede, toc } = Astro.props;
+const { title, description, breadcrumbs, eyebrow, heading, lede, toc, schema } = Astro.props;
 ---
 
-<Base title={title} description={description} breadcrumbs={breadcrumbs}>
+<Base title={title} description={description} breadcrumbs={breadcrumbs} schema={schema}>
   <Nav />
   <main id="main" class="relative overflow-x-clip">
     <section class="relative bg-ground-cream pb-14 pt-[calc(var(--nav-h)+clamp(3rem,6vw,5rem))]" aria-labelledby="docs-title">

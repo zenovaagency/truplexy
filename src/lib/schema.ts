@@ -1,0 +1,38 @@
+import { SITE } from '../data/site';
+
+/**
+ * JSON-LD nodes added to a page's shared @graph (Base.astro `schema` prop).
+ * They only restate what the page visibly is; no dates, ratings or authors
+ * are invented.
+ */
+
+/** A setup guide or API reference. Tied to the page's WebPage node and the Organization by @id. */
+export function techArticle(headline: string, path: string): Record<string, unknown> {
+  const url = new URL(path, SITE.url).href;
+  return {
+    '@type': 'TechArticle',
+    '@id': `${url}#article`,
+    headline,
+    url,
+    inLanguage: 'en',
+    mainEntityOfPage: { '@id': `${url}#webpage` },
+    publisher: { '@id': `${SITE.url}/#org` },
+  };
+}
+
+/** The promo film on the home page. `uploadDate` is the date it was first published (ISO 8601). */
+export function promoVideoObject(uploadDate: string): Record<string, unknown> {
+  const v = SITE.promoVideo;
+  return {
+    '@type': 'VideoObject',
+    '@id': `${SITE.url}/#promo-video`,
+    name: v.title,
+    description: `A ${v.duration} introduction to ${SITE.name}: ${SITE.tagline} A human-like AI assistant on every channel, and one platform for your team.`,
+    thumbnailUrl: new URL(v.poster, SITE.url).href,
+    contentUrl: new URL(`${v.src}.mp4`, SITE.url).href,
+    duration: 'PT1M5S',
+    uploadDate,
+    inLanguage: 'en',
+    publisher: { '@id': `${SITE.url}/#org` },
+  };
+}

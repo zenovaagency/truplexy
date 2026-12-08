@@ -227,6 +227,15 @@ export const GUIDES: Record<DocId, SetupGuide> = {
 
 export const DOC_IDS = Object.keys(GUIDES) as DocId[];
 
+/** The <title> of each guide page: what someone would search for, then the brand (60 characters or fewer). */
+export const DOC_SEO_TITLES: Record<DocId, string> = {
+  api: 'AI Customer Support REST API Docs | Truplexy',
+  webhooks: 'Signed Webhooks for Support Replies | Truplexy',
+  email: 'Connect Support Email to an AI Assistant | Truplexy',
+  telegram: 'Telegram Support Bot Setup Guide | Truplexy',
+  wordpress: 'WordPress & WooCommerce Chat Plugin Setup | Truplexy',
+};
+
 /** The /docs home, grouped by where each guide is used. */
 export const DOC_GROUPS: { id: string; label: string; ids: (DocId | 'web')[] }[] = [
   { id: 'website', label: 'Website & stores', ids: ['web', 'wordpress'] },
