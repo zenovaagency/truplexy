@@ -16,11 +16,13 @@ export function techArticle(headline: string, path: string): Record<string, unkn
     url,
     inLanguage: 'en',
     mainEntityOfPage: { '@id': `${url}#webpage` },
+    author: { '@id': `${SITE.url}/#org` },
     publisher: { '@id': `${SITE.url}/#org` },
+    image: new URL('/og-card.png', SITE.url).href,
   };
 }
 
-/** The promo film on the home page. `uploadDate` is the date it was first published (ISO 8601). */
+/** The promo film on the home page. `uploadDate` is the date it was first published (ISO 8601 with a timezone, e.g. 2026-11-04T08:49:03Z). */
 export function promoVideoObject(uploadDate: string): Record<string, unknown> {
   const v = SITE.promoVideo;
   return {
