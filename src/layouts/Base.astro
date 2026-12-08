@@ -2,9 +2,11 @@
 import '@fontsource-variable/geist/wght.css';
 import '@fontsource-variable/geist-mono/wght.css';
 import '../styles/global.css';
+import geistLatin from '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url';
 import { SITE } from '../data/site';
 import { LEGAL } from '../data/legal';
 import { LIVE_CHANNELS } from '../data/channels';
+import { PRICED } from '../data/pricing';
 import BubblyChat from '../components/chrome/BubblyChat.astro';
 import ConsentBanner from '../components/chrome/ConsentBanner.astro';
 import SpeedInsights from '@vercel/speed-insights/astro';
@@ -44,8 +46,8 @@ const robots = noindex
 
 // Organization, WebSite and SoftwareApplication, tied together by @id, plus a
 // WebPage for this URL and breadcrumbs on inner pages. All of it restates what
-// is visibly true on the page. No offers, ratings or reviews: none exist yet,
-// and nothing here is invented. `sameAs` lists the official profiles linked
+// is visibly true on the page. Offers are the list prices from /pricing. No
+// ratings or reviews: none exist yet, and nothing here is invented. `sameAs` lists the official profiles linked
 // from the footer (SITE.social); add any new one there.
 const ORG_ID = `${SITE.url}/#org`;
 const WEBSITE_ID = `${SITE.url}/#website`;
@@ -88,6 +90,15 @@ const jsonLd = {
       disambiguatingDescription: identity,
       url: SITE.url,
       publisher: { '@id': ORG_ID },
+      // The list prices on /pricing. Enterprise is quoted, so it has no offer.
+      offers: PRICED.map((p) => ({
+        '@type': 'Offer',
+        name: p.name,
+        price: String(p.price.monthly),
+        priceCurrency: 'USD',
+        url: new URL('/pricing', SITE.url).href,
+        availability: 'https://schema.org/InStock',
+      })),
       featureList: [
         'Human-like AI customer conversations',
         `AI assistant on every live channel: ${LIVE_CHANNELS.map((c) => c.name).join(', ')}`,
@@ -137,6 +148,7 @@ const jsonLd = {
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="preload" href={geistLatin} as="font" type="font/woff2" crossorigin />
     <title>{title}</title>
     <meta name="description" content={description} />
     {!noindex && <link rel="canonical" href={canonical} />}

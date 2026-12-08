@@ -5,6 +5,7 @@ import CodeBlock from '../../components/docs/CodeBlock.astro';
 import CodeTabs, { type Tab } from '../../components/docs/CodeTabs.astro';
 import Flow from '../../components/docs/Flow.astro';
 import { SITE } from '../../data/site';
+import { techArticle } from '../../lib/schema';
 // One source for the install recipes: the dashboard's Website chat guide shows the same ones.
 import { SERVER_RECIPES, WIDGET_RECIPES, CUSTOMER_RECIPE } from '../../../dashboard/src/features/integrations/snippets/web-sdk';
 import { CHAT_API_ENDPOINTS, CUSTOMER_RULES } from '../../../dashboard/src/features/integrations/snippets/chat-api';
@@ -202,7 +203,8 @@ const toc = [
 const inline = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/`([^`]+)`/g, '<code>$1</code>');
 ---
 <Docs
-  title="Website chat SDK — Truplexy"
+  title="Website Chat Widget SDK Setup Guide | Truplexy"
+  schema={[techArticle('Add Truplexy chat to any website', '/docs/web-sdk')]}
   breadcrumbs={[{ name: 'Docs', path: '/docs' }, { name: 'Website chat SDK', path: '/docs/web-sdk' }]}
   description="Add Truplexy's AI support chat to any website: React, Next.js, Vue, Nuxt, Svelte, Angular, Astro, WordPress or plain HTML. Your chat key stays on your server."
   eyebrow="Developers"

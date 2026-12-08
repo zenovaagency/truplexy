@@ -21,7 +21,9 @@
  *    160 characters on indexable pages, so results don't cut it off), valid
  *    JSON-LD: Organization, WebSite and SoftwareApplication with resolvable
  *    @id links, a WebPage that matches the canonical URL, breadcrumbs that
- *    point at built pages, and no ratings, reviews, offers or awards.
+ *    point at built pages, offers that match the list prices on /pricing, a
+ *    title of at most 60 characters on inner pages, and no ratings, reviews
+ *    or awards. /llms.txt exists and links only to built pages.
  * 7. The home page answers "What is Truplexy?" in its HTML and states (in the
  *    footer) that Truplexy is independent of Perplexity. Its FAQPage JSON-LD
  *    asks only questions that are visible on the page.
@@ -215,7 +217,11 @@ for (const path of ['/_astro/', '/favicon.ico', '/og-card.png']) {
 }
 
 // ── 6. headings, metadata and structured data ──────────────────────────────
-const FORBIDDEN_TYPES = new Set(['Review', 'AggregateRating', 'Rating', 'Offer', 'AggregateOffer', 'Product', 'Award']);
+const FORBIDDEN_TYPES = new Set(['Review', 'AggregateRating', 'Rating', 'Product', 'Award']);
+// Offers are allowed only as the list prices on /pricing (Base.astro reads them from PRICED).
+// (Read from the source: pricing.ts imports without file extensions, which plain Node can't resolve.)
+const LIST_PRICES = [...readFileSync(fileURLToPath(new URL('../src/data/pricing.ts', import.meta.url)), 'utf8').matchAll(/price: \{ monthly: (\d+)/g)].map((m) => m[1]).join(',');
+const TITLE_MAX = 60;
 for (const { route, file } of built) {
   const html = read(file);
   const h1s = (html.match(/<h1[\s>]/g) ?? []).length;
@@ -247,7 +253,12 @@ for (const { route, file } of built) {
     if (!types.includes(t)) fail(`${route}: JSON-LD has no ${t}`);
   }
   for (const t of types) if (FORBIDDEN_TYPES.has(t)) fail(`${route}: JSON-LD contains ${t}, which the site has no real data for`);
-  if (JSON.stringify(graph).match(/"(aggregateRating|review|offers|award)"/)) fail(`${route}: JSON-LD carries ratings, reviews, offers or awards without verified data`);
+  if (JSON.stringify(graph).match(/"(aggregateRating|review|award)"/)) fail(`${route}: JSON-LD carries ratings, reviews or awards without verified data`);
+  const offers = (graph.find((n) => n['@type'] === 'SoftwareApplication')?.offers ?? []).map((o) => o.price).join(',');
+  if (offers !== LIST_PRICES) fail(`${route}: SoftwareApplication offers (${offers || 'none'}) do not match the list prices on /pricing (${LIST_PRICES})`);
+  const title = html.match(/<title>([^<]*)<\/title>/)?.[1] ?? '';
+  const shownTitle = title.replace(/&(#\d+|#x[\da-f]+|\w+);/gi, '_');
+  if (indexable && route !== '/' && shownTitle.length > TITLE_MAX) fail(`${route}: title is ${shownTitle.length} characters (keep it to ${TITLE_MAX})`);
   // sameAs is allowed only for the official profiles the footer links (SITE.social).
   const sameAs = graph.find((n) => n['@type'] === 'Organization')?.sameAs ?? [];
   if (JSON.stringify(sameAs) !== JSON.stringify(Object.values(SITE.social))) fail(`${route}: Organization sameAs is not SITE.social`);
@@ -262,6 +273,18 @@ for (const { route, file } of built) {
   for (const crumb of graph.find((n) => n['@type'] === 'BreadcrumbList')?.itemListElement ?? []) {
     const path = new URL(crumb.item).pathname.replace(/\/$/, '') || '/';
     if (!byRoute.has(path)) fail(`${route}: breadcrumb "${crumb.name}" points at ${crumb.item}, which is not built`);
+  }
+}
+
+// ── llms.txt ────────────────────────────────────────────────────────────────
+if (!existsSync(join(dist, 'llms.txt'))) fail('llms.txt is missing');
+else {
+  const llms = read('llms.txt');
+  if (!llms.startsWith(`# ${SITE.name}`)) fail('llms.txt must start with "# Truplexy"');
+  for (const m of llms.matchAll(/\]\((https?:[^)]+)\)/g)) {
+    const u = new URL(m[1]);
+    if (u.origin !== SITE.url) fail(`llms.txt links off-site: ${m[1]}`);
+    else if (!byRoute.has(u.pathname.replace(/\/$/, '') || '/')) fail(`llms.txt links to ${m[1]}, which is not built`);
   }
 }
 
