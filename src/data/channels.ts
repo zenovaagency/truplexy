@@ -82,12 +82,12 @@ export const CHANNELS: readonly Channel[] = [
   { id: 'shopify', name: 'Shopify', group: 'business', status: 'live', icon: '/brands/shopify.svg', color: INK, connect: true },
   { id: 'woocommerce', name: 'WooCommerce', group: 'business', status: 'live', icon: '/brands/woocommerce.svg', color: INK },
   { id: 'wordpress', name: 'WordPress', group: 'business', status: 'live', icon: '/brands/wordpress.svg', color: INK },
-  { id: 'hubspot', name: 'HubSpot', group: 'business', status: 'live', icon: '/brands/hubspot.svg', color: INK, connect: true },
-  { id: 'zendesk', name: 'Zendesk', group: 'business', status: 'live', icon: '/brands/zendesk.svg', color: INK, connect: true },
+  { id: 'hubspot', name: 'HubSpot', group: 'business', status: 'soon', icon: '/brands/hubspot.svg', color: INK, connect: true },
+  { id: 'zendesk', name: 'Zendesk', group: 'business', status: 'soon', icon: '/brands/zendesk.svg', color: INK, connect: true },
 
   // Internal collaboration
-  { id: 'slack', name: 'Slack', group: 'internal', status: 'live', icon: '/brands/slack.svg', color: INK, connect: true },
-  { id: 'teams', name: 'Microsoft Teams', group: 'internal', status: 'live', icon: '/brands/microsoft-teams.svg', color: INK, connect: true },
+  { id: 'slack', name: 'Slack', group: 'internal', status: 'soon', icon: '/brands/slack.svg', color: INK, connect: true },
+  { id: 'teams', name: 'Microsoft Teams', group: 'internal', status: 'soon', icon: '/brands/microsoft-teams.svg', color: INK, connect: true },
 
   // Developer
   { id: 'api', name: 'REST API', group: 'developer', status: 'live', color: INK },

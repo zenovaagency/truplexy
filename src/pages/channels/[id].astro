@@ -6,7 +6,7 @@ import Flow from '../../components/docs/Flow.astro';
 import ChannelDemo from '../../components/channels/ChannelDemo.astro';
 import { SITE } from '../../data/site';
 import { GROUP_LABEL, channel } from '../../data/channels';
-import { OVERVIEW_IDS, PAGES, SEO_TITLES, type OverviewId } from '../../data/channel-pages';
+import { OVERVIEW_IDS, PAGES, SEO_TITLES, SOON_SEO, type OverviewId } from '../../data/channel-pages';
 import { availability, setupHref } from '../../data/setup-guides';
 
 export function getStaticPaths() {
@@ -21,6 +21,9 @@ const live = ch.status === 'live';
 // Platforms with an app marketplace connect from the dashboard in one click; the rest have a setup guide.
 const connect = ch.connect === true;
 const guide = setupHref(id);
+// WhatsApp, Messenger and Instagram go through the customer's own Meta app: a guide, not one click.
+const meta = ['whatsapp', 'messenger', 'instagram'].includes(id);
+const soon = !live;
 
 const toc: [string, string][] = [
   ['demo', 'See it in action'],
@@ -32,16 +35,16 @@ if (page.faq.length) toc.push(['faq', 'Questions']);
 toc.push(['related', 'Works well with']);
 
 const glance: [string, string][] = [
-  ['Available on', plan.detail ? `${plan.text} (${plan.detail})` : plan.text],
+  ['Available on', live ? (plan.detail ? `${plan.text} (${plan.detail})` : plan.text) : `Coming soon, planned for ${plan.text}`],
   ['Customers recognised by', page.recognisedBy],
   ['Your team replies from', page.teamRepliesFrom],
-  ['Setting it up', page.setup],
+  ['Setting it up', live ? page.setup : 'Not available yet'],
 ];
 ---
 
 <Docs
-  title={SEO_TITLES[id]}
-  description={page.summary}
+  title={live ? SEO_TITLES[id] : (SOON_SEO[id]?.title ?? `${ch.name} (Coming Soon) | Truplexy`)}
+  description={live ? page.summary : (SOON_SEO[id]?.description ?? `Coming soon: ${page.summary}`)}
   breadcrumbs={[{ name: 'Channels', path: '/channels' }, { name: ch.name, path: `/channels/${id}` }]}
   eyebrow={GROUP_LABEL[ch.group]}
   heading={ch.name}
@@ -60,18 +63,20 @@ const glance: [string, string][] = [
   </Fragment>
   <Fragment slot="hero-actions">
     <Button href={SITE.signupUrl}>Start free trial</Button>
-    <Button href={guide} variant="ghost" arrow={false}>{connect ? `Connect ${ch.name}` : `Set up ${ch.name}`}</Button>
+    {live
+      ? <Button href={guide} variant="ghost" arrow={false}>{connect ? `Connect ${ch.name}` : `Set up ${ch.name}`}</Button>
+      : <Button href="/channels" variant="ghost" arrow={false}>See what works today</Button>}
   </Fragment>
 
-  <h2 id="demo">See it in action</h2>
+  <h2 id="demo">{soon ? 'A preview of the plan' : 'See it in action'} {soon && <span class="soon-tag">Coming soon</span>}</h2>
   <ChannelDemo id={id} demo={page.demo} />
 
-  <h2 id="what">What it does</h2>
+  <h2 id="what">{soon ? 'What it will do' : 'What it does'} {soon && <span class="soon-tag">Coming soon</span>}</h2>
   <ul>
     {page.capabilities.map((c) => <li>{c}</li>)}
   </ul>
 
-  <h2 id="how">How it works</h2>
+  <h2 id="how">{soon ? 'How it is planned to work' : 'How it works'} {soon && <span class="soon-tag">Coming soon</span>}</h2>
   <Flow nodes={page.journey} description={page.journeyLabel} />
 
   <h2 id="glance">At a glance</h2>
@@ -82,7 +87,11 @@ const glance: [string, string][] = [
       </tbody>
     </table>
   </div>
-  {connect
+  {!live
+    ? <p>{ch.name} is coming soon and can’t be connected yet. <a href="/channels">See the channels you can use today</a>, or <a href="/pricing">pricing</a> for the plans.</p>
+    : meta
+    ? <p>Connect it from <a href={guide}>Integrations in the dashboard</a>: a step-by-step guide walks you through your own Meta app. No code on your server. <a href="/pricing">Pricing</a> has the limits on each plan.</p>
+    : connect
     ? <p>Connect it from <a href={guide}>Integrations in the dashboard</a>: sign in to {ch.name}, approve the Truplexy app, and you’re live. No code or server needed. <a href="/pricing">Pricing</a> has the limits on each plan.</p>
     : <p>The <a href={guide}>setup guide</a> has every step, and <a href="/pricing">pricing</a> has the limits on each plan.</p>}
 

@@ -1,6 +1,6 @@
 import { LEGAL } from './legal';
 import { PLANS, PRICED, TRIAL_DAYS } from './pricing';
-import { channelsIn, listNames } from './channels';
+import { SOON_CHANNELS, channelsIn, listNames } from './channels';
 
 /**
  * Buyer questions for the home page FAQ. The same text feeds the visible
@@ -9,6 +9,8 @@ import { channelsIn, listNames } from './channels';
  * already say: keep it that way when editing.
  */
 const liveMessaging = listNames(channelsIn('messaging').filter((c) => c.status === 'live'));
+const liveBusiness = listNames(channelsIn('business').filter((c) => c.status === 'live'));
+const soonNames = SOON_CHANNELS.length ? ` ${listNames(SOON_CHANNELS)} ${SOON_CHANNELS.length > 1 ? 'are' : 'is'} coming soon.` : '';
 const price = (id: string) => PRICED.find((p) => p.id === id)!.price.monthly;
 const enterprise = PLANS.find((p) => p.id === 'enterprise')!;
 
@@ -23,12 +25,12 @@ export interface Faq {
 export const FAQS: Faq[] = [
   {
     q: 'How long does setup take?',
-    a: 'Most of setup is connecting your channels and adding your knowledge. WhatsApp, Messenger, Instagram, Discord, Shopify and other platforms connect in one click from the dashboard; the website chat is a short snippet or a WordPress plugin. How long the rest takes depends on how much knowledge you add, such as help articles, policies and product details.',
+    a: 'Most of setup is connecting your channels and adding your knowledge. Discord and Shopify connect from the dashboard in one click; WhatsApp, Messenger and Instagram connect through your own Meta app with a step-by-step guide, which takes longer; the website chat is a short snippet or a WordPress plugin. How long the rest takes depends on how much knowledge you add, such as help articles, policies and product details.',
     link: { href: '/docs#quickstart', label: 'Read the quickstart' },
   },
   {
     q: 'Which channels does Truplexy work on?',
-    a: `${liveMessaging}. It also connects to Shopify, WooCommerce, WordPress, HubSpot and Zendesk, sends handoffs to Slack and Microsoft Teams, and has a REST API and webhooks for your own apps.`,
+    a: `${liveMessaging}. It also connects to ${liveBusiness}, and has a REST API and webhooks for your own apps.${soonNames}`,
     link: { href: '/channels', label: 'See every channel' },
   },
   {

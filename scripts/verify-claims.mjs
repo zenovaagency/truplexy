@@ -5,7 +5,8 @@
  *
  * 1. Every visible mention of a channel that is not live must sit close to a
  *    "Coming soon" label (badge, diagram node, status row or footer list). This
- *    covers the homepage and every built page under /channels and /docs.
+ *    covers the homepage and every built page under /channels, /docs, /pricing,
+ *    /solutions and /blog.
  * 2. No chat bubble (demo conversation) may mention a channel that is not live.
  * 3. Platforms connected in one click (`connect` in the registry) have no
  *    setup docs: no /docs/<id> page, and their channel page doesn't link to one.
@@ -48,7 +49,7 @@ function pagesUnder(dir) {
   }
 }
 
-const pages = [new URL('index.html', dist), ...pagesUnder('channels/'), ...pagesUnder('docs/')];
+const pages = [new URL('index.html', dist), ...pagesUnder('channels/'), ...pagesUnder('docs/'), ...pagesUnder('pricing/'), ...pagesUnder('solutions/'), ...pagesUnder('blog/')];
 const html = strip(pages[0]);
 
 let failures = 0;

@@ -183,7 +183,7 @@ export const PAGES: Record<OverviewId, ChannelPage> = {
     },
     recognisedBy: 'Their phone number.',
     teamRepliesFrom: fromTickets,
-    setup: 'One click in the dashboard: sign in with Meta and pick your business number. No code.',
+    setup: 'From Integrations in the dashboard, through your own Meta app, with a step-by-step guide. Plan a good part of a day the first time, especially for WhatsApp Business verification. No code on your server.',
     faq: [['Do I need the WhatsApp Business app?', 'No. When you connect, Meta walks you through adding a business phone number to the WhatsApp Business Platform, or picking one you already have.']],
     planLabel: 'WhatsApp',
     related: ['messenger', 'instagram', 'email'],
@@ -211,7 +211,7 @@ export const PAGES: Record<OverviewId, ChannelPage> = {
     },
     recognisedBy: 'Their Messenger account.',
     teamRepliesFrom: fromTickets,
-    setup: 'One click in the dashboard: sign in with Meta and pick your Facebook Page. No code.',
+    setup: 'From Integrations in the dashboard, through your own Meta app, with a step-by-step guide. You will need your Page ID, a Page access token and the app secret. No code on your server.',
     faq: [],
     planLabel: 'Facebook Messenger',
     related: ['instagram', 'whatsapp', 'web'],
@@ -240,7 +240,7 @@ export const PAGES: Record<OverviewId, ChannelPage> = {
     },
     recognisedBy: 'Their Instagram account.',
     teamRepliesFrom: fromTickets,
-    setup: 'One click in the dashboard: sign in with Meta and pick your professional account. No code.',
+    setup: 'From Integrations in the dashboard, through your own Meta app and the Facebook Page your professional account is linked to, with a step-by-step guide. No code on your server.',
     faq: [['Does it work with a personal Instagram account?', 'No. Instagram only offers messaging to professional accounts connected to a Facebook Page.']],
     planLabel: 'Instagram',
     related: ['messenger', 'whatsapp', 'web'],
@@ -495,6 +495,30 @@ export const OVERVIEW_IDS = Object.keys(PAGES) as OverviewId[];
  * the brand. Kept to 60 characters or fewer so results don't cut it off
  * (verify:seo checks). The on-page heading stays the plain channel name.
  */
+/**
+ * Title and description of a channel that is not live yet. They say so, and
+ * describe the plan in the future tense. Used instead of SEO_TITLES and the
+ * page summary while the channel's status in channels.ts is 'soon'.
+ */
+export const SOON_SEO: Partial<Record<OverviewId, { title: string; description: string }>> = {
+  hubspot: {
+    title: 'HubSpot Integration for Truplexy (Coming Soon)',
+    description: 'Coming soon: Truplexy is planned to answer threads in your HubSpot conversations inbox, matching each customer to their history.',
+  },
+  zendesk: {
+    title: 'Zendesk Integration for Truplexy (Coming Soon)',
+    description: 'Coming soon: Truplexy is planned to send a first reply on new Zendesk tickets, so customers aren’t left waiting in the queue.',
+  },
+  slack: {
+    title: 'Slack Escalations for Truplexy (Coming Soon)',
+    description: 'Coming soon: get escalated Truplexy conversations in a Slack channel and answer customers from the thread.',
+  },
+  teams: {
+    title: 'Microsoft Teams Escalations for Truplexy (Coming Soon)',
+    description: 'Coming soon: route escalated Truplexy conversations to a Microsoft Teams channel and answer customers from the thread.',
+  },
+};
+
 export const SEO_TITLES: Record<OverviewId, string> = {
   web: 'Website Chat Widget with AI Support | Truplexy',
   telegram: 'Telegram AI Support Bot for Customers | Truplexy',
