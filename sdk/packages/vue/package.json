@@ -1,6 +1,6 @@
 {
   "name": "@truplexy/vue",
-  "version": "0.4.16",
+  "version": "0.4.17",
   "homepage": "https://truplexy.com/docs/web-sdk",
   "description": "The Truplexy chat widget for Vue 3 and Nuxt.",
   "license": "MIT",
@@ -33,7 +33,7 @@
     "typecheck": "tsc -p . --noEmit"
   },
   "dependencies": {
-    "@truplexy/web": "^0.4.16"
+    "@truplexy/web": "^0.4.17"
   },
   "peerDependencies": {
     "vue": ">=3.3"
