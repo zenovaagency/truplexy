@@ -45,7 +45,7 @@ services: `dashboard` on `app.` hosts (`app.truplexy.com`), `site` on every othe
   robots.txt, which cannot stop a URL from being indexed.
 - Identity: the home page opens with a visible "What is Truplexy?" section (`src/components/home/WhatIs.astro`)
   that answers what it is, who it is for, which channels it supports and how it differs from a chatbot, and
-  links to the About section. The statement that Truplexy is an independent product of Zenova Agency, not Perplexity AI, is in the footer only. Channel names come from the
+  links to the About section. The statement that Truplexy is an independent product of Zenova Agency, not Perplexity AI, is on the Terms page only (`src/pages/terms.astro`). Channel names come from the
   registry. The JSON-LD in `Base.astro` (Organization, WebSite, SoftwareApplication, WebPage and
   BreadcrumbList, linked by `@id`) says the same. It deliberately has no ratings, reviews, offers or
   `sameAs`: add `sameAs` to the Organization once official profiles exist.
