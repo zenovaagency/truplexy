@@ -1,0 +1,103 @@
+---
+import Docs from '../../layouts/Docs.astro';
+import Button from '../../components/ui/Button.astro';
+import ChannelIcon from '../../components/ui/ChannelIcon';
+import Flow from '../../components/docs/Flow.astro';
+import { SITE } from '../../data/site';
+import { channel } from '../../data/channels';
+import { PAGES } from '../../data/channel-pages';
+import { SOLUTIONS, SOLUTION_IDS, type SolutionId } from '../../data/solutions';
+import { techArticle } from '../../lib/schema';
+
+export function getStaticPaths() {
+  return SOLUTION_IDS.map((id) => ({ params: { id } }));
+}
+
+const id = Astro.params.id as SolutionId;
+const s = SOLUTIONS[id];
+const url = new URL(`/solutions/${id}`, SITE.url).href;
+
+const toc: [string, string][] = [
+  ['does', 'What Truplexy does'],
+  ['how', 'How it works'],
+  ['channels', 'Where it runs'],
+  ['know', 'What to know first'],
+  ['faq', 'Questions'],
+  ['more', 'More use cases'],
+];
+
+// The FAQPage restates exactly the questions printed under "Questions".
+const faqSchema = {
+  '@type': 'FAQPage',
+  '@id': `${url}#faq`,
+  mainEntity: s.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
+};
+---
+
+<Docs
+  title={s.seoTitle}
+  description={s.description}
+  breadcrumbs={[{ name: 'Use cases', path: '/solutions' }, { name: s.name, path: `/solutions/${id}` }]}
+  eyebrow="Use cases"
+  heading={s.heading}
+  lede={s.lede}
+  toc={toc}
+  schema={[techArticle(s.heading, `/solutions/${id}`), faqSchema]}
+>
+  <Fragment slot="hero-actions">
+    <Button href={SITE.signupUrl}>Start free trial</Button>
+    <Button href="/pricing" variant="ghost" arrow={false}>See pricing</Button>
+  </Fragment>
+
+  <h2 id="does">What Truplexy does</h2>
+  <ul>
+    {s.does.map((d) => <li>{d}</li>)}
+  </ul>
+
+  <h2 id="how">How it works</h2>
+  <Flow nodes={s.flow} description={s.flowLabel} />
+
+  <h2 id="channels">Where it runs</h2>
+  <ul class="cards">
+    {s.channels.map((c) => (
+      <li>
+        <a href={`/channels/${c}`} class="card-link">
+          <span class="icon"><ChannelIcon id={c} size={18} /></span>
+          <span>
+            <span class="name">{channel(c).name}</span>
+            <span class="blurb">{PAGES[c as keyof typeof PAGES].blurb}</span>
+          </span>
+        </a>
+      </li>
+    ))}
+  </ul>
+
+  <h2 id="know">What to know first</h2>
+  <ul>
+    {s.limits.map((l) => <li>{l}</li>)}
+  </ul>
+  <p>The <a href="/pricing">pricing page</a> lists what each plan includes. Starter and Pro both start with a free trial.</p>
+
+  <h2 id="faq">Questions</h2>
+  {s.faq.map(([q, a]) => (
+    <Fragment>
+      <h3>{q}</h3>
+      <p>{a}</p>
+    </Fragment>
+  ))}
+
+  <h2 id="more">More use cases</h2>
+  <ul class="cards">
+    {s.related.map((r) => (
+      <li>
+        <a href={`/solutions/${r}`} class="card-link">
+          <span>
+            <span class="name">{SOLUTIONS[r].name}</span>
+            <span class="blurb">{SOLUTIONS[r].blurb}</span>
+          </span>
+        </a>
+      </li>
+    ))}
+  </ul>
+  <p><a href="/solutions">See all use cases →</a></p>
+</Docs>
