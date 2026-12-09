@@ -1,0 +1,35 @@
+---
+import Docs from '../../layouts/Docs.astro';
+import Button from '../../components/ui/Button.astro';
+import { SITE } from '../../data/site';
+import { COMPARES, COMPARE_IDS } from '../../data/compare';
+---
+
+<Docs
+  title="Compare AI Customer Support Options | Truplexy"
+  description="How Truplexy compares with other ways of handling customer support, stated plainly, including where it takes more work."
+  breadcrumbs={[{ name: 'Compare', path: '/compare' }]}
+  eyebrow="Compare"
+  heading="How Truplexy compares"
+  lede="Plain comparisons that include where Truplexy takes more work. Statements about other products come from their own public pages, with links."
+  toc={[['pages', 'Comparisons']]}
+>
+  <Fragment slot="hero-actions">
+    <Button href={SITE.signupUrl}>Start free trial</Button>
+    <Button href="/solutions" variant="ghost" arrow={false}>Use cases</Button>
+  </Fragment>
+
+  <h2 id="pages">Comparisons</h2>
+  <ul class="cards">
+    {COMPARE_IDS.map((id) => (
+      <li>
+        <a href={`/compare/${id}`} class="card-link">
+          <span>
+            <span class="name">{COMPARES[id].heading}</span>
+            <span class="blurb">{COMPARES[id].blurb}</span>
+          </span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</Docs>

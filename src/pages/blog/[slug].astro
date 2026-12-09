@@ -1,0 +1,80 @@
+---
+import Docs from '../../layouts/Docs.astro';
+import Button from '../../components/ui/Button.astro';
+import { SITE } from '../../data/site';
+import { POSTS, formatPostDate, postBySlug } from '../../data/blog';
+import { SOLUTIONS } from '../../data/solutions';
+import { blogPosting } from '../../lib/schema';
+
+export function getStaticPaths() {
+  return POSTS.map((p) => ({ params: { slug: p.slug } }));
+}
+
+const post = postBySlug(Astro.params.slug as string);
+const url = new URL(`/blog/${post.slug}`, SITE.url).href;
+const idOf = (i: number) => `s${i + 1}`;
+
+const toc: [string, string][] = [
+  ...post.blocks.map((b, i) => [idOf(i), b.h] as [string, string]),
+  ...(post.faq ? ([['faq', 'Questions']] as [string, string][]) : []),
+  ['more', 'Related'],
+];
+
+const faqSchema = post.faq && {
+  '@type': 'FAQPage',
+  '@id': `${url}#faq`,
+  mainEntity: post.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
+};
+---
+
+<Docs
+  title={post.seoTitle}
+  description={post.description}
+  breadcrumbs={[{ name: 'Blog', path: '/blog' }, { name: post.title, path: `/blog/${post.slug}` }]}
+  eyebrow={`Guide · ${formatPostDate(post.published)}`}
+  heading={post.title}
+  lede={post.intro}
+  toc={toc}
+  schema={[blogPosting(post), ...(faqSchema ? [faqSchema] : [])]}
+>
+  <Fragment slot="hero-actions">
+    <Button href={SITE.signupUrl}>Start free trial</Button>
+    <Button href="/blog" variant="ghost" arrow={false}>All guides</Button>
+  </Fragment>
+
+  {post.blocks.map((b, i) => (
+    <Fragment>
+      <h2 id={idOf(i)}>{b.h}</h2>
+      {b.p?.map((t) => <p>{t}</p>)}
+      {b.steps && <ol>{b.steps.map((t) => <li>{t}</li>)}</ol>}
+      {b.list && <ul>{b.list.map((t) => <li>{t}</li>)}</ul>}
+    </Fragment>
+  ))}
+
+  {post.faq && (
+    <Fragment>
+      <h2 id="faq">Questions</h2>
+      {post.faq.map(([q, a]) => (
+        <Fragment>
+          <h3>{q}</h3>
+          <p>{a}</p>
+        </Fragment>
+      ))}
+    </Fragment>
+  )}
+
+  <h2 id="more">Related</h2>
+  <ul class="cards">
+    {post.related.map((r) => (
+      <li>
+        <a href={`/solutions/${r}`} class="card-link">
+          <span>
+            <span class="name">{SOLUTIONS[r].name}</span>
+            <span class="blurb">{SOLUTIONS[r].blurb}</span>
+          </span>
+        </a>
+      </li>
+    ))}
+  </ul>
+  <p>Want help setting it up? <a href="/demo">Book a demo</a> or read the <a href="/docs">setup guides</a>.</p>
+</Docs>

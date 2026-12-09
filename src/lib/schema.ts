@@ -38,3 +38,22 @@ export function promoVideoObject(uploadDate: string): Record<string, unknown> {
     publisher: { '@id': `${SITE.url}/#org` },
   };
 }
+
+/** A blog article. Authored by the organization; dates are ISO 8601 with a timezone. */
+export function blogPosting(post: { slug: string; title: string; description: string; published: string; updated?: string }): Record<string, unknown> {
+  const url = new URL(`/blog/${post.slug}`, SITE.url).href;
+  return {
+    '@type': 'BlogPosting',
+    '@id': `${url}#article`,
+    headline: post.title,
+    description: post.description,
+    url,
+    inLanguage: 'en',
+    datePublished: post.published,
+    dateModified: post.updated ?? post.published,
+    mainEntityOfPage: { '@id': `${url}#webpage` },
+    author: { '@id': `${SITE.url}/#org` },
+    publisher: { '@id': `${SITE.url}/#org` },
+    image: new URL('/og-card.png', SITE.url).href,
+  };
+}

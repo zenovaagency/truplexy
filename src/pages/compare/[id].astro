@@ -1,0 +1,92 @@
+---
+import Docs from '../../layouts/Docs.astro';
+import Button from '../../components/ui/Button.astro';
+import { SITE } from '../../data/site';
+import { COMPARES, COMPARE_IDS, type CompareId } from '../../data/compare';
+import { SOLUTIONS } from '../../data/solutions';
+import { techArticle } from '../../lib/schema';
+
+export function getStaticPaths() {
+  return COMPARE_IDS.map((id) => ({ params: { id } }));
+}
+
+const id = Astro.params.id as CompareId;
+const c = COMPARES[id];
+const url = new URL(`/compare/${id}`, SITE.url).href;
+
+const honestHeading = c.honestHeading ?? 'Where it takes more work';
+const toc: [string, string][] = [['table', 'Side by side'], ['honest', honestHeading]];
+if (c.sources) toc.push(['sources', 'Sources']);
+toc.push(['faq', 'Questions'], ['more', 'Related']);
+
+const faqSchema = {
+  '@type': 'FAQPage',
+  '@id': `${url}#faq`,
+  mainEntity: c.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
+};
+---
+
+<Docs
+  title={c.seoTitle}
+  description={c.description}
+  breadcrumbs={[{ name: 'Compare', path: '/compare' }, { name: c.name, path: `/compare/${id}` }]}
+  eyebrow="Compare"
+  heading={c.heading}
+  lede={c.lede}
+  toc={toc}
+  schema={[techArticle(c.heading, `/compare/${id}`), faqSchema]}
+>
+  <Fragment slot="hero-actions">
+    <Button href={SITE.signupUrl}>Start free trial</Button>
+    <Button href="/pricing" variant="ghost" arrow={false}>See pricing</Button>
+  </Fragment>
+
+  <h2 id="table">Side by side</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th scope="col"></th><th scope="col">{c.otherLabel}</th><th scope="col">Truplexy</th></tr>
+      </thead>
+      <tbody>
+        {c.rows.map((r) => <tr><th scope="row">{r.aspect}</th><td>{r.other}</td><td>{r.truplexy}</td></tr>)}
+      </tbody>
+    </table>
+  </div>
+
+  <h2 id="honest">{honestHeading}</h2>
+  <ul>
+    {c.honest.map((h) => <li>{h}</li>)}
+  </ul>
+
+  {c.sources && (
+    <Fragment>
+      <h2 id="sources">Sources</h2>
+      <p>Facts about {c.name} come from its own public pages, last read on {c.checked}. Check them directly, because products and prices change. {c.name} is a trademark of its owner, and Truplexy is not affiliated with it.</p>
+      <ul>
+        {c.sources.map((s) => <li><a href={s.url} rel="noopener noreferrer" target="_blank">{s.label}</a></li>)}
+      </ul>
+    </Fragment>
+  )}
+
+  <h2 id="faq">Questions</h2>
+  {c.faq.map(([q, a]) => (
+    <Fragment>
+      <h3>{q}</h3>
+      <p>{a}</p>
+    </Fragment>
+  ))}
+
+  <h2 id="more">Related</h2>
+  <ul class="cards">
+    {c.related.map((r) => (
+      <li>
+        <a href={`/solutions/${r}`} class="card-link">
+          <span>
+            <span class="name">{SOLUTIONS[r].name}</span>
+            <span class="blurb">{SOLUTIONS[r].blurb}</span>
+          </span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</Docs>

@@ -6,6 +6,8 @@ import { OVERVIEW_IDS, PAGES } from '../data/channel-pages';
 import { DOC_IDS, GUIDES } from '../data/setup-guides';
 import { PRICED, TRIAL_DAYS } from '../data/pricing';
 import { SOLUTIONS, SOLUTION_IDS } from '../data/solutions';
+import { postsNewestFirst } from '../data/blog';
+import { COMPARES, COMPARE_IDS } from '../data/compare';
 
 /**
  * /llms.txt: a plain-markdown map of the site for AI assistants and answer
@@ -40,6 +42,13 @@ export const GET: APIRoute = () => {
     '## Use cases',
     link('All use cases', '/solutions', 'What Truplexy does for each job, and what to know first'),
     ...SOLUTION_IDS.map((id) => link(SOLUTIONS[id].name, `/solutions/${id}`, SOLUTIONS[id].blurb)),
+    '',
+    '## Guides',
+    link('All guides', '/blog', 'Step-by-step guides, limits included'),
+    ...postsNewestFirst.map((p) => link(p.title, `/blog/${p.slug}`, p.description)),
+    '',
+    '## Comparisons',
+    ...COMPARE_IDS.map((id) => link(COMPARES[id].heading, `/compare/${id}`, COMPARES[id].blurb)),
     '',
     '## Documentation',
     link('Documentation', '/docs', 'Quickstart, core concepts and every setup guide'),
