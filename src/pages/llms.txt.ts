@@ -5,6 +5,7 @@ import { channel } from '../data/channels';
 import { OVERVIEW_IDS, PAGES } from '../data/channel-pages';
 import { DOC_IDS, GUIDES } from '../data/setup-guides';
 import { PRICED, TRIAL_DAYS } from '../data/pricing';
+import { SOLUTIONS, SOLUTION_IDS } from '../data/solutions';
 
 /**
  * /llms.txt: a plain-markdown map of the site for AI assistants and answer
@@ -35,6 +36,10 @@ export const GET: APIRoute = () => {
       const ch = channel(id);
       return link(ch.name, `/channels/${id}`, `${PAGES[id].blurb}${ch.status === 'soon' ? ' (coming soon)' : ''}`);
     }),
+    '',
+    '## Use cases',
+    link('All use cases', '/solutions', 'What Truplexy does for each job, and what to know first'),
+    ...SOLUTION_IDS.map((id) => link(SOLUTIONS[id].name, `/solutions/${id}`, SOLUTIONS[id].blurb)),
     '',
     '## Documentation',
     link('Documentation', '/docs', 'Quickstart, core concepts and every setup guide'),

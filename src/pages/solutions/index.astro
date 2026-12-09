@@ -1,0 +1,36 @@
+---
+import Docs from '../../layouts/Docs.astro';
+import Button from '../../components/ui/Button.astro';
+import { SITE } from '../../data/site';
+import { SOLUTIONS, SOLUTION_IDS } from '../../data/solutions';
+---
+
+<Docs
+  title="AI Customer Support Use Cases | Truplexy"
+  description="What Truplexy does for online stores, out-of-hours support, a unified inbox, human handoff, WhatsApp, Messenger and Instagram, and your own knowledge base."
+  breadcrumbs={[{ name: 'Use cases', path: '/solutions' }]}
+  eyebrow="Use cases"
+  heading="What Truplexy does for your support team"
+  lede="Pick the job you need done. Each page says what Truplexy does, how a conversation runs, and what to know before you start."
+  toc={[['cases', 'Use cases']]}
+>
+  <Fragment slot="hero-actions">
+    <Button href={SITE.signupUrl}>Start free trial</Button>
+    <Button href="/channels" variant="ghost" arrow={false}>See all channels</Button>
+  </Fragment>
+
+  <h2 id="cases">Use cases</h2>
+  <ul class="cards">
+    {SOLUTION_IDS.map((id) => (
+      <li>
+        <a href={`/solutions/${id}`} class="card-link">
+          <span>
+            <span class="name">{SOLUTIONS[id].name}</span>
+            <span class="blurb">{SOLUTIONS[id].blurb}</span>
+          </span>
+        </a>
+      </li>
+    ))}
+  </ul>
+  <p>Not sure where to start? <a href="/demo">Book a demo</a> and we’ll walk through it with you.</p>
+</Docs>
