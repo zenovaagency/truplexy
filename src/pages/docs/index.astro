@@ -3,7 +3,7 @@ import Docs from '../../layouts/Docs.astro';
 import Button from '../../components/ui/Button.astro';
 import ChannelIcon from '../../components/ui/ChannelIcon';
 import { SITE } from '../../data/site';
-import { CONNECT_CHANNELS, listNames } from '../../data/channels';
+import { CONNECT_CHANNELS, SOON_CHANNELS, listNames } from '../../data/channels';
 import { DOC_GROUPS, GUIDES, docsHref } from '../../data/setup-guides';
 
 const WEB = { name: 'Website chat SDK', blurb: 'A chat widget for any site, with one route on your server. Every option, event and framework.' };
@@ -38,9 +38,9 @@ const toc = [['quickstart', 'Quickstart'], ['concepts', 'Core concepts'], ...DOC
   <ol>
     <li><a href={SITE.signupUrl}>Create your account</a> and your business. Your first bot is ready to go.</li>
     <li>Add what the assistant should know under <strong>Knowledge base</strong>: upload files or write articles. Try it in <strong>Playground</strong>.</li>
-    <li>Open <strong>Integrations → Add a channel</strong>. {listNames(CONNECT_CHANNELS)} connect with one click: sign in to the platform and approve. <a href="/channels">See every channel →</a></li>
+    <li>Open <strong>Integrations → Add a channel</strong>. Discord and Shopify connect with one click: sign in to the platform and approve. WhatsApp, Messenger and Instagram go through your own Meta app, with a step-by-step guide.{SOON_CHANNELS.length > 0 && <> {listNames(SOON_CHANNELS)} {SOON_CHANNELS.length > 1 ? 'are' : 'is'} coming soon.</>} <a href="/channels">See every channel →</a></li>
     <li>For the channels you run yourself, below, issue a chat key there and follow the channel’s guide: the steps on the platform, then a small piece of server code. Keep the key on your server.</li>
-    <li>Escalated conversations land in <strong>Tickets</strong>. Reply there, or from Slack or Teams, and the customer gets it on their own channel.</li>
+    <li>Escalated conversations land in <strong>Tickets</strong>. Reply there, and the customer gets it on their own channel.</li>
   </ol>
 
   <h2 id="concepts">Core concepts</h2>

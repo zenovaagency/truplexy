@@ -67,6 +67,7 @@ const label = 'sticky left-0 z-[1] bg-surface text-left';
             <tr class="group/row">
               <th scope="row" class:list={[label, 'border-t border-line py-3.5 pr-3 font-medium sm:pr-4 text-ink group-hover/row:bg-surface-2']}>
                 {row.label}
+                {row.soon && <span class="soon-tag ml-2">Coming soon</span>}
                 {row.note && <sup class="ml-0.5 text-ink-faint" aria-label="See note below">{row.note}</sup>}
               </th>
               {PLANS.map((plan) => {
