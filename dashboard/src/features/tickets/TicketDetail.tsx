@@ -23,7 +23,8 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { hasCode, isApiError } from '@/lib/api/client';
-import { useChannels } from '@/lib/api/endpoints/channels';
+import { useChannelIcon } from '@/lib/api/endpoints/channels';
+import { ChannelBadge } from '@/components/domain/ChannelBadge';
 import { useCustomer } from '@/lib/api/endpoints/customers';
 import { contactOf, customerLabel } from '@/lib/customers';
 import { useLearnFromTicket } from '@/lib/api/endpoints/knowledge';
@@ -63,7 +64,7 @@ import {
 import { TICKET_STATUS, TICKET_STATUSES, TicketStatusBadge } from '@/components/domain/badges';
 import { contextText, isContextOnly } from './background';
 import { AssigneePicker, EscalatedBadge } from './shared';
-import { CategorySelect } from '@/components/domain/support';
+import { CATEGORY_OPTIONS } from '@/components/domain/support';
 import { OpenQueryLink } from '@/features/queries/CustomerQueries';
 import { AssistantAvatar } from '@/components/layout/Brand';
 
@@ -845,16 +846,10 @@ function CustomerSection({ id }: { id: string }) {
 function Properties({ ticket: t }: { ticket: TDetail }) {
   const { can, seesTokens } = useScopeCtx();
   const update = useUpdateTicket();
-  const channels = useChannels();
+  const iconOf = useChannelIcon();
   const writable = can('tickets.write');
   const patch = (p: TicketPatch) => update.mutate({ id: t.id, patch: p });
   const closed = t.status === 'closed';
-  // A deleted channel stays on its tickets by name.
-  const channelOptions = [
-    ...(channels.data ?? []).map((c) => ({ value: c.id, label: c.active ? `${c.name} · ${c.type_label}` : `${c.name} (off)` })),
-    ...(t.channel_id && channels.data && !channels.data.some((c) => c.id === t.channel_id) ? [{ value: t.channel_id, label: `${t.channel_name ?? t.channel_id} (deleted)` }] : []),
-  ];
-
   return (
     <div className="grid gap-6">
       {t.conversation_id && (t.summary || t.escalated) && <SummarySection ticket={t} />}
@@ -883,24 +878,16 @@ function Properties({ ticket: t }: { ticket: TDetail }) {
           {t.assignee && !t.assignee_user_id && <span className="text-[0.7rem] text-ink-faint">Set by an integration: {t.assignee}</span>}
         </div>
         {t.category && (
-          <label className="grid gap-1.5">
+          <div className="grid gap-1.5">
             <span className="mono text-ink-faint">Category</span>
-            <CategorySelect size="sm" value={t.category} disabled={!writable} onChange={(category) => patch({ category })} />
-            {!closed && !t.assignee_user_id && <span className="text-[0.7rem] text-ink-faint">Changing it assigns the ticket to that category's next online teammate.</span>}
-          </label>
+            <span className="text-[0.8125rem] text-ink">{CATEGORY_OPTIONS.find((o) => o.value === t.category)?.label ?? t.category}</span>
+          </div>
         )}
-        {(channelOptions.length > 0 || t.channel_id) && (
-          <label className="grid gap-1.5">
+        {(t.channel_id || t.channel_name) && (
+          <div className="grid gap-1.5">
             <span className="mono text-ink-faint">Channel</span>
-            <Select
-              size="sm"
-              value={t.channel_id ?? ''}
-              disabled={!writable || channels.isPending}
-              onChange={(e) => patch({ channel_id: e.target.value })}
-              placeholder="No channel"
-              options={channelOptions}
-            />
-          </label>
+            <ChannelBadge name={t.channel_name ?? t.channel_id ?? ''} icon={iconOf(t.channel_type)} className="max-w-full text-[0.8125rem] text-ink" />
+          </div>
         )}
         {t.conversation_id && (
           <div className="rounded-[12px] border border-line bg-surface-2/60 p-3">
