@@ -65,6 +65,8 @@ export const DOCS_LINKS: NavLink[] = [
   { label: 'REST API', href: '/docs/api', blurb: 'Connect a platform of your own' },
   { label: 'Webhooks', href: '/docs/webhooks', blurb: 'Signed events when your team replies' },
   { label: 'Use cases', href: '/solutions', blurb: 'What Truplexy does, and what to know first' },
+  { label: 'Blog', href: '/blog', blurb: 'Step-by-step guides, limits included' },
+  { label: 'Compare', href: '/compare', blurb: 'How Truplexy differs, stated plainly' },
 ];
 
 export const CHANGELOG_HREF = '/changelog';
@@ -78,7 +80,7 @@ export type NavMenu = 'product' | 'channels' | 'resources';
 export const NAV: { label: string; href: string; menu?: NavMenu; match: string[] }[] = [
   { label: 'Product', href: '/', menu: 'product', match: [] },
   { label: 'Channels', href: '/channels', menu: 'channels', match: ['/channels'] },
-  { label: 'Resources', href: '/docs', menu: 'resources', match: ['/docs', '/solutions', CHANGELOG_HREF] },
+  { label: 'Resources', href: '/docs', menu: 'resources', match: ['/docs', '/solutions', '/blog', '/compare', CHANGELOG_HREF] },
   { label: 'Pricing', href: '/pricing', match: ['/pricing'] },
 ];
 

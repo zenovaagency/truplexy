@@ -1,0 +1,35 @@
+---
+import Docs from '../../layouts/Docs.astro';
+import Button from '../../components/ui/Button.astro';
+import { SITE } from '../../data/site';
+import { formatPostDate, postsNewestFirst } from '../../data/blog';
+---
+
+<Docs
+  title="AI Customer Support Guides and How-tos | Truplexy"
+  description="Step-by-step guides for AI customer support: connect WhatsApp Business, turn an FAQ into a chatbot, add chat to Shopify, and choose the right tool."
+  breadcrumbs={[{ name: 'Blog', path: '/blog' }]}
+  eyebrow="Blog"
+  heading="Guides for AI customer support"
+  lede="Practical, step-by-step guides written from how Truplexy works today, including the limits."
+  toc={[['guides', 'Guides']]}
+>
+  <Fragment slot="hero-actions">
+    <Button href={SITE.signupUrl}>Start free trial</Button>
+    <Button href="/solutions" variant="ghost" arrow={false}>Use cases</Button>
+  </Fragment>
+
+  <h2 id="guides">Guides</h2>
+  <ul class="cards">
+    {postsNewestFirst.map((p) => (
+      <li>
+        <a href={`/blog/${p.slug}`} class="card-link">
+          <span>
+            <span class="name">{p.title}</span>
+            <span class="blurb">{formatPostDate(p.published)} · {p.description}</span>
+          </span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</Docs>

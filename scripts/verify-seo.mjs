@@ -268,6 +268,12 @@ for (const { route, file } of built) {
     if (v && typeof v === 'object' && Object.keys(v).length === 1 && v['@id'] && !ids.has(v['@id'])) fail(`${route}: JSON-LD references missing ${v['@id']}`);
     return v;
   });
+  for (const post of graph.filter((n) => n['@type'] === 'BlogPosting')) {
+    for (const k of ['datePublished', 'dateModified']) {
+      if (!/^\d{4}-\d{2}-\d{2}T[\d:]+(\.\d+)?(Z|[+-]\d{2}:\d{2})$/.test(post[k] ?? '') || Date.parse(post[k]) > Date.now() + 864e5) fail(`${route}: BlogPosting ${k} "${post[k]}" is not a past ISO date with a timezone`);
+    }
+    if (Date.parse(post.dateModified) < Date.parse(post.datePublished)) fail(`${route}: BlogPosting dateModified is before datePublished`);
+  }
   const page = graph.find((n) => n['@type'] === 'WebPage');
   if (page && page.url !== canonicalOf(html)) fail(`${route}: WebPage url ${page.url} != canonical ${canonicalOf(html)}`);
   for (const crumb of graph.find((n) => n['@type'] === 'BreadcrumbList')?.itemListElement ?? []) {
@@ -301,6 +307,16 @@ if (!/not Perplexity AI or affiliated with Perplexity/i.test(homeText)) fail('ho
   for (const q of faq?.mainEntity ?? []) {
     const visible = (s) => s.replace(/&#39;|&#x27;/g, "'").replace(/&amp;/g, '&');
     if (!visible(homeText).includes(q.name)) fail(`home: FAQPage question is not visible on the page: ${q.name}`);
+  }
+}
+
+// ── comparison pages about named products ───────────────────────────────────
+// Prices and plans change. Warn (not fail) when a page's sources were read more than 90 days ago.
+{
+  const src = readFileSync(fileURLToPath(new URL('../src/data/compare.ts', import.meta.url)), 'utf8');
+  for (const m of src.matchAll(/checked: '(\d{4}-\d{2}-\d{2})'/g)) {
+    const age = (Date.now() - Date.parse(m[1])) / 864e5;
+    if (age > 90) console.warn(`! a comparison page's sources were last read on ${m[1]} (${Math.round(age)} days ago): re-read them and update 'checked' in src/data/compare.ts`);
   }
 }
 

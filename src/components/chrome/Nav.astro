@@ -12,7 +12,9 @@ import {
   Mail,
   MessagesSquare,
   MousePointerClick,
+  Newspaper,
   Rocket,
+  Scale,
   Webhook,
   type LucideIcon,
 } from 'lucide-react';
@@ -48,6 +50,8 @@ const ICON: Record<string, LucideIcon> = {
   '/docs/api': Braces,
   '/docs/webhooks': Webhook,
   '/solutions': Lightbulb,
+  '/blog': Newspaper,
+  '/compare': Scale,
 };
 // The live demo gets the Product panel's side card instead of a row.
 const productRows = PRODUCT_LINKS.filter((l) => l.href !== '#demo').map((l) => ({ ...l, Icon: ICON[l.href] }));
