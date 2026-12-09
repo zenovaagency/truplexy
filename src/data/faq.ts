@@ -58,7 +58,8 @@ export const FAQS: Faq[] = [
   },
   {
     q: 'Do I need a developer?',
-    a: 'No. Channels connect from the dashboard, and the website chat can go on with a snippet or the WordPress plugin. Developers can go further with the REST API, webhooks and custom tools that let the assistant look things up in your own systems.',
+    a: 'Not for most channels. Discord, Shopify, WhatsApp, Messenger, Instagram and the WordPress plugin connect from the dashboard without code on your server. On other websites the chat needs a snippet and one small route on your server, and Telegram and email need a small handler there, so a developer helps with those. The REST API, webhooks and custom tools that let the assistant look things up in your own systems are for developers.',
+    link: { href: '/docs', label: 'See the setup guides' },
     link: { href: '/docs', label: 'Read the documentation' },
   },
 ];

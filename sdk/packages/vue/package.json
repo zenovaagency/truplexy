@@ -1,6 +1,7 @@
 {
   "name": "@truplexy/vue",
   "version": "0.4.16",
+  "homepage": "https://truplexy.com/docs/web-sdk",
   "description": "The Truplexy chat widget for Vue 3 and Nuxt.",
   "license": "MIT",
   "type": "module",

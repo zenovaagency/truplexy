@@ -1,6 +1,7 @@
 {
   "name": "@truplexy/web",
   "version": "0.4.16",
+  "homepage": "https://truplexy.com/docs/web-sdk",
   "description": "The Truplexy chat widget: one <truplexy-chat> element for any website or framework, plus a headless client for custom UIs.",
   "license": "MIT",
   "type": "module",

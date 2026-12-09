@@ -1,6 +1,7 @@
 {
   "name": "@truplexy/react",
   "version": "0.4.16",
+  "homepage": "https://truplexy.com/docs/web-sdk",
   "description": "The Truplexy chat widget for React, Next.js, Remix and Gatsby.",
   "license": "MIT",
   "type": "module",
