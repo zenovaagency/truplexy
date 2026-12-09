@@ -100,7 +100,7 @@ export const COMPARES: Record<CompareId, Compare> = {
     otherLabel: 'Tidio',
     honestHeading: 'Where Tidio may suit you better',
     rows: [
-      { aspect: 'Pricing', other: 'Starter $33 a month and Growth from $63 a month, as listed on its pricing page. Plus starts at $300 a month plus monthly usage.', truplexy: 'Starter $29 a month ($23 a month billed yearly) and Pro $79 a month ($63 a month billed yearly). Priced per plan, not per seat.' },
+      { aspect: 'Pricing', other: 'Starter $33 a month and Growth from $63 a month, shown with annual billing (Starter “Billed annually: $390 /yr.”). Plus starts at $300 a month plus monthly usage.', truplexy: 'Starter $29 a month ($23 a month billed yearly) and Pro $79 a month ($63 a month billed yearly). Priced per plan, not per seat.' },
       { aspect: 'How AI use is limited', other: 'A monthly allowance of conversations; “AI and human conversations share one plan limit” (Starter: 50, Growth: from 100).', truplexy: 'Each plan includes a monthly allowance of AI replies: about 600 tickets on Starter and about 3,000 on Pro.' },
       { aspect: 'Channels listed', other: 'Website live chat, email, Messenger, Instagram and WhatsApp.', truplexy: 'Website chat, WhatsApp, Messenger, Instagram, Telegram, Discord and email, plus Shopify, WooCommerce and WordPress. WhatsApp, Messenger and Instagram go through your own Meta app.' },
       { aspect: 'Human handoff', other: '“Human handoff from Lyro: Included.”', truplexy: 'Hands over to your team with the whole conversation, in one inbox.' },
