@@ -299,7 +299,11 @@ const home = read('index.html').replace(/<script[\s\S]*?<\/script>/g, '').replac
 const homeText = home.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
 if (!/<h2[^>]*>\s*What is Truplexy\?\s*<\/h2>/.test(home)) fail('home: no visible "What is Truplexy?" heading');
 if (!/independent AI customer support platform/i.test(homeText)) fail('home: does not describe Truplexy as an independent AI customer support platform');
-if (!/not Perplexity AI or affiliated with Perplexity/i.test(homeText)) fail('home: does not state that Truplexy is not Perplexity / not affiliated with it');
+{
+  // The disclaimer lives on the Terms page (linked from every footer), not the home page.
+  const terms = read('terms/index.html').replace(/<script[\s\S]*?<\/script>/g, '').replace(/<style[\s\S]*?<\/style>/g, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+  if (!/not Perplexity AI or affiliated with Perplexity/i.test(terms)) fail('terms: does not state that Truplexy is not Perplexity / not affiliated with it');
+}
 {
   const graph = JSON.parse(read('index.html').match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])['@graph'];
   const faq = graph.find((n) => n['@type'] === 'FAQPage');
