@@ -241,8 +241,8 @@ export function WidgetTab() {
           flush
           footer={
             <p className="text-xs text-ink-faint">
-              A site with its own server route must pass the profile's <code className="font-mono">widget</code> part on; the guides include it. Anything set directly on a widget, such as an{' '}
-              <code className="font-mono">accent</code> attribute, wins over this page.
+              A site with its own server route must pass the profile's <code className="">widget</code> part on; the guides include it. Anything set directly on a widget, such as an{''}
+              <code className="">accent</code> attribute, wins over this page.
             </p>
           }
         >

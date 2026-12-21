@@ -443,7 +443,7 @@ export function ArticleEditor({
               value={content}
               onChange={(e) => setContent(e.target.value.slice(0, 50_000))}
               rows={18}
-              className="min-h-[360px] font-mono text-[0.8125rem]"
+              className="min-h-[360px] text-[0.8125rem]"
               placeholder={'# Returns\n\nYou can return any item within 30 days…'}
             />
           ) : (
@@ -695,7 +695,7 @@ export function DocumentSheet({
                 { label: 'Version', value: d.version, hidden: !d.version },
                 { label: 'Indexed', value: formatDateTime(d.indexed_at), hidden: !d.indexed_at },
                 { label: 'Updated', value: formatDateTime(d.updated_at) },
-                { label: 'ID', value: <span className="font-mono text-xs">{d.id}</span> },
+                { label: 'ID', value: <span className="text-xs">{d.id}</span> },
               ]}
             />
             <div className="grid gap-2">

@@ -65,7 +65,7 @@ export default function UsagePage() {
       cell: (r) => (
         <span className="grid min-w-0">
           <span className="font-semibold text-ink">{r.label}</span>
-          <span className="truncate font-mono text-[0.68rem] text-ink-faint">{r.id}</span>
+          <span className="truncate text-[0.68rem] text-ink-faint">{r.id}</span>
         </span>
       ),
     },

@@ -150,7 +150,7 @@ export function BusinessTab() {
           <Field label="Reply target" hint="A ticket is overdue when the customer has waited longer than this for your team. 1–720 hours.">
             <div className="flex items-center gap-2">
               <Input type="number" min={1} max={720} className="w-28" value={hours} disabled={!writable} onChange={(e) => setHours(Math.round(Number(e.target.value) || 0))} />
-              <span className="text-[0.8125rem] text-ink-muted">hours{hours >= 24 && ` (${+(hours / 24).toFixed(1)} days)`}</span>
+              <span className="text-[0.8125rem] text-ink-muted">hours{hours >= 24 &&` (${+(hours / 24).toFixed(1)} days)`}</span>
             </div>
           </Field>
           <AutoCloseField
@@ -175,7 +175,7 @@ export function BusinessTab() {
         <dl className="grid gap-3 text-[0.8125rem] sm:grid-cols-3">
           <div>
             <dt className="text-ink-faint">Business ID</dt>
-            <dd className="font-mono text-ink">{b.id}</dd>
+            <dd className="text-ink">{b.id}</dd>
           </div>
           <div>
             <dt className="text-ink-faint">Created</dt>
@@ -517,7 +517,7 @@ export function BotsTab() {
                     {b.name} {b.id === current.id && <Badge tone="live" dot>Current</Badge>}
                   </span>
                   <span className="text-xs text-ink-faint">
-                    <code className="font-mono">{b.id}</code> · created {formatDate(b.created_at)} · knowledge v{b.kb_version}
+                    <code className="">{b.id}</code> · created {formatDate(b.created_at)} · knowledge v{b.kb_version}
                   </span>
                 </div>
                 {can('bot.write') && (
@@ -598,7 +598,7 @@ export function BotsTab() {
             />
           </Field>
           <Field label="Bot ID" hint="Used in URLs and the X-Truplexy-Bot header. Lowercase letters, digits, - and _. It can't change later." error={id && !ID_RULE.test(id) ? 'Start with a letter or digit; up to 31 characters.' : undefined}>
-            <Input value={id} className="font-mono" onChange={(e) => (setIdTouched(true), setId(e.target.value.toLowerCase().slice(0, 31)))} />
+            <Input value={id} className="" onChange={(e) => (setIdTouched(true), setId(e.target.value.toLowerCase().slice(0, 31)))} />
           </Field>
           {create.isError && hasCode(create.error, 'BOT_EXISTS') && <p className="text-xs text-danger">That ID is taken in this business.</p>}
         </form>

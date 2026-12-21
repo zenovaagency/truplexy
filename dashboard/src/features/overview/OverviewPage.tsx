@@ -354,7 +354,7 @@ export default function OverviewPage() {
               empty="No tool calls in this period."
               items={u.tool_calls.by_tool.map((tc) => ({
                 key: tc.name,
-                label: <span className="font-mono text-xs">{tc.name}</span>,
+                label: <span className="text-xs">{tc.name}</span>,
                 value: tc.calls,
                 hint: tc.errors ? `${tc.errors} err` : undefined,
               }))}

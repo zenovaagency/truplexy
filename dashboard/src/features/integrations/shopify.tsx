@@ -266,7 +266,7 @@ export function ShopifyConnectButton({
               onBlur={() => setTouched(true)}
               placeholder="your-store.myshopify.com"
               aria-label="Your store"
-              className="font-mono text-xs"
+              className="text-xs"
             />
           </Field>
         </form>

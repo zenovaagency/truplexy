@@ -148,18 +148,18 @@ export default function LogsPage() {
                     <li className="bg-surface-2/50 px-4 py-4 sm:px-5 sm:pl-[60px]">
                       <dl className="grid gap-2 text-xs sm:grid-cols-[140px_minmax(0,1fr)]">
                         <dt className="text-ink-faint">Action</dt>
-                        <dd className="font-mono text-ink">{e.action}</dd>
+                        <dd className="text-ink">{e.action}</dd>
                         <dt className="text-ink-faint">Target</dt>
-                        <dd className="break-all font-mono text-ink">{e.target}</dd>
+                        <dd className="break-all text-ink">{e.target}</dd>
                         <dt className="text-ink-faint">Actor</dt>
-                        <dd className="break-all font-mono text-ink">{e.actor}{e.actor_email && ` · ${e.actor_email}`}</dd>
+                        <dd className="break-all text-ink">{e.actor}{e.actor_email &&` · ${e.actor_email}`}</dd>
                         <dt className="text-ink-faint">Time</dt>
                         <dd className="text-ink">{formatDateTime(e.created_at)}</dd>
                         {e.details && (
                           <>
                             <dt className="text-ink-faint">Details</dt>
                             <dd>
-                              <pre className="overflow-x-auto rounded-[10px] border border-line bg-surface p-3 font-mono text-[0.7rem] text-ink">{JSON.stringify(e.details, null, 2)}</pre>
+                              <pre className="overflow-x-auto rounded-[10px] border border-line bg-surface p-3 text-[0.7rem] text-ink">{JSON.stringify(e.details, null, 2)}</pre>
                             </dd>
                           </>
                         )}

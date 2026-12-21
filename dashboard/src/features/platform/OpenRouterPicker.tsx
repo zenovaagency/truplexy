@@ -14,7 +14,7 @@ export function OpenRouterPicker({ onPick, onlyVision }: { onPick: (m: OpenRoute
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger className="input flex items-center gap-2 text-left">
         <Search className="size-4 text-ink-faint" />
-        <span className="flex-1 truncate text-ink-faint">Search {q.data ? `${models.length} ` : ''}OpenRouter {onlyVision ? 'models that read pictures' : 'models'}…</span>
+        <span className="flex-1 truncate text-ink-faint">Search {q.data ? `${models.length}` : ''}OpenRouter {onlyVision ? 'models that read pictures' : 'models'}…</span>
         <ChevronDown className="size-4 text-ink-faint" />
       </PopoverTrigger>
       <PopoverContent align="start" className="w-[min(440px,calc(100vw-32px))] p-0">
@@ -41,7 +41,7 @@ export function OpenRouterPicker({ onPick, onlyVision }: { onPick: (m: OpenRoute
                   >
                     <span className="grid min-w-0 flex-1">
                       <span className="truncate font-medium text-ink">{m.name}</span>
-                      <span className="truncate font-mono text-[0.68rem] text-ink-faint">{m.id}</span>
+                      <span className="truncate text-[0.68rem] text-ink-faint">{m.id}</span>
                     </span>
                     <span className="grid shrink-0 text-right text-[0.68rem] tabular-nums text-ink-muted">
                       <span>

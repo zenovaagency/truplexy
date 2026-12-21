@@ -116,7 +116,7 @@ export function ParamsForm({ rows, onChange, errors }: { rows: ParamRow[]; onCha
                 value={r.name}
                 onChange={(e) => patch(r.id, { name: e.target.value.replace(/\s/g, '_').slice(0, 64) })}
                 placeholder="order_id"
-                className="min-w-[9rem] flex-1 font-mono text-xs"
+                className="min-w-[9rem] flex-1 text-xs"
                 aria-invalid={errors[r.id] ? true : undefined}
               />
               <Select

@@ -382,7 +382,7 @@ function CustomerDetailSheet({
                         {k.value}
                       </a>
                     ) : (
-                      <span className="min-w-0 flex-1 truncate font-mono text-xs">{k.value}</span>
+                      <span className="min-w-0 flex-1 truncate text-xs">{k.value}</span>
                     )}
                     {k.label && <span className="shrink-0 text-xs text-ink-faint">{k.label}</span>}
                     {k.primary && c.contacts.filter((x) => x.type === k.type).length > 1 && (
@@ -411,7 +411,7 @@ function CustomerDetailSheet({
           {metadata && (
             <section className="grid gap-2">
               <p className="mono text-ink-faint">Details from your platform</p>
-              <pre className="overflow-x-auto rounded-[12px] border border-line bg-surface-2/60 p-3 font-mono text-xs text-ink-muted">{metadata}</pre>
+              <pre className="overflow-x-auto rounded-[12px] border border-line bg-surface-2/60 p-3 text-xs text-ink-muted">{metadata}</pre>
             </section>
           )}
           <section className="grid gap-2">
@@ -660,7 +660,7 @@ function CustomerFormSheet({ customer, defs, onClose }: { customer: Customer | '
           hint="A JSON object about them, up to 4 KB, such as their plan. Saving replaces what is stored."
           error={metadata === undefined ? 'Must be a JSON object of up to 4 KB.' : undefined}
         >
-          <Textarea rows={5} value={f.metadata} onChange={(e) => set('metadata', e.target.value)} className="font-mono text-xs" spellCheck={false} placeholder={'{ "plan": "pro" }'} />
+          <Textarea rows={5} value={f.metadata} onChange={(e) => set('metadata', e.target.value)} className="text-xs" spellCheck={false} placeholder={'{ "plan": "pro" }'} />
         </Field>
         <button type="submit" hidden />
       </form>

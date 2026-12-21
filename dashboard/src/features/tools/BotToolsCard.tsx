@@ -78,7 +78,7 @@ export function BotToolsCard() {
                     onChange={(e) => toggle(t.name, e.target.checked)}
                     label={
                       <span className="grid">
-                        <span className="flex items-center gap-1.5 font-mono text-xs font-semibold text-ink">
+                        <span className="flex items-center gap-1.5 text-xs font-semibold text-ink">
                           {t.name}
                           {t.built_in && <Badge tone="accent" className="px-1.5 py-0 font-sans text-[0.65rem]">{storeToolPlatform(t) ? `Built-in · ${storeToolPlatform(t)}` : 'Built-in'}</Badge>}
                           {!t.read_only && <Badge tone="warn" className="px-1.5 py-0 font-sans text-[0.65rem]">Changes data</Badge>}
@@ -98,7 +98,7 @@ export function BotToolsCard() {
                     onChange={(e) => toggle(name, e.target.checked)}
                     label={
                       <span className="grid">
-                        <span className="flex items-center gap-1.5 font-mono text-xs font-semibold text-ink">
+                        <span className="flex items-center gap-1.5 text-xs font-semibold text-ink">
                           {name}
                           <Badge tone="danger" className="px-1.5 py-0 font-sans text-[0.65rem]">Deleted</Badge>
                         </span>

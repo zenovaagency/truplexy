@@ -6,12 +6,6 @@
   font-weight: 100 900;
   src: url('../../node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2') format('woff2');
 }
-@font-face {
-  font-family: 'Geist Mono';
-  font-weight: 100 900;
-  src: url('../../node_modules/@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2') format('woff2');
-}
-
 :root {
   --paper: #f6f3ee;
   --ink: #0a0a0a;
@@ -47,7 +41,6 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-.mono { font-family: 'Geist Mono', monospace; }
 
 .wordmark { height: 30px; width: auto; display: block; }
 
@@ -118,14 +111,14 @@ body {
 }
 
 .sample {
-  font-family: 'Geist Mono', monospace;
+  font-family: 'Geist';
   font-size: 11px;
   letter-spacing: 0.04em;
   color: var(--ink-faint);
 }
 
 .url {
-  font-family: 'Geist Mono', monospace;
+  font-family: 'Geist';
   font-size: 15px;
   font-weight: 500;
   letter-spacing: 0.02em;

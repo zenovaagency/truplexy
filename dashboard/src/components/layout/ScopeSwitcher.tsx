@@ -61,7 +61,7 @@ export function ScopeSwitcher() {
                 <span className="truncate">{m.name}</span>
                 <span className="text-[0.7rem] font-normal text-ink-faint">
                   {ROLE_LABEL[m.role]} · {m.plan.charAt(0).toUpperCase() + m.plan.slice(1)}
-                  {m.status === 'suspended' && ' · Suspended'}
+                  {m.status === 'suspended' && '· Suspended'}
                 </span>
               </span>
               {m.tenant_id === scope.tenant && <Check className="!text-accent" />}
@@ -100,7 +100,7 @@ export function ScopeSwitcher() {
               )}
               <span className="grid min-w-0 flex-1">
                 <span className="truncate">{b.name}</span>
-                <span className="font-mono text-[0.68rem] font-normal text-ink-faint">{b.id}</span>
+                <span className="text-[0.68rem] font-normal text-ink-faint">{b.id}</span>
               </span>
               {b.id === scope.bot && <Check className="!text-accent" />}
             </MenuItem>

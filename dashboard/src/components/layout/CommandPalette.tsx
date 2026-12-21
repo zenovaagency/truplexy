@@ -124,7 +124,7 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
           <Command.Item key={e.id} value={`${heading} ${e.label} ${e.id}`} keywords={e.keywords} onSelect={e.run}>
             {e.icon}
             <span className="flex-1 truncate">{e.label}</span>
-            {e.hint && <span className="font-mono text-[0.65rem] text-ink-faint">{e.hint}</span>}
+            {e.hint && <span className="text-[0.65rem] text-ink-faint">{e.hint}</span>}
           </Command.Item>
         ))}
       </Command.Group>

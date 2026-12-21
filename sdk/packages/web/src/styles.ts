@@ -184,7 +184,7 @@ header {
 .bubble ul, .bubble ol { margin: 0; padding-left: 20px; }
 .bubble li + li { margin-top: 2px; }
 .bubble a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
-.bubble code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.9em; padding: 1px 5px; border-radius: 5px; background: rgb(127 127 127 / 0.15); }
+.bubble code { font-size: 0.9em; padding: 1px 5px; border-radius: 5px; background: rgb(127 127 127 / 0.15); }
 .bubble pre { margin: 0; padding: 10px; border-radius: 10px; overflow-x: auto; background: rgb(127 127 127 / 0.12); }
 .bubble pre code { padding: 0; background: none; }
 .sources { margin: 2px 0 0; padding: 0 4px; list-style: none; display: flex; flex-wrap: wrap; gap: 6px; font-size: 12px; }

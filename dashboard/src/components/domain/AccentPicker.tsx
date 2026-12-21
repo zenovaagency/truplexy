@@ -81,7 +81,7 @@ export function AccentPicker({
             onChange={(e) => onChange(e.target.value.slice(0, 7))}
             aria-label="Colour code"
             aria-describedby={describedBy}
-            className="pl-10 font-mono text-[0.8125rem]"
+            className="pl-10 text-[0.8125rem]"
             spellCheck={false}
           />
         </div>

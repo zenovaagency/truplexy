@@ -188,8 +188,8 @@ export function SignInPage() {
         )}
         {!authConfigured && (
           <Callout tone="warn" title="Sign-in isn't configured">
-            Set <code className="font-mono text-xs">VITE_SUPABASE_URL</code> and <code className="font-mono text-xs">VITE_SUPABASE_PUBLISHABLE_KEY</code>, or run{' '}
-            <code className="font-mono text-xs">npm run dev:mock</code> for demo mode.
+            Set <code className="text-xs">VITE_SUPABASE_URL</code> and <code className="text-xs">VITE_SUPABASE_PUBLISHABLE_KEY</code>, or run{''}
+            <code className="text-xs">npm run dev:mock</code> for demo mode.
           </Callout>
         )}
 
@@ -319,7 +319,7 @@ export function SignInPage() {
 
         {mode !== 'reset' && (
           <p className="text-center text-[0.8125rem] text-ink-muted">
-            {mode === 'signup' ? 'Already have an account? ' : 'New to Truplexy? '}
+            {mode === 'signup' ? 'Already have an account? ': 'New to Truplexy? '}
             <button type="button" className="font-semibold text-accent hover:underline" onClick={() => setMode(mode === 'signup' ? 'signin' : 'signup')}>
               {mode === 'signup' ? 'Sign in' : 'Create an account'}
             </button>
@@ -744,7 +744,7 @@ export function InvitePage() {
               <p className="mono text-accent">Invitation</p>
               <h1 className="text-[1.75rem] font-bold leading-tight text-ink">Join {preview.data.business_name}</h1>
               <p className="text-ink-muted">
-                You're invited as <span className="font-semibold text-ink">{ROLE_LABEL[preview.data.role]}</span>.{' '}
+                You're invited as <span className="font-semibold text-ink">{ROLE_LABEL[preview.data.role]}</span>.{''}
                 {ROLE_DESCRIPTION[preview.data.role]}
               </p>
             </div>

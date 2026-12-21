@@ -412,7 +412,7 @@ export function PlatformBusinesses() {
           <Avatar name={b.name} src={b.logo_url} size={30} className="rounded-[9px]" />
           <span className="grid min-w-0">
             <span className="truncate font-semibold text-ink">{b.name}</span>
-            <span className="truncate font-mono text-xs text-ink-faint">{b.id}</span>
+            <span className="truncate text-xs text-ink-faint">{b.id}</span>
           </span>
         </span>
       ),
@@ -660,7 +660,7 @@ function BusinessSheet({ business: b, onClose }: { business?: PlatformBusiness; 
                   {d.bots.map((x) => (
                     <li key={x.id} className="grid gap-1 rounded-[12px] border border-line p-3 text-[0.8125rem]">
                       <span className="flex items-center gap-2 font-semibold text-ink">
-                        <Bot className="size-4 text-accent" /> {x.name} <code className="font-mono text-xs font-normal text-ink-faint">{x.id}</code>
+                        <Bot className="size-4 text-accent" /> {x.name} <code className="text-xs font-normal text-ink-faint">{x.id}</code>
                         {!x.saved && <Badge tone="outline">Never configured</Badge>}
                         {x.own_prompt && <Badge tone="warn">Own prompt</Badge>}
                       </span>
@@ -692,7 +692,7 @@ function BusinessSheet({ business: b, onClose }: { business?: PlatformBusiness; 
                   <ul className="grid gap-1.5 text-xs">
                     {d.audit.slice(0, 10).map((a) => (
                       <li key={a.id} className="flex gap-2">
-                        <span className="font-mono text-ink">{a.action}</span>
+                        <span className="text-ink">{a.action}</span>
                         <span className="truncate text-ink-faint">{a.target}</span>
                         <span className="ml-auto shrink-0 text-ink-faint">{formatRelative(a.created_at)}</span>
                       </li>
@@ -744,7 +744,7 @@ function DeletedBusinessSheet({ business: b, onClose }: { business: PlatformBusi
             <>
               {d.restorable ? `It can be restored until ${formatDate(d.restore_until)}, ${daysLeft(d.restore_until)} from now. After that it is erased.` : 'Its restore window has passed; it is erased on the next daily run.'}
               {d.reason && <span className="mt-1 block italic">“{d.reason}”</span>}
-              {d.deleted_by_email && <span className="mt-1 block text-xs">Deleted by {d.deleted_by_email}{d.request_id ? ', on the owner\'s request' : ''}.</span>}
+              {d.deleted_by_email && <span className="mt-1 block text-xs">Deleted by {d.deleted_by_email}{d.request_id ?', on the owner\'s request' : ''}.</span>}
             </>
           ) : deletions.isPending ? (
             'Reading the deletion record…'
@@ -931,7 +931,7 @@ function DeletionRequestsCard() {
               cell: (r) => (
                 <span className="grid min-w-0">
                   <span className="truncate font-semibold text-ink">{r.tenant_name}</span>
-                  <span className="truncate font-mono text-xs text-ink-faint">{r.tenant_id}</span>
+                  <span className="truncate text-xs text-ink-faint">{r.tenant_id}</span>
                 </span>
               ),
             },
@@ -1006,7 +1006,7 @@ function DeletedBusinessesCard() {
                 <span className="grid min-w-0">
                   <span className="truncate font-semibold text-ink">{d.tenant_name}</span>
                   <span className="truncate text-xs text-ink-faint">
-                    <span className="font-mono">{d.tenant_id}</span>
+                    <span className="">{d.tenant_id}</span>
                     {d.owner_email && ` · ${d.owner_email}`}
                   </span>
                 </span>
@@ -1390,7 +1390,7 @@ function UserSheet({ id, listed, onClose }: { id?: string; listed?: PlatformUser
             </section>
             <DescList
               items={[
-                { label: 'Account ID', value: <span className="font-mono text-xs">{u.id}</span> },
+                { label: 'Account ID', value: <span className="text-xs">{u.id}</span> },
                 { label: 'Created', value: formatDate(u.created_at) },
                 { label: 'Last seen', value: u.last_seen_at ? formatRelative(u.last_seen_at) : 'Never' },
               ]}
@@ -1572,8 +1572,8 @@ export function PlatformTickets() {
                     <span className="flex min-w-0 items-center gap-1 text-xs text-ink-faint">
                       <span className="truncate">
                         {t.tenant_name} · {t.bot_id}
-                        {t.escalated && ' · escalated'}
-                        {t.handed_off && ' · handed off'}
+                        {t.escalated && '· escalated'}
+                        {t.handed_off && '· handed off'}
                       </span>
                       {t.channel_name && (
                         <>
@@ -1725,14 +1725,14 @@ export function PlatformTools() {
                 header: 'Tool',
                 cell: (t) => (
                   <span className="grid min-w-0">
-                    <span className="flex items-center gap-1.5 font-mono text-xs font-semibold text-ink">
+                    <span className="flex items-center gap-1.5 text-xs font-semibold text-ink">
                       {t.name} {!t.read_only && <Badge tone="warn" className="px-1.5 py-0 font-sans text-[0.65rem]">Writes</Badge>}
                     </span>
                     <span className="truncate text-xs text-ink-faint">{t.tenant_name}</span>
                   </span>
                 ),
               },
-              { key: 'url', header: 'Endpoint', hideBelowLg: true, cell: (t) => <span className="block max-w-[320px] truncate font-mono text-xs text-ink-muted">{t.method} {t.url}</span> },
+              { key: 'url', header: 'Endpoint', hideBelowLg: true, cell: (t) => <span className="block max-w-[320px] truncate text-xs text-ink-muted">{t.method} {t.url}</span> },
               { key: 'calls', header: 'Calls', align: 'right', cell: (t) => <span className="tabular-nums">{formatNumber(t.calls)}</span> },
               { key: 'errors', header: 'Errors', align: 'right', cell: (t) => <span className={cn('tabular-nums', t.calls && t.errors / t.calls > 0.1 ? 'font-semibold text-danger' : 'text-ink-muted')}>{formatNumber(t.errors)}</span> },
               { key: 'latency', header: 'Avg', align: 'right', hideBelowLg: true, cell: (t) => <span className="tabular-nums text-ink-muted">{formatMs(t.avg_latency_ms)}</span> },
@@ -1827,7 +1827,7 @@ export function PlatformChannels() {
                   ),
                 },
                 { key: 'status', header: 'Status', cell: (c) => <ChannelStatusBadge channel={c} /> },
-                { key: 'external', header: 'External ID', hideBelowLg: true, cell: (c) => <span className="block max-w-[180px] truncate font-mono text-xs text-ink-muted">{c.external_id || '—'}</span> },
+                { key: 'external', header: 'External ID', hideBelowLg: true, cell: (c) => <span className="block max-w-[180px] truncate text-xs text-ink-muted">{c.external_id || '—'}</span> },
                 { key: 'tickets', header: 'Tickets', align: 'right', cell: (c) => <span className="whitespace-nowrap tabular-nums"><span className="font-semibold text-ink">{formatNumber(c.open_tickets)}</span> <span className="text-ink-faint">open · {formatNumber(c.tickets)}</span></span> },
                 { key: 'keys', header: 'Keys', align: 'right', hideBelowLg: true, cell: (c) => <span className="tabular-nums text-ink-muted">{formatNumber(c.api_keys)}</span> },
                 { key: 'created', header: 'Added', align: 'right', hideBelowLg: true, cell: (c) => <span className="whitespace-nowrap text-ink-muted">{formatDate(c.created_at)}</span> },
@@ -2014,7 +2014,7 @@ export function PlatformModels() {
                     <span className="flex flex-wrap items-center gap-x-1.5 gap-y-1 font-semibold text-ink">
                       {m.label} {m.is_default && <Badge tone="accent">Default</Badge>}
                     </span>
-                    <span className="break-all font-mono text-xs text-ink-faint">{m.id}</span>
+                    <span className="break-all text-xs text-ink-faint">{m.id}</span>
                     {(m.supports_tools || m.supports_prompt_cache || m.supports_vision) && (
                       <span className="flex flex-wrap gap-1 pt-1">
                         {m.supports_tools && <Badge tone="outline">Tools</Badge>}
@@ -2049,7 +2049,7 @@ export function PlatformModels() {
                 cell: (m) => (
                   <span className="grid justify-items-end">
                     <span className="whitespace-nowrap text-xs font-semibold tabular-nums text-ink">{formatPerM(m.billed_input_price_per_mtok)} / {formatPerM(m.billed_output_price_per_mtok)}</span>
-                    <Tip content={`${m.effective_fee_percent}% fee + ${m.effective_commission_percent}% commission${m.fee_percent == null && m.commission_percent == null ? ' (platform defaults)' : ''}`}>
+                    <Tip content={`${m.effective_fee_percent}% fee + ${m.effective_commission_percent}% commission${m.fee_percent == null && m.commission_percent == null ? '(platform defaults)' : ''}`}>
                       <span className="whitespace-nowrap text-[0.68rem] tabular-nums text-ink-faint">
                         +{+(m.effective_fee_percent + m.effective_commission_percent).toFixed(2)}% markup{(m.fee_percent != null || m.commission_percent != null) && <span className="text-accent">*</span>}
                       </span>
@@ -2122,11 +2122,11 @@ export function VisionModelCard() {
           </Callout>
         ) : (
           <p className="text-sm text-ink-muted">
-            In use: <span className="font-mono text-ink">{v.effective}</span>
+            In use: <span className="text-ink">{v.effective}</span>
           </p>
         )}
         <Field label="Model" hint="An OpenRouter model ID that reads pictures. It takes effect within a minute.">
-          <Input className="font-mono" value={draft} placeholder={v.default || 'vendor/model'} spellCheck={false} onChange={(e) => setDraft(e.target.value)} />
+          <Input className="" value={draft} placeholder={v.default || 'vendor/model'} spellCheck={false} onChange={(e) => setDraft(e.target.value)} />
         </Field>
         <OpenRouterPicker onlyVision onPick={(m) => setDraft(m.id)} />
         <div className="flex flex-wrap gap-2">
@@ -2272,7 +2272,7 @@ function ModelSheet({ model, onClose }: { model: PlatformModel | 'new' | null; o
           />
         )}
         <Field label="Model ID" hint="vendor/model, as on OpenRouter. Can't change later.">
-          <Input value={m.id} disabled={Boolean(existing)} className="font-mono" onChange={(e) => set('id', e.target.value.trim())} placeholder="google/gemini-3.1-flash-lite" />
+          <Input value={m.id} disabled={Boolean(existing)} className="" onChange={(e) => set('id', e.target.value.trim())} placeholder="google/gemini-3.1-flash-lite" />
         </Field>
         <Field label="Label" optional={fromServer} aside={`${m.label.length}/80`}>
           <Input value={m.label} onChange={(e) => set('label', e.target.value.slice(0, 80))} />
@@ -2493,7 +2493,7 @@ function TemplateSheet({ template, onClose }: { template: PlatformTemplate | 'ne
           </div>
           {t.variables.map((v, i) => (
             <div key={i} className="grid gap-2 rounded-[12px] border border-line p-3 sm:grid-cols-[1fr_1fr_90px_auto]">
-              <Input size="sm" className="font-mono" placeholder="key" value={v.key} onChange={(e) => setVar(i, { key: e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, '') })} aria-label="Key" />
+              <Input size="sm" className="" placeholder="key" value={v.key} onChange={(e) => setVar(i, { key: e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, '') })} aria-label="Key" />
               <Input size="sm" placeholder="Label" value={v.label} onChange={(e) => setVar(i, { label: e.target.value.slice(0, 80) })} aria-label="Label" />
               <Input size="sm" type="number" min={1} max={2000} value={v.max_length} onChange={(e) => setVar(i, { max_length: Number(e.target.value) })} aria-label="Max length" />
               <div className="flex items-center gap-2">
@@ -2513,7 +2513,7 @@ function TemplateSheet({ template, onClose }: { template: PlatformTemplate | 'ne
             <Segmented size="xs" label="Body view" value={tab} onChange={setTab} options={[{ value: 'edit', label: 'Edit' }, { value: 'preview', label: 'Preview' }]} />
           </div>
           {tab === 'edit' ? (
-            <Textarea rows={14} className="font-mono text-xs" value={t.body} onChange={(e) => set('body', e.target.value.slice(0, 20_000))} spellCheck={false} />
+            <Textarea rows={14} className="text-xs" value={t.body} onChange={(e) => set('body', e.target.value.slice(0, 20_000))} spellCheck={false} />
           ) : (
             <pre className="max-h-[400px] overflow-y-auto whitespace-pre-wrap rounded-[12px] border border-line bg-surface-2/50 p-4 text-[0.8125rem] text-ink">{preview}</pre>
           )}
@@ -2569,7 +2569,7 @@ export function PlatformChannelTypes() {
                     <ChannelTypeIcon icon={t.icon || t.id} size={32} />
                     <span className="grid min-w-0">
                       <span className="truncate font-semibold text-ink">{t.label}</span>
-                      <span className="truncate font-mono text-xs text-ink-faint">{t.id}</span>
+                      <span className="truncate text-xs text-ink-faint">{t.id}</span>
                     </span>
                   </span>
                 ),
@@ -2649,7 +2649,7 @@ function ChannelTypeSheet({ type, onClose }: { type: PlatformChannelType | 'new'
       <div className="grid gap-4">
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="ID" hint={existing ? "It can't change." : 'Lowercase letters, digits, - or _, starting with a letter.'} error={t.id && !idOk ? '2–32 characters: a-z, 0-9, - or _, starting with a letter.' : undefined}>
-            <Input value={t.id} disabled={Boolean(existing)} className="font-mono" placeholder="line" onChange={(e) => set('id', e.target.value.toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 32))} />
+            <Input value={t.id} disabled={Boolean(existing)} className="" placeholder="line" onChange={(e) => set('id', e.target.value.toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 32))} />
           </Field>
           <Field label="Label" aside={`${t.label.length}/80`}>
             <Input value={t.label} placeholder="LINE" onChange={(e) => set('label', e.target.value.slice(0, 80))} />

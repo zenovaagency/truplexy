@@ -166,7 +166,7 @@
 }
 
 @layer components {
-  /* Small uppercase label in the UI sans; monospace is for real code only. */
+  /* Small uppercase label in the UI sans; no monospace fonts anywhere. */
   .mono {
     font-family: var(--font-sans);
     font-size: 0.6875rem;
@@ -397,7 +397,7 @@
     border-bottom-width: 2px;
     background: var(--color-surface);
     color: var(--color-ink-muted);
-    font-family: var(--font-mono);
+    font-family: var(--font-sans);
     font-size: 0.65rem;
   }
 
@@ -502,7 +502,7 @@
   }
 
   .code {
-    font-family: var(--font-mono);
+    font-family: var(--font-sans);
     font-size: 0.78rem;
     line-height: 1.6;
   }

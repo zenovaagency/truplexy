@@ -599,7 +599,7 @@ export function RolesTab() {
                   <td>
                     <span className="grid">
                       <span className="text-ink">{label}</span>
-                      <code className="font-mono text-[0.68rem] text-ink-faint">{p}</code>
+                      <code className="text-[0.68rem] text-ink-faint">{p}</code>
                     </span>
                   </td>
                   {ROLES.map((r) => (

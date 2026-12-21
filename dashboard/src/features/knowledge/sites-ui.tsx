@@ -131,7 +131,7 @@ export function PageList({
                   aria-expanded={open}
                 >
                   <ChevronDown className={cn('size-4 shrink-0 text-ink-faint transition-transform', !open && '-rotate-90')} />
-                  <span className="truncate font-mono text-[0.8125rem] font-semibold text-ink">{key === '/' ? 'Main pages' : key}</span>
+                  <span className="truncate text-[0.8125rem] font-semibold text-ink">{key === '/' ? 'Main pages' : key}</span>
                   <span className="shrink-0 text-xs tabular-nums text-ink-faint">
                     {ticked} of {list.length}
                   </span>
@@ -186,7 +186,7 @@ function PageStatus({ page }: { page: SitePage }) {
     <Badge tone={s.tone}>
       {page.status === 'failed' && <AlertTriangle className="size-3" />}
       {page.status === 'new' && page.selected ? 'Waiting' : s.label}
-      {page.renderer === 'browser' && page.status === 'indexed' && ' · JS'}
+      {page.renderer === 'browser' && page.status === 'indexed' && '· JS'}
     </Badge>
   );
   return page.error ? (
@@ -206,7 +206,7 @@ export function CapacityMeter({ used, adding, max }: { used: number; adding: num
     <div className="grid gap-1.5">
       <div className="flex items-baseline justify-between gap-3 text-xs">
         <span className="text-ink-muted">
-          <span className={cn('font-semibold tabular-nums', over ? 'text-danger' : 'text-ink')}>{formatNumber(total)}</span> of {formatNumber(max)} documents{adding > 0 ? ' after import' : ''}
+          <span className={cn('font-semibold tabular-nums', over ? 'text-danger' : 'text-ink')}>{formatNumber(total)}</span> of {formatNumber(max)} documents{adding > 0 ? 'after import' : ''}
         </span>
         {over && <span className="font-medium text-danger">Untick {formatNumber(total - max)} pages</span>}
       </div>

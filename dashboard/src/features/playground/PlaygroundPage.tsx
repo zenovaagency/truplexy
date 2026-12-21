@@ -282,7 +282,7 @@ export default function PlaygroundPage() {
               }}
               onPaste={pic.onPaste}
               rows={1}
-              placeholder="Message as a customer…  (Shift + Enter for a new line)"
+              placeholder="Message as a customer… (Shift + Enter for a new line)"
               className="input max-h-40 min-h-[42px] flex-1 resize-none py-2.5"
               aria-label="Message"
             />
@@ -327,7 +327,7 @@ function RunError({ error, onRetry }: { error: unknown; onRetry: () => void }) {
     <div className="self-start rounded-[14px] border border-danger/30 bg-danger-soft px-4 py-3 text-[0.8125rem]">
       <p className="font-semibold text-danger">{d.title}</p>
       {d.detail && <p className="text-ink-muted">{d.detail}</p>}
-      {d.requestId && <p className="mt-1 font-mono text-[0.68rem] text-ink-faint">Request {d.requestId}</p>}
+      {d.requestId && <p className="mt-1 text-[0.68rem] text-ink-faint">Request {d.requestId}</p>}
       {retryable && (
         <Button size="xs" className="mt-2" leading={<RefreshCw />} onClick={onRetry}>
           Try again
@@ -356,7 +356,7 @@ function Bubble({ m, last, onResend, busy, refresher }: { m: PlaygroundMessage; 
       <div className="bubble bubble-bot">{m.content || <span className="italic text-ink-faint">No reply: a person has the conversation.</span>}</div>
       <div className="flex flex-wrap items-center gap-1.5 px-1 text-[0.7rem] text-ink-faint">
         {m.status && <ReplyStatusBadge status={m.status} />}
-        {seesTokens && m.model && <span className="font-mono">{m.model.split('/').pop()}</span>}
+        {seesTokens && m.model && <span className="">{m.model.split('/').pop()}</span>}
         {seesTokens && m.usage && (
           <span>
             · {formatNumber(m.usage.total_tokens)} tokens · {formatCurrency(m.usage.cost)}
@@ -366,7 +366,7 @@ function Bubble({ m, last, onResend, busy, refresher }: { m: PlaygroundMessage; 
         {hasDetails && (
           <button type="button" onClick={() => setOpen((o) => !o)} className="inline-flex items-center gap-0.5 font-semibold text-accent [@media(pointer:coarse)]:min-h-0" aria-expanded={open}>
             {m.sources?.length ? `${m.sources.length} sources` : ''}
-            {m.sources?.length && m.tool_calls?.length ? ' · ' : ''}
+            {m.sources?.length && m.tool_calls?.length ? '· ' : ''}
             {m.tool_calls?.length ? `${m.tool_calls.length} tool calls` : ''}
             <ChevronDown className={cn('size-3 transition-transform', open && 'rotate-180')} />
           </button>
@@ -406,11 +406,11 @@ function Bubble({ m, last, onResend, busy, refresher }: { m: PlaygroundMessage; 
             <div key={i} className="grid gap-1.5 rounded-[10px] border border-line bg-surface px-3 py-2 text-xs">
               <div className="flex items-center gap-2">
                 <Wrench className="size-3.5 text-accent" />
-                <span className="font-mono font-semibold text-ink">{t.name}</span>
+                <span className="font-semibold text-ink">{t.name}</span>
                 <Badge tone={t.status === 'ok' ? 'live' : 'danger'} className="px-1.5 py-0">{t.status}</Badge>
                 <span className="ml-auto text-ink-faint">{formatMs(t.latency_ms)}</span>
               </div>
-              <pre className="overflow-x-auto whitespace-pre-wrap rounded-[8px] bg-surface-2 p-2 font-mono text-[0.68rem] text-ink-muted">
+              <pre className="overflow-x-auto whitespace-pre-wrap rounded-[8px] bg-surface-2 p-2 text-[0.68rem] text-ink-muted">
                 {JSON.stringify(t.arguments)} → {t.output.slice(0, 600)}
               </pre>
             </div>

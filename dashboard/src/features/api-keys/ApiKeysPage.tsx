@@ -74,7 +74,7 @@ export default function ApiKeysPage() {
           </span>
           <span className="grid min-w-0">
             <span className="truncate font-semibold text-ink">{k.name}</span>
-            <code className="font-mono text-xs text-ink-faint">{k.key_prefix}…</code>
+            <code className="text-xs text-ink-faint">{k.key_prefix}…</code>
           </span>
         </span>
       ),
@@ -168,7 +168,7 @@ export default function ApiKeysPage() {
               {STATUSES.map(([s, d]) => (
                 <tr key={s}>
                   <td className="w-[44%]">
-                    <code className="font-mono text-xs text-ink">{s}</code>
+                    <code className="text-xs text-ink">{s}</code>
                   </td>
                   <td className="text-ink-muted">{d.replace(/`/g, '')}</td>
                 </tr>

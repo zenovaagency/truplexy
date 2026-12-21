@@ -555,7 +555,7 @@ export function HandoffsPage() {
                   <p className="truncate text-[0.875rem] font-semibold text-ink">{h.title}</p>
                   <p className="text-xs text-ink-faint">
                     <Badge tone="outline" className="mr-1.5 px-1.5 py-0 text-[0.68rem]">{h.channel}</Badge>
-                    flagged {formatRelative(h.updated_at)} · <span className="font-mono">{h.conversation_id.slice(0, 16)}…</span>
+                    flagged {formatRelative(h.updated_at)} · <span className="">{h.conversation_id.slice(0, 16)}…</span>
                   </p>
                 </div>
                 {can('tickets.write') && (

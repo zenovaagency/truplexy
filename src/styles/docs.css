@@ -55,7 +55,7 @@
 }
 .docs :not(pre) > code,
 .docs td code {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: 0.84em;
   padding: 1px 6px;
   border-radius: 6px;

@@ -151,7 +151,7 @@ export function ErrorState({
       description={
         <>
           {d.detail}
-          {d.requestId && <span className="mt-1 block font-mono text-[0.7rem] text-ink-faint">Request {d.requestId}</span>}
+          {d.requestId && <span className="mt-1 block text-[0.7rem] text-ink-faint">Request {d.requestId}</span>}
         </>
       }
       action={
@@ -262,7 +262,7 @@ export function CopyField({ value, mono = true, className, masked }: { value: st
   const [show, setShow] = useState(!masked);
   return (
     <div className={cn('flex h-[38px] items-center gap-1 rounded-[10px] border border-line bg-surface-2 pl-3 pr-1', className)}>
-      <code className={cn('flex-1 truncate text-[0.8125rem] text-ink', mono && 'font-mono text-xs')}>{show ? value : '•'.repeat(Math.min(32, value.length))}</code>
+      <code className={cn('flex-1 truncate text-[0.8125rem] text-ink', mono && 'text-xs')}>{show ? value : '•'.repeat(Math.min(32, value.length))}</code>
       {masked && (
         <Button size="xs" icon variant="quiet" onClick={() => setShow((s) => !s)} aria-label={show ? 'Hide' : 'Show'}>
           {show ? <EyeOff /> : <Eye />}

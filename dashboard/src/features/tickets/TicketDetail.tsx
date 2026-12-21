@@ -489,7 +489,7 @@ function AssistantBubble({ m }: { m: TicketMessage }) {
       {m.error && <p className="px-1 text-[0.7rem] font-medium text-danger">{m.error}</p>}
       <Meta right>
         <AssistantAvatar size={14} /> Assistant
-        {seesTokens && m.model && <span className="font-mono">{m.model.split('/').pop()}</span>}
+        {seesTokens && m.model && <span className="">{m.model.split('/').pop()}</span>}
         {seesTokens && m.usage && <span>· {formatCurrency(m.usage.cost)}</span>}
         <span>· {formatTime(m.created_at)}</span>
       </Meta>
@@ -944,7 +944,7 @@ function Properties({ ticket: t }: { ticket: TDetail }) {
               label: 'ID',
               value: t.conversation_id ? (
                 <span className="flex items-center gap-1">
-                  <span className="truncate font-mono text-xs">{t.conversation_id}</span>
+                  <span className="truncate text-xs">{t.conversation_id}</span>
                   <CopyButton value={t.conversation_id} label="Copy conversation ID" />
                 </span>
               ) : (
@@ -957,7 +957,7 @@ function Properties({ ticket: t }: { ticket: TDetail }) {
           ]}
         />
       </section>
-      <p className="flex items-center gap-1 font-mono text-[0.68rem] text-ink-faint">
+      <p className="flex items-center gap-1 text-[0.68rem] text-ink-faint">
         {t.id} <CopyButton value={t.id} label="Copy ticket ID" />
       </p>
     </div>
