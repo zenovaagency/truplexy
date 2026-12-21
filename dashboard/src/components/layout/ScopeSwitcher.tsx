@@ -16,7 +16,7 @@ function useCurrentTab() {
 }
 
 const triggerCls =
-  'flex h-9 min-w-0 items-center gap-2 rounded-full px-2.5 text-[0.8125rem] font-semibold text-ink transition-colors hover:bg-hover data-[state=open]:bg-hover [@media(pointer:coarse)]:h-11';
+  'flex h-10 min-w-0 items-center gap-2.5 rounded-[14px] px-1.5 sm:pr-2.5 text-[0.8125rem] font-semibold text-ink transition-colors hover:bg-hover data-[state=open]:bg-hover [@media(pointer:coarse)]:h-11';
 
 /** A business or a bot in its menu; the one you are in is tinted. */
 const rowCls = (current: boolean) => cn('my-0.5 min-h-12 gap-3 px-2', current && 'bg-selected font-semibold data-[highlighted]:bg-selected');
@@ -39,7 +39,7 @@ export function ScopeSwitcher() {
     <div className="flex min-w-0 items-center gap-0.5">
       <Menu>
         <MenuTrigger className={triggerCls} aria-label={`Business: ${businessName}`}>
-          <Avatar name={businessName} src={logoUrl} size={26} className="rounded-[8px]" />
+          <Avatar name={businessName} src={logoUrl} size={30} className="rounded-[9px]" />
           <span className="max-w-[9rem] truncate sm:max-w-[14rem]">{businessName}</span>
           {!membership && isPlatformAdmin && <span className="chip hidden bg-warn-soft text-warn sm:inline-flex">Visiting</span>}
           <ChevronsUpDown className="hidden size-3.5 shrink-0 text-ink-faint sm:block" />
@@ -67,16 +67,16 @@ export function ScopeSwitcher() {
         </MenuContent>
       </Menu>
 
-      <span className="hidden text-line-strong select-none sm:inline" aria-hidden>
-        /
-      </span>
+      <span className="mx-1 hidden h-5 w-px shrink-0 bg-ink/10 sm:block" aria-hidden />
 
       <Menu>
-        <MenuTrigger className={cn(triggerCls, 'shrink-0 text-ink-muted sm:shrink')} aria-label={`Bot: ${bot.name}`}>
+        <MenuTrigger className={cn(triggerCls, 'shrink-0 sm:shrink')} aria-label={`Bot: ${bot.name}`}>
           {currentBotAvatar ? (
-            <Avatar name={bot.name} src={currentBotAvatar} size={24} className="rounded-[7px]" />
+            <Avatar name={bot.name} src={currentBotAvatar} size={30} className="rounded-[9px]" />
           ) : (
-            <Bot className="size-4 shrink-0 text-ink-faint" />
+            <span className="tile tile-violet size-[30px] !rounded-[9px]">
+              <Bot className="size-4" />
+            </span>
           )}
           {/* On phones its picture stands for it, so the business's name has room. */}
           <span className="hidden max-w-[12rem] truncate sm:block">{bot.name}</span>

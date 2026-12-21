@@ -80,12 +80,12 @@ export function NotificationBell() {
     <Popover open={open} onOpenChange={setOpen}>
       <Tip content="Notifications">
         <PopoverTrigger asChild>
-          <Button icon variant="ghost" className="relative" aria-label={unread ? `Notifications, ${unread} unread` : 'Notifications'}>
+          <Button icon variant="quiet" className="relative data-[state=open]:bg-hover" aria-label={unread ? `Notifications, ${unread} unread` : 'Notifications'}>
             <span key={`ring-${rings}`} className={cn(rings > 0 && 'bell-ring')}>
               <Bell />
             </span>
             {unread > 0 && (
-              <span key={`unread-${unread}`} className="absolute -right-1 -top-1 grid h-[18px] min-w-[18px] animate-count-pop place-items-center rounded-full bg-danger px-1 text-[0.65rem] font-semibold tabular-nums text-white ring-2 ring-surface dark:text-paper" aria-hidden>
+              <span key={`unread-${unread}`} className="absolute -right-0.5 -top-0.5 grid h-[18px] min-w-[18px] animate-count-pop place-items-center rounded-full bg-danger px-1 text-[0.65rem] font-semibold tabular-nums text-white ring-2 ring-surface dark:text-paper" aria-hidden>
                 {unread > 9 ? '9+' : unread}
               </span>
             )}
@@ -99,7 +99,7 @@ export function NotificationBell() {
       <PopoverContent align="end" className="flex max-h-[min(560px,var(--radix-popover-content-available-height))] w-[380px] flex-col overflow-hidden">
         <header className="flex min-h-14 items-center gap-2.5 border-b border-ink/8 py-2 pl-4 pr-2.5">
           <h2 className="text-[0.9375rem] font-semibold text-ink">Notifications</h2>
-          <LiveBadge status={status} />
+          <LiveOffBadge status={status} />
           {unread > 0 && (
             <Button size="xs" variant="quiet" className="ml-auto" leading={<CheckCheck />} onClick={() => store.update((list) => markRead(list))}>
               Mark all read
@@ -139,14 +139,9 @@ export function NotificationBell() {
   );
 }
 
-function LiveBadge({ status }: { status: LiveStatus }) {
-  if (status === 'live')
-    return (
-      <Badge tone="live" pulse>
-        Live
-      </Badge>
-    );
-  if (status === 'connecting') return <Badge tone="accent" glyph="working">Connecting</Badge>;
+/** Says so when nothing new can arrive here. Working normally, or still connecting, needs no badge. */
+function LiveOffBadge({ status }: { status: LiveStatus }) {
+  if (status === 'live' || status === 'connecting') return null;
   return (
     <Tip content="Live updates aren't available right now. Tickets still refresh every couple of minutes, but nothing new is listed here.">
       <Badge tone="warn" glyph="off" tabIndex={0}>

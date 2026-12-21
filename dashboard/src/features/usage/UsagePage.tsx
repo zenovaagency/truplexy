@@ -190,7 +190,7 @@ export default function UsagePage() {
 
             <Card
               title="Per day"
-              description="Per day, in UTC."
+              description="In UTC."
               actions={
                 seesTokens && (
                   <Segmented

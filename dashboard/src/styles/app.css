@@ -84,11 +84,10 @@
   --chart-4: #4f4c66;
   --chart-grid: var(--color-line);
   --overlay: rgb(30 24 60 / 0.3);
-  /* Floating cards (.frost): a tinted glass over a blue and a pink glow. */
+  --bar-field: rgb(255 255 255 / 0.6);
+  /* Floating cards (.frost): plain frosted glass. */
   --frost-base: rgb(250 249 255 / 0.72);
   --frost-solid: rgb(250 249 255 / 0.93);
-  --frost-glow-a: rgb(190 214 252 / 0.5);
-  --frost-glow-b: rgb(246 208 234 / 0.45);
   --frost-edge: rgb(255 255 255 / 0.85);
   --frost-shadow:
     0 0 0 1px rgb(60 44 140 / 0.08),
@@ -176,10 +175,9 @@
   --shadow-md: 0 2px 4px rgb(0 0 0 / 0.3), 0 12px 32px rgb(0 0 0 / 0.35);
   --shadow-lg: 0 4px 10px rgb(0 0 0 / 0.35), 0 28px 64px rgb(0 0 0 / 0.45);
   --overlay: rgb(4 3 10 / 0.55);
+  --bar-field: rgb(255 255 255 / 0.05);
   --frost-base: rgb(25 23 36 / 0.72);
   --frost-solid: rgb(22 20 31 / 0.95);
-  --frost-glow-a: rgb(84 108 224 / 0.2);
-  --frost-glow-b: rgb(190 84 160 / 0.14);
   --frost-edge: rgb(255 255 255 / 0.1);
   --frost-shadow:
     0 0 0 1px rgb(0 0 0 / 0.4),
@@ -307,15 +305,12 @@
     backdrop-filter: blur(20px) saturate(1.4);
   }
 
-  /* Whatever floats over the page: menus, selects, popovers, dialogs. More
-     see-through than a panel, with the site's blue and pink in its corners.
-     frost-solid is for the big ones, which hold forms and long text. */
+  /* Whatever floats over the page: menus, selects, popovers, dialogs. Plain
+     frosted glass, no gradient. frost-solid is for the big ones, which hold
+     forms and long text. */
   .frost {
     border: 1px solid var(--frost-edge);
-    background:
-      radial-gradient(90% 180px at 0% 0, var(--frost-glow-a), transparent),
-      radial-gradient(90% 180px at 100% 0, var(--frost-glow-b), transparent),
-      var(--frost-base);
+    background: var(--frost-base);
     -webkit-backdrop-filter: blur(28px) saturate(1.7);
     backdrop-filter: blur(28px) saturate(1.7);
     box-shadow: var(--frost-shadow);
@@ -518,6 +513,21 @@
     background-repeat: no-repeat;
     -webkit-mask-image: linear-gradient(to bottom, black 62%, transparent);
     mask-image: linear-gradient(to bottom, black 62%, transparent);
+  }
+
+  /* Search in the top bar: opens the command palette. */
+  .topbar-search {
+    background: var(--bar-field);
+    box-shadow: inset 0 0 0 1px var(--color-line);
+    transition: background-color 200ms, box-shadow 200ms;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .topbar-search:hover {
+      background: var(--color-surface);
+      box-shadow:
+        inset 0 0 0 1px color-mix(in oklab, var(--color-brand) 45%, transparent),
+        0 0 0 3px var(--color-hover);
+    }
   }
 
   /* The sign-in panel's ground: the site hero's faint three-way tint across

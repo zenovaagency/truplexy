@@ -80,7 +80,7 @@ export function WidgetTab() {
   return (
     <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,440px)] xl:grid-cols-[minmax(0,1fr)_minmax(0,500px)]">
       {/* First on a phone, so the look being changed is in view; beside the form from lg up. */}
-      <div className="grid content-start gap-2 lg:sticky lg:top-4 lg:order-last">
+      <div className="grid content-start gap-2 lg:sticky lg:top-[calc(var(--topbar-h)+16px)] lg:order-last">
         <div className="flex items-baseline justify-between gap-3">
           <h2 className="text-[0.8125rem] font-semibold text-ink">Preview</h2>
           <span className="text-xs text-ink-faint">Sample replies only</span>

@@ -74,43 +74,49 @@ export function AppShell({ variant }: { variant: 'business' | 'platform' }) {
         style={{ '--shell-x': isTablet ? `calc(${width} + var(--shell-gap))` : '0px', paddingLeft: 'var(--shell-x)' } as CSSProperties}
       >
         <header className="topbar sticky top-0 z-20 shrink-0">
-          <div className="mx-auto flex h-[var(--topbar-h)] w-full max-w-[1360px] items-center gap-2 px-[var(--page-x)]">
-            {!isTablet && (
-              <Button icon variant="ghost" className="shrink-0" onClick={() => setDrawer(true)} aria-label="Open navigation">
-                <MenuIcon />
-              </Button>
-            )}
-            {variant === 'business' ? (
-              // Pulled left so the business's logo lines up with the page below.
-              <div className="min-w-0 md:-ml-2.5">
+          {/* Equal outer columns centre the search box. Below 1536px the names on the left need that room more. */}
+          <div className="grid h-[var(--topbar-h)] grid-cols-[minmax(0,1fr)_auto] items-center gap-2 px-[var(--page-x)] lg:grid-cols-[minmax(0,1fr)_clamp(210px,21vw,420px)_auto] 2xl:grid-cols-[minmax(0,1fr)_clamp(210px,21vw,420px)_minmax(0,1fr)] lg:gap-4">
+            <div className="flex min-w-0 items-center gap-1">
+              {!isTablet && (
+                <Button icon variant="quiet" className="shrink-0" onClick={() => setDrawer(true)} aria-label="Open navigation">
+                  <MenuIcon />
+                </Button>
+              )}
+              {variant === 'business' ? (
                 <ScopeSwitcher />
-              </div>
-            ) : (
-              <div className="flex items-center gap-2 whitespace-nowrap text-[0.875rem] font-semibold text-ink">
-                <ShieldCheck className="size-[18px] text-accent" />
-                Platform console
-              </div>
-            )}
+              ) : (
+                <div className="flex items-center gap-2.5 whitespace-nowrap px-1.5 text-[0.875rem] font-semibold text-ink">
+                  <span className="tile tile-violet size-8 !rounded-[10px] [&_svg]:size-[18px]">
+                    <ShieldCheck />
+                  </span>
+                  Platform console
+                </div>
+              )}
+            </div>
 
-            <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2">
-              <button
-                type="button"
-                onClick={() => setPalette(true)}
-                className="hidden h-9 w-60 items-center gap-2 rounded-full border border-line bg-surface pl-3.5 pr-2 text-[0.8125rem] text-ink-faint transition-colors hover:border-brand/40 lg:flex"
-              >
-                <Search className="size-4" />
-                <span className="flex-1 truncate text-left">Search or jump to…</span>
+            <button
+              type="button"
+              onClick={() => setPalette(true)}
+              className="topbar-search hidden h-10 w-full items-center gap-2.5 rounded-full pl-4 pr-2.5 text-[0.8125rem] text-ink-faint lg:flex"
+            >
+              <Search className="size-4" />
+              <span className="flex-1 truncate text-left">Search or jump to…</span>
+              <span className="flex gap-1">
                 <Kbd>{MOD}</Kbd>
                 <Kbd>K</Kbd>
-              </button>
-              <Button icon variant="ghost" className="lg:hidden" onClick={() => setPalette(true)} aria-label="Search">
+              </span>
+            </button>
+
+            <div className="flex items-center justify-end gap-0.5 sm:gap-1">
+              <ApiStatusDot />
+              <Button icon variant="quiet" className="lg:hidden" onClick={() => setPalette(true)} aria-label="Search">
                 <Search />
               </Button>
               {variant === 'business' && scope && <NotificationBell key={`${scope.tenant}/${scope.bot}`} />}
               {variant === 'business' && <Presence />}
               {/* On phones it is in the drawer, to leave room for the business's name. */}
               {isTablet && <ThemeToggle />}
-              <ApiStatusDot />
+              <span className="mx-1.5 hidden h-5 w-px bg-ink/10 sm:block" aria-hidden />
               <UserMenu />
             </div>
           </div>
@@ -253,7 +259,7 @@ function NoPlanBanner() {
   // A suspended business has its own banner.
   if (!off) return null;
   return (
-    <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 border-b border-warn/30 bg-warn-soft px-[var(--page-x)] py-2.5 text-[0.8125rem] text-ink" role="status">
+    <div className="mx-[var(--page-x)] mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1.5 rounded-[16px] border border-warn/30 bg-warn-soft px-4 py-2.5 text-[0.8125rem] text-ink" role="status">
       <PowerOff className="size-4 shrink-0 text-warn" />
       <p className="min-w-0 flex-1">
         <span className="font-semibold">Your bots are off.</span>{' '}
@@ -276,7 +282,7 @@ function SuspendedBanner() {
   const { businessStatus } = useScopeCtx();
   if (businessStatus !== 'suspended') return null;
   return (
-    <div className="flex items-center gap-2.5 border-b border-warn/30 bg-warn-soft px-[var(--page-x)] py-2.5 text-[0.8125rem] text-ink" role="status">
+    <div className="mx-[var(--page-x)] mt-1 flex items-center gap-2.5 rounded-[16px] border border-warn/30 bg-warn-soft px-4 py-2.5 text-[0.8125rem] text-ink" role="status">
       <PauseCircle className="size-4 shrink-0 text-warn" />
       <p>
         <span className="font-semibold">This business is suspended.</span> <span className="text-ink-muted">You can read everything, but changes and AI replies are paused. Contact Truplexy support to restore it.</span>

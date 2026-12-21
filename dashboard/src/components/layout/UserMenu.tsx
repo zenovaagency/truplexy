@@ -78,7 +78,7 @@ export function UserMenu() {
     <>
     <Menu>
       <MenuTrigger className="rounded-full outline-offset-2 [@media(pointer:coarse)]:min-h-0" aria-label="Account menu">
-        <Avatar name={name} email={email} src={avatarUrl} size={40} className="ring-2 ring-surface" />
+        <Avatar name={name} email={email} src={avatarUrl} size={36} className="ring-2 ring-surface" />
       </MenuTrigger>
       <MenuContent className="w-[284px]">
         <div className="flex items-center gap-3 px-2 pb-3 pt-2">
