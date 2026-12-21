@@ -65,7 +65,10 @@ const panel =
 const row = 'flex items-start gap-3 rounded-lg px-2 py-2 transition-colors hover:bg-surface-2';
 const tile = 'grid h-8 w-8 flex-none place-items-center rounded-lg border border-line bg-surface-2 text-ink';
 const more = 'inline-flex items-center gap-1.5 text-[0.8125rem] font-semibold text-accent hover:underline';
-const mobileLink = 'flex items-center gap-3 rounded-lg py-2.5 text-[1.0625rem] font-medium text-ink';
+const mobileRow =
+  'flex items-center gap-3 rounded-2xl px-3 py-3 text-[1.0625rem] font-semibold tracking-tight text-ink transition-colors hover:bg-surface-2/70 active:bg-surface-2';
+const mobileSub =
+  'flex items-center gap-3 rounded-xl px-2 py-2 text-[0.9375rem] font-medium text-ink-muted transition-colors hover:bg-surface-2/70 hover:text-ink active:bg-surface-2';
 ---
 
 <header id="site-nav" class="group/nav fixed inset-x-0 top-3 z-50 sm:top-5">
@@ -230,89 +233,239 @@ const mobileLink = 'flex items-center gap-3 rounded-lg py-2.5 text-[1.0625rem] f
           aria-expanded="false"
           aria-controls="mobile-menu"
         >
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+          <svg class="mm-burger" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
+            <line class="mm-bar-1" x1="4" y1="7" x2="20" y2="7" />
+            <line class="mm-bar-2" x1="4" y1="12" x2="20" y2="12" />
+            <line class="mm-bar-3" x1="4" y1="17" x2="20" y2="17" />
+          </svg>
         </button>
       </div>
     </nav>
   </div>
 </header>
 
-<div
-  id="mobile-menu"
-  class="fixed inset-0 z-50 hidden flex-col bg-paper data-[open]:flex lg:hidden"
-  role="dialog"
-  aria-modal="true"
-  aria-label="Menu"
->
-  <div class="container-t flex h-[var(--nav-h)] flex-none items-center justify-between">
-    <Logo height={24} />
-    <button
-      type="button"
-      data-menu-close
-      class="btn btn-ghost btn-icon h-10 w-10 rounded-lg"
-      aria-label="Close menu"
-    >
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
-    </button>
-  </div>
+<!-- Mobile menu: a frosted card that drops from under the nav pill (the pill
+     stays as its header, and its button toggles it). Hidden and `inert` until
+     opened, so it is never reachable by keyboard while closed. -->
+<div id="mobile-menu" class="mm lg:hidden" role="region" aria-label="Menu" inert>
+  <div class="mm-scrim" data-menu-scrim></div>
 
-  <!-- The menu's links repeat the desktop nav's, so they ship in a <template>
-       and are copied in the first time the menu opens (it can only be opened
-       with JS). The page's HTML then lists each nav link once. -->
-  <ul class="container-t mt-4 flex-1 overflow-y-auto overscroll-contain" data-menu-list></ul>
-  <template data-menu-items>
-    {NAV.map((item) => (
-      <li class="border-b border-line">
-        {item.menu ? (
-          <details class="group/m">
-            <summary class="flex cursor-pointer list-none items-center justify-between py-4 text-2xl font-semibold tracking-tight text-ink [&::-webkit-details-marker]:hidden">
-              {item.label}
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-ink-faint transition-transform duration-200 group-open/m:rotate-180" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-            </summary>
-            <ul class:list={['pb-4', item.menu === 'channels' && 'grid grid-cols-2 gap-x-4']}>
-              {item.menu === 'product' &&
-                PRODUCT_LINKS.map((l) => (
-                  <li><a href={navHref(l.href, onHome)} data-menu-link class={mobileLink}>{l.label}</a></li>
-                ))}
-              {item.menu === 'channels' && (
-                <>
-                  {LIVE_CHANNELS.map((c) => (
+  <div class="mm-card">
+    <!-- The menu's links repeat the desktop nav's, so they ship in a <template>
+         and are copied in the first time the menu opens (it can only be opened
+         with JS). The page's HTML then lists each nav link once. -->
+    <ul class="mm-list" data-menu-list></ul>
+    <template data-menu-items>
+      {NAV.map((item, i) => (
+        <li class="mm-item" style={`--i:${i}`}>
+          {item.menu ? (
+            <details class="mm-details group/m">
+              <summary class={`${mobileRow} cursor-pointer list-none justify-between [&::-webkit-details-marker]:hidden`}>
+                {item.label}
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-ink-faint transition-transform duration-300 ease-[var(--ease-out-expo)] group-open/m:rotate-180" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+              </summary>
+              <ul class:list={['grid gap-0.5 px-1 pb-2 pt-0.5', item.menu === 'channels' && 'grid-cols-2']}>
+                {item.menu === 'product' &&
+                  PRODUCT_LINKS.map((l) => {
+                    const Icon = ICON[l.href];
+                    return (
+                      <li>
+                        <a href={navHref(l.href, onHome)} data-menu-link class={mobileSub}>
+                          {Icon && <span class={tile}><Icon size={15} strokeWidth={1.9} aria-hidden="true" /></span>}
+                          {l.label}
+                        </a>
+                      </li>
+                    );
+                  })}
+                {item.menu === 'channels' && (
+                  <>
+                    {LIVE_CHANNELS.map((c) => (
+                      <li>
+                        <a href={channelHref(c.id)} data-menu-link class={mobileSub}>
+                          <span class={tile}><ChannelIcon id={c.id} size={15} /></span>
+                          {c.name}
+                        </a>
+                      </li>
+                    ))}
+                    <li class="col-span-2"><a href="/channels" data-menu-link class:list={[more, 'px-2 pt-2 pb-1']}>See all channels <ArrowRight size={14} strokeWidth={2} aria-hidden="true" /></a></li>
+                  </>
+                )}
+                {item.menu === 'resources' && (
+                  <>
+                    {DOCS_LINKS.map((l) => {
+                      const Icon = ICON[l.href];
+                      return (
+                        <li>
+                          <a href={l.href} data-menu-link class={mobileSub}>
+                            {Icon && <span class={tile}><Icon size={15} strokeWidth={1.9} aria-hidden="true" /></span>}
+                            {l.label}
+                          </a>
+                        </li>
+                      );
+                    })}
                     <li>
-                      <a href={channelHref(c.id)} data-menu-link class={mobileLink}>
-                        <ChannelIcon id={c.id} size={16} />
-                        {c.name}
+                      <a href={CHANGELOG_HREF} data-menu-link class={mobileSub}>
+                        <span class={tile}><History size={15} strokeWidth={1.9} aria-hidden="true" /></span>
+                        Changelog
                       </a>
                     </li>
-                  ))}
-                  <li class="col-span-2"><a href="/channels" data-menu-link class:list={[more, 'pt-2 text-[0.95rem]']}>See all channels <ArrowRight size={14} strokeWidth={2} aria-hidden="true" /></a></li>
-                </>
-              )}
-              {item.menu === 'resources' && (
-                <>
-                  {DOCS_LINKS.map((l) => (
-                    <li><a href={l.href} data-menu-link class={mobileLink}>{l.label}</a></li>
-                  ))}
-                  <li><a href={CHANGELOG_HREF} data-menu-link class={mobileLink}>Changelog</a></li>
-                  <li><a href={SITE.demoUrl} data-menu-link class={mobileLink}>Book a demo</a></li>
-                </>
-              )}
-            </ul>
-          </details>
-        ) : (
-          <a href={item.href} aria-current={isCurrent(item.match) ? 'page' : undefined} data-menu-link class="block py-4 text-2xl font-semibold tracking-tight text-ink">
-            {item.label}
-          </a>
-        )}
-      </li>
-    ))}
-  </template>
+                    <li>
+                      <a href={SITE.demoUrl} data-menu-link class={mobileSub}>
+                        <span class={tile}><CalendarDays size={15} strokeWidth={1.9} aria-hidden="true" /></span>
+                        Book a demo
+                      </a>
+                    </li>
+                  </>
+                )}
+              </ul>
+            </details>
+          ) : (
+            <a href={item.href} aria-current={isCurrent(item.match) ? 'page' : undefined} data-menu-link class={`${mobileRow} aria-[current=page]:bg-surface-2/70`}>
+              {item.label}
+            </a>
+          )}
+        </li>
+      ))}
+    </template>
 
-  <div class="container-t flex flex-none flex-col gap-3 pb-10 pt-6">
-    <Button href={SITE.signupUrl}>Get started</Button>
-    <Button href={SITE.dashboardUrl} variant="ghost" arrow={false}>Sign in</Button>
+    <div class="mm-foot mm-item" style={`--i:${NAV.length}`}>
+      <Button href={SITE.dashboardUrl} variant="ghost" arrow={false} class="flex-1">Sign in</Button>
+      <Button href={SITE.signupUrl} arrow={false} class="flex-1">Get started</Button>
+    </div>
   </div>
 </div>
 
+<style is:global>
+  /* Hamburger -> X ---------------------------------------------------- */
+  .mm-burger line {
+    transform-box: fill-box;
+    transform-origin: center;
+    transition: transform 380ms var(--ease-out-expo), opacity 200ms var(--ease-out-expo);
+  }
+  [data-menu-open][aria-expanded='true'] .mm-bar-1 { transform: translateY(5px) rotate(45deg); }
+  [data-menu-open][aria-expanded='true'] .mm-bar-2 { opacity: 0; transform: scaleX(0.2); }
+  [data-menu-open][aria-expanded='true'] .mm-bar-3 { transform: translateY(-5px) rotate(-45deg); }
+
+  /* Mobile menu: scrim + frosted card ---------------------------------- */
+  .mm {
+    position: fixed;
+    inset: 0;
+    z-index: 40; /* under the header (z-50), so the pill stays on top */
+    visibility: hidden;
+    pointer-events: none;
+    /* Closing: hide only once the fade-out has finished. */
+    transition: visibility 0s linear 240ms;
+  }
+  .mm[data-open] {
+    visibility: visible;
+    pointer-events: auto;
+    transition-delay: 0s;
+  }
+
+  .mm-scrim {
+    position: absolute;
+    inset: 0;
+    background: rgb(18 16 28 / 0.22);
+    -webkit-backdrop-filter: blur(3px);
+    backdrop-filter: blur(3px);
+    opacity: 0;
+    transition: opacity 240ms var(--ease-out-expo);
+  }
+  .mm[data-open] .mm-scrim {
+    opacity: 1;
+    transition-duration: 320ms;
+  }
+
+  .mm-card {
+    position: absolute;
+    top: 78px; /* pill: top-3 (12px) + h-14 (56px) + 10px gap */
+    left: 0;
+    right: 0;
+    width: min(calc(100% - var(--gutter) * 2), 1120px);
+    margin-inline: auto;
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100dvh - 78px - var(--gutter));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: rgb(18 16 28 / 0.22) transparent;
+    padding: 8px;
+    border-radius: 28px;
+    background: rgb(255 255 255 / 0.72);
+    border: 1px solid var(--glass-edge);
+    box-shadow: var(--shadow-lg), inset 0 1px 0 rgb(255 255 255 / 0.9);
+    -webkit-backdrop-filter: blur(24px) saturate(1.6);
+    backdrop-filter: blur(24px) saturate(1.6);
+    transform-origin: 85% 0;
+    opacity: 0;
+    transform: translateY(-10px) scale(0.96);
+    transition: opacity 200ms var(--ease-out-expo), transform 240ms var(--ease-out-expo);
+  }
+  @media (min-width: 640px) {
+    .mm-card {
+      top: 86px; /* pill is at top-5 (20px) from sm up */
+      max-height: calc(100dvh - 86px - var(--gutter));
+    }
+  }
+  .mm[data-open] .mm-card {
+    opacity: 1;
+    transform: none;
+    transition-duration: 300ms, 460ms;
+  }
+
+  .mm-list { display: grid; gap: 2px; }
+
+  /* Rows fade and rise in one after another; on close they just go with the card. */
+  .mm-item {
+    opacity: 0;
+    transform: translateY(8px);
+    transition: opacity 160ms var(--ease-out-expo), transform 160ms var(--ease-out-expo);
+  }
+  .mm[data-open] .mm-item {
+    opacity: 1;
+    transform: none;
+    transition-duration: 380ms, 520ms;
+    transition-delay: calc(60ms + var(--i, 0) * 40ms);
+  }
+
+  .mm-foot {
+    display: flex;
+    gap: 8px;
+    margin-top: 6px;
+    padding: 10px 4px 4px;
+    border-top: 1px solid rgb(18 16 28 / 0.08);
+  }
+  /* From `sm` up the pill itself carries Sign in / Get started, so the menu
+     shows them only where the pill hides them. One set at any width. */
+  @media (min-width: 640px) {
+    .mm-foot { display: none; }
+  }
+
+  /* Accordions open and close smoothly where the browser can animate it
+     (`::details-content`); elsewhere they simply snap. */
+  .mm-card { interpolate-size: allow-keywords; }
+  .mm-details::details-content {
+    block-size: 0;
+    overflow: clip;
+    transition: block-size 340ms var(--ease-out-expo), content-visibility 340ms allow-discrete;
+  }
+  .mm-details[open]::details-content { block-size: auto; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mm,
+    .mm-scrim,
+    .mm-card,
+    .mm-item,
+    .mm-burger line,
+    .mm-details::details-content {
+      transition-duration: 1ms !important;
+      transition-delay: 0s !important;
+    }
+    .mm-card,
+    .mm-item { transform: none !important; }
+  }
+</style>
 
 <script>
   import { lockScroll } from '../../lib/scroll';
@@ -372,8 +525,9 @@ const mobileLink = 'flex items-center gap-3 rounded-lg py-2.5 text-[1.0625rem] f
 
   // Mobile menu -----------------------------------------------------------
   const menu = document.getElementById('mobile-menu')!;
-  const openBtn = header.querySelector<HTMLButtonElement>('[data-menu-open]')!;
-  const closeBtn = menu.querySelector<HTMLButtonElement>('[data-menu-close]')!;
+  const toggleBtn = header.querySelector<HTMLButtonElement>('[data-menu-open]')!;
+  const scrim = menu.querySelector<HTMLElement>('[data-menu-scrim]')!;
+  const desktop = window.matchMedia('(min-width: 1024px)');
 
   const list = menu.querySelector<HTMLUListElement>('[data-menu-list]')!;
   const items = menu.querySelector<HTMLTemplateElement>('[data-menu-items]')!;
@@ -385,18 +539,29 @@ const mobileLink = 'flex items-center gap-3 rounded-lg py-2.5 text-[1.0625rem] f
     list.querySelectorAll<HTMLAnchorElement>('[data-menu-link]').forEach((a) => a.addEventListener('click', () => setOpen(false)));
   };
 
+  const isOpen = () => menu.hasAttribute('data-open');
+
   const setOpen = (open: boolean) => {
+    if (open === isOpen()) return;
     if (open) fill();
     menu.toggleAttribute('data-open', open);
-    openBtn.setAttribute('aria-expanded', String(open));
+    menu.toggleAttribute('inert', !open);
+    toggleBtn.setAttribute('aria-expanded', String(open));
+    toggleBtn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
     lockScroll(open);
-    if (open) closeBtn.focus();
-    else openBtn.focus();
   };
 
-  openBtn.addEventListener('click', () => setOpen(true));
-  closeBtn.addEventListener('click', () => setOpen(false));
-  menu.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') setOpen(false);
+  toggleBtn.addEventListener('click', () => setOpen(!isOpen()));
+  scrim.addEventListener('click', () => setOpen(false));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && isOpen()) {
+      setOpen(false);
+      toggleBtn.focus();
+    }
+  });
+  // Rotating a phone or widening the window past the mobile layout must not
+  // leave the page's scroll locked behind a menu that is no longer shown.
+  desktop.addEventListener('change', () => {
+    if (desktop.matches) setOpen(false);
   });
 </script>
