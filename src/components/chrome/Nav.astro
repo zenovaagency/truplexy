@@ -23,17 +23,14 @@ import Button from '../ui/Button.astro';
 import ChannelIcon from '../ui/ChannelIcon';
 import { CHANGELOG_HREF, DOCS_LINKS, NAV, PRODUCT_LINKS, SITE, navHref } from '../../data/site';
 import { CHANGELOG, formatChangeDate } from '../../data/changelog';
-import { LIVE_CHANNELS, SOON_CHANNELS } from '../../data/channels';
+import { GROUP_LABEL, LIVE_CHANNELS, SOON_CHANNELS, channelsIn, listNames, type ChannelGroup } from '../../data/channels';
 import { channelHref } from '../../data/setup-guides';
 
-// Channels dropdown: every live channel by name, the flagship upcoming
-// messaging apps by name, the rest as a count. All read from the registry.
-// With nothing upcoming, the live list takes the full panel in two columns.
-const FLAGSHIP_SOON: string[] = ['whatsapp', 'messenger', 'instagram'];
-const hasSoon = SOON_CHANNELS.length > 0;
-const soonNamed = SOON_CHANNELS.filter((c) => FLAGSHIP_SOON.includes(c.id));
-const soonMore = SOON_CHANNELS.length - soonNamed.length;
-const soonText = soonNamed.map((c) => c.name).join(', ') + (soonMore > 0 ? ` and ${soonMore} more` : '');
+// Channels menu: every live channel, in columns by group, and one line naming
+// what is coming. All read from the registry, so shipping a channel moves it.
+const channelColumns = (['messaging', 'business', 'internal', 'developer'] as ChannelGroup[])
+  .map((g) => ({ id: g, label: GROUP_LABEL[g], items: channelsIn(g).filter((c) => c.status === 'live') }))
+  .filter((g) => g.items.length > 0);
 
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 const onHome = path === '/';
@@ -55,14 +52,15 @@ const ICON: Record<string, LucideIcon> = {
 };
 // The live demo gets the Product panel's side card instead of a row.
 const productRows = PRODUCT_LINKS.filter((l) => l.href !== '#demo').map((l) => ({ ...l, Icon: ICON[l.href] }));
-const docsRows = DOCS_LINKS.map((l) => ({ ...l, Icon: ICON[l.href] }));
+const resourceRows = DOCS_LINKS.map((l) => ({ ...l, Icon: ICON[l.href] }));
+const resourceColumns = [
+  { label: 'Docs', items: resourceRows.filter((l) => l.href.startsWith('/docs')) },
+  { label: 'Learn', items: resourceRows.filter((l) => !l.href.startsWith('/docs')) },
+];
 const latest = CHANGELOG[0];
 
 const link =
-  'inline-flex items-center gap-1 rounded-lg px-3 py-2 text-[0.875rem] font-medium text-ink-muted transition-colors hover:text-ink';
-const panel =
-  'card !bg-surface absolute left-1/2 top-[calc(100%+14px)] -translate-x-1/2 !rounded-2xl p-2 !shadow-[var(--shadow-lg)] before:absolute before:inset-x-0 before:-top-4 before:h-4';
-const row = 'flex items-start gap-3 rounded-lg px-2 py-2 transition-colors hover:bg-surface-2';
+  'nav-link inline-flex items-center gap-1 rounded-full px-3.5 py-2 text-[0.875rem] font-medium text-ink-muted transition-colors hover:text-ink';
 const tile = 'grid h-8 w-8 flex-none place-items-center rounded-lg border border-line bg-surface-2 text-ink';
 const more = 'inline-flex items-center gap-1.5 text-[0.8125rem] font-semibold text-accent hover:underline';
 const mobileRow =
@@ -81,144 +79,32 @@ const mobileSub =
         <Logo height={24} alt="" />
       </a>
 
-      <ul class="hidden items-center gap-0.5 lg:flex">
-        {NAV.map((item) =>
-          item.menu ? (
-            <li class="relative">
-              <details data-nav-dd class="group/dd">
-                <summary
+      <!-- The menus' triggers. The panel they share is at the end of the <nav>. -->
+      <div class="relative isolate hidden lg:block" data-nav-links>
+        <span class="nav-glide" data-nav-glide aria-hidden="true"></span>
+        <ul class="flex items-center gap-0.5">
+          {NAV.map((item) => (
+            <li>
+              {item.menu ? (
+                <button
+                  type="button"
+                  data-nav-item
+                  data-dd-trigger={item.menu}
                   data-current={isCurrent(item.match) || undefined}
-                  class:list={[link, 'cursor-pointer list-none data-[current]:text-ink group-open/dd:text-ink [&::-webkit-details-marker]:hidden']}
+                  aria-expanded="false"
+                  aria-controls={`nav-menu-${item.menu}`}
+                  class:list={[link, 'data-[current]:text-ink aria-expanded:text-ink']}
                 >
                   {item.label}
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="transition-transform duration-200 group-open/dd:rotate-180" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-                </summary>
-
-                {item.menu === 'product' && (
-                  <div class:list={[panel, 'w-[600px]']}>
-                    <div class="grid grid-cols-[1.35fr_1fr] gap-2">
-                      <ul class="grid gap-0.5 p-1.5">
-                        {productRows.map(({ label, href, blurb, Icon }) => (
-                          <li>
-                            <a href={navHref(href, onHome)} data-dd-link class={row}>
-                              <span class={tile}><Icon size={15} strokeWidth={1.9} aria-hidden="true" /></span>
-                              <span class="leading-tight">
-                                <span class="block text-[0.875rem] font-semibold text-ink">{label}</span>
-                                <span class="mt-0.5 block text-[0.75rem] text-ink-faint">{blurb}</span>
-                              </span>
-                            </a>
-                          </li>
-                        ))}
-                      </ul>
-                      <div class="flex flex-col rounded-xl bg-surface-2 p-4">
-                        <p class="mono text-[0.68rem] text-ink-faint">Demo</p>
-                        <p class="mt-3 text-[1rem] font-semibold leading-snug tracking-tight text-ink">See it in action.</p>
-                        <p class="mt-1.5 text-[0.8125rem] leading-snug text-ink-muted">Walk through Truplexy with our team, on the channels you use.</p>
-                        <a href={SITE.demoUrl} data-dd-link class:list={[more, 'mt-auto pt-5']}>
-                          Book a demo <ArrowRight size={13} strokeWidth={2} aria-hidden="true" />
-                        </a>
-                      </div>
-                    </div>
-                  </div>
-                )}
-
-                {item.menu === 'channels' && (
-                  <div class:list={[panel, 'w-[540px]']}>
-                    <div class:list={['grid gap-2', hasSoon && 'grid-cols-[1.15fr_1fr]']}>
-                      <div class="rounded-xl p-3">
-                        <p class="mono flex items-center gap-2 text-[0.68rem] text-ink-faint"><span class="live-dot" aria-hidden="true"></span>Live now</p>
-                        <ul class:list={['mt-3 grid gap-1', !hasSoon && 'grid-cols-2']}>
-                          {LIVE_CHANNELS.map((c) => (
-                            <li>
-                              <a href={channelHref(c.id)} data-dd-link class="flex items-center gap-3 rounded-lg px-2 py-1.5 transition-colors hover:bg-surface-2">
-                                <span class="grid h-8 w-8 flex-none place-items-center rounded-lg border border-line bg-surface-2">
-                                  <ChannelIcon id={c.id} size={15} />
-                                </span>
-                                <span class="leading-tight">
-                                  <span class="block text-[0.875rem] font-semibold text-ink">{c.name}</span>
-                                  {c.note && <span class="block text-[0.75rem] text-ink-faint">{c.note}</span>}
-                                </span>
-                              </a>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-
-                      {hasSoon ? (
-                        <div class="flex flex-col rounded-xl bg-surface-2 p-4">
-                          <span class="soon-tag self-start">Coming soon</span>
-                          <div class="mt-4 flex items-center gap-1.5" aria-hidden="true">
-                            {soonNamed.map((c) => (
-                              <span class="grid h-8 w-8 place-items-center rounded-lg border border-dashed border-line-strong bg-surface">
-                                <ChannelIcon id={c.id} size={15} />
-                              </span>
-                            ))}
-                          </div>
-                          <p class="mt-3 text-[0.8125rem] leading-snug text-ink-muted">{soonText}.</p>
-                          <a href="/channels" data-dd-link class:list={[more, 'mt-auto pt-5']}>
-                            See all channels <ArrowRight size={13} strokeWidth={2} aria-hidden="true" />
-                          </a>
-                        </div>
-                      ) : (
-                        <a href="/channels" data-dd-link class:list={[more, 'mx-5 mb-3 justify-self-start']}>
-                          See all channels <ArrowRight size={13} strokeWidth={2} aria-hidden="true" />
-                        </a>
-                      )}
-                    </div>
-                  </div>
-                )}
-
-                {item.menu === 'resources' && (
-                  <div class:list={[panel, 'w-[580px]']}>
-                    <div class="grid grid-cols-[1.35fr_1fr] gap-2">
-                      <div class="p-1.5">
-                        <p class="mono px-2 pt-1.5 text-[0.68rem] text-ink-faint">Docs</p>
-                        <ul class="mt-1.5 grid gap-0.5">
-                          {docsRows.map(({ label, href, blurb, Icon }) => (
-                            <li>
-                              <a href={href} data-dd-link class={row}>
-                                <span class={tile}><Icon size={15} strokeWidth={1.9} aria-hidden="true" /></span>
-                                <span class="leading-tight">
-                                  <span class="block text-[0.875rem] font-semibold text-ink">{label}</span>
-                                  <span class="mt-0.5 block text-[0.75rem] text-ink-faint">{blurb}</span>
-                                </span>
-                              </a>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                      <div class="flex flex-col gap-1 rounded-xl bg-surface-2 p-2">
-                        <a href={CHANGELOG_HREF} data-dd-link class="block rounded-lg p-2.5 transition-colors hover:bg-surface">
-                          <span class="flex items-center gap-2 text-[0.875rem] font-semibold text-ink">
-                            <History size={15} strokeWidth={1.9} aria-hidden="true" /> Changelog
-                          </span>
-                          {latest && (
-                            <span class="mt-2 block text-[0.8125rem] leading-snug text-ink-muted">
-                              <span class="mono block text-[0.625rem] text-ink-faint">Latest · {formatChangeDate(latest.date)}</span>
-                              <span class="mt-1 block">{latest.title}</span>
-                            </span>
-                          )}
-                        </a>
-                        <div class="mx-2.5 border-t border-line"></div>
-                        <a href={SITE.demoUrl} data-dd-link class="flex items-center gap-2 rounded-lg p-2.5 text-[0.875rem] font-semibold text-ink transition-colors hover:bg-surface">
-                          <CalendarDays size={15} strokeWidth={1.9} aria-hidden="true" /> Book a demo
-                        </a>
-                        <a href={`mailto:${SITE.email}`} data-dd-link class="flex items-center gap-2 rounded-lg p-2.5 text-[0.875rem] font-semibold text-ink transition-colors hover:bg-surface">
-                          <Mail size={15} strokeWidth={1.9} aria-hidden="true" /> Contact us
-                        </a>
-                      </div>
-                    </div>
-                  </div>
-                )}
-              </details>
+                  <svg class="nav-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                </button>
+              ) : (
+                <a href={item.href} data-nav-item aria-current={isCurrent(item.match) ? 'page' : undefined} class:list={[link, 'aria-[current=page]:text-ink']}>{item.label}</a>
+              )}
             </li>
-          ) : (
-            <li>
-              <a href={item.href} aria-current={isCurrent(item.match) ? 'page' : undefined} class:list={[link, 'aria-[current=page]:text-ink']}>{item.label}</a>
-            </li>
-          ),
-        )}
-      </ul>
+          ))}
+        </ul>
+      </div>
 
       <div class="flex items-center gap-1 justify-self-end">
         <!-- Wrapped: the Button's own inline-flex would otherwise beat `hidden`. -->
@@ -239,6 +125,98 @@ const mobileSub =
             <line class="mm-bar-3" x1="4" y1="17" x2="20" y2="17" />
           </svg>
         </button>
+      </div>
+
+      <!-- Desktop menus: one frosted panel that glides and resizes between its
+           panes (script below sets its box). Hidden and `inert` while closed,
+           as is every pane but the open one. -->
+      <div class="dd" data-dd inert>
+        <div class="dd-clip">
+          <div id="nav-menu-product" class="dd-pane w-[720px]" data-dd-pane="product" data-side="right" inert>
+            <div class="grid grid-cols-[1.75fr_1fr] gap-2.5">
+              <ul class="grid content-center gap-1">
+                {productRows.map(({ label, href, blurb, Icon }) => (
+                  <li>
+                    <a href={navHref(href, onHome)} data-dd-link class="dd-row">
+                      <span class="dd-tile"><Icon size={16} strokeWidth={1.9} aria-hidden="true" /></span>
+                      <span class="dd-text"><span class="dd-name">{label}</span><span class="dd-blurb">{blurb}</span></span>
+                      <ArrowRight size={14} strokeWidth={2} className="dd-arrow" aria-hidden="true" />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+              <a href={SITE.demoUrl} data-dd-link class="dd-card">
+                <span class="text-[1rem] font-semibold leading-snug tracking-tight text-ink">See it in action.</span>
+                <span class="mt-1.5 text-[0.8125rem] leading-snug text-ink-muted">Walk through Truplexy with our team, on the channels you use.</span>
+                <span class="dd-more mt-auto pt-6">Book a demo <ArrowRight size={13} strokeWidth={2} aria-hidden="true" /></span>
+              </a>
+            </div>
+          </div>
+
+          <div id="nav-menu-channels" class="dd-pane w-[880px]" data-dd-pane="channels" data-side="right" inert>
+            <div class="flex gap-2">
+              {channelColumns.map((g) => (
+                <div class:list={[g.items.length > 4 ? 'flex-[2]' : g.items.some((c) => c.note) ? 'flex-[1.2]' : 'flex-1']}>
+                  <p class="dd-label">{g.label}</p>
+                  <ul class:list={['grid gap-0.5', g.items.length > 4 && 'grid-cols-2 gap-x-1']}>
+                    {g.items.map((c) => (
+                      <li>
+                        <a href={channelHref(c.id)} data-dd-link class="dd-row dd-row-sm">
+                          <span class="dd-tile"><ChannelIcon id={c.id} size={16} /></span>
+                          <span class="dd-text"><span class="dd-name">{c.name}</span>{c.note && <span class="dd-blurb">{c.note}</span>}</span>
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+            <div class="dd-foot">
+              {SOON_CHANNELS.length > 0 && (
+                <p class="flex items-center gap-2.5 text-[0.8125rem] text-ink-muted"><span class="soon-tag">Coming soon</span>{listNames(SOON_CHANNELS)}</p>
+              )}
+              <a href="/channels" data-dd-link class="dd-more ml-auto">See all channels <ArrowRight size={13} strokeWidth={2} aria-hidden="true" /></a>
+            </div>
+          </div>
+
+          <div id="nav-menu-resources" class="dd-pane w-[880px]" data-dd-pane="resources" data-side="right" inert>
+            <div class="grid grid-cols-[1fr_1.15fr_224px] gap-2.5">
+              {resourceColumns.map((col) => (
+                <div>
+                  <p class="dd-label">{col.label}</p>
+                  <ul class="grid gap-0.5">
+                    {col.items.map(({ label, href, blurb, Icon }) => (
+                      <li>
+                        <a href={href} data-dd-link class="dd-row">
+                          <span class="dd-tile"><Icon size={16} strokeWidth={1.9} aria-hidden="true" /></span>
+                          <span class="dd-text"><span class="dd-name">{label}</span><span class="dd-blurb">{blurb}</span></span>
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+              <div class="flex flex-col gap-1">
+                <a href={CHANGELOG_HREF} data-dd-link class="dd-card flex-1">
+                  <span class="flex items-center gap-2 text-[0.875rem] font-semibold text-ink"><History size={15} strokeWidth={1.9} aria-hidden="true" /> Changelog</span>
+                  {latest && (
+                    <>
+                      <span class="mt-3 text-[0.75rem] text-ink-muted">{formatChangeDate(latest.date)}</span>
+                      <span class="mt-0.5 text-[0.875rem] font-medium leading-snug text-ink">{latest.title}</span>
+                    </>
+                  )}
+                  <span class="dd-more mt-auto pt-6">See what’s new <ArrowRight size={13} strokeWidth={2} aria-hidden="true" /></span>
+                </a>
+                <a href={SITE.demoUrl} data-dd-link class="dd-row dd-row-sm">
+                  <span class="dd-tile"><CalendarDays size={16} strokeWidth={1.9} aria-hidden="true" /></span><span class="dd-name">Book a demo</span>
+                </a>
+                <a href={`mailto:${SITE.email}`} data-dd-link class="dd-row dd-row-sm">
+                  <span class="dd-tile"><Mail size={16} strokeWidth={1.9} aria-hidden="true" /></span><span class="dd-name">Contact us</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </nav>
   </div>
@@ -336,6 +314,172 @@ const mobileSub =
 </div>
 
 <style is:global>
+  /* Desktop menus ------------------------------------------------------ */
+  /* The soft pill that slides between the nav's links. */
+  .nav-glide {
+    position: absolute;
+    inset-block: 0;
+    left: 0;
+    z-index: -1;
+    width: var(--w, 0px);
+    translate: var(--x, 0px) 0;
+    border-radius: 999px;
+    background: rgb(18 16 28 / 0.06);
+    opacity: 0;
+    transition: opacity 200ms var(--ease-out-expo), translate 380ms var(--ease-out-expo), width 380ms var(--ease-out-expo);
+  }
+  .nav-glide[data-on] { opacity: 1; }
+  .nav-chevron { transition: transform 300ms var(--ease-out-expo); }
+  [aria-expanded='true'] > .nav-chevron { transform: rotate(180deg); }
+
+  /* `translate`, width and height glide between menus; `transform` and opacity
+     open and close. Blur and opacity share one element: an ancestor with either
+     would become the backdrop root and leave the blur nothing to blur. */
+  .dd {
+    position: absolute;
+    top: calc(100% + 10px);
+    left: 0;
+    width: var(--w, 0px);
+    height: var(--h, 0px);
+    translate: var(--x, 0px) 0;
+    transform: translateY(-8px) scale(0.98);
+    transform-origin: var(--ox, 50%) 0;
+    border-radius: 24px;
+    border: 1px solid var(--glass-edge);
+    background: rgb(255 255 255 / 0.97);
+    box-shadow: 0 0 0 1px rgb(40 32 100 / 0.05), var(--shadow-lg);
+    -webkit-backdrop-filter: blur(24px) saturate(1.6);
+    backdrop-filter: blur(24px) saturate(1.6);
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 180ms var(--ease-out-expo),
+      transform 180ms var(--ease-out-expo),
+      visibility 0s linear 180ms,
+      translate 380ms var(--ease-out-expo),
+      width 380ms var(--ease-out-expo),
+      height 380ms var(--ease-out-expo);
+  }
+  .dd[data-open] {
+    opacity: 1;
+    transform: none;
+    visibility: visible;
+    transition-duration: 260ms, 260ms, 0s, 380ms, 380ms, 380ms;
+    transition-delay: 0s;
+  }
+  /* Bridges the gap to the nav, so the pointer can cross it. */
+  .dd::before {
+    content: '';
+    position: absolute;
+    inset: -18px 0 auto;
+    height: 18px;
+  }
+  /* A first open lands in place: only a switch between menus glides. */
+  .dd[data-snap],
+  .dd[data-snap] .dd-pane { transition: none; }
+
+  .dd-clip {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    border-radius: 23px;
+  }
+
+  /* Panes stack in the panel; the ones before the open menu wait on its left,
+     the ones after it on its right. `inherit`, not `visible`: the open pane
+     must hide with the panel. */
+  .dd-pane {
+    position: absolute;
+    top: 0;
+    left: 0;
+    padding: 12px;
+    visibility: inherit;
+    transition: opacity 300ms var(--ease-out-expo), transform 380ms var(--ease-out-expo), visibility 0s;
+  }
+  .dd-pane[data-side] {
+    opacity: 0;
+    visibility: hidden;
+    transition-duration: 160ms, 380ms, 0s;
+    transition-delay: 0s, 0s, 160ms;
+  }
+  .dd-pane[data-side='left'] { transform: translateX(-48px); }
+  .dd-pane[data-side='right'] { transform: translateX(48px); }
+
+  .dd-label {
+    padding: 6px 10px 8px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--color-ink-faint);
+  }
+  .dd-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 9px 10px;
+    border-radius: 12px;
+    transition: background-color 180ms var(--ease-out-expo);
+  }
+  .dd-row-sm { padding-block: 6px; }
+  .dd-tile {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border: 1px solid var(--color-line);
+    border-radius: 8px;
+    background: var(--color-surface);
+    color: var(--color-ink);
+    transition: border-color 180ms var(--ease-out-expo), box-shadow 180ms var(--ease-out-expo);
+  }
+  .dd-text { flex: 1; line-height: 1.3; }
+  .dd-name { display: block; font-size: 0.875rem; font-weight: 600; line-height: 1.3; color: var(--color-ink); }
+  .dd-blurb { display: block; margin-top: 1px; font-size: 0.75rem; color: var(--color-ink-faint); }
+  .dd-arrow {
+    flex: none;
+    opacity: 0;
+    transform: translateX(-6px);
+    transition: opacity 180ms var(--ease-out-expo), transform 260ms var(--ease-out-expo);
+  }
+  .dd-row:focus-visible,
+  .dd-card:focus-visible { outline-offset: -2px; }
+
+  /* The one tinted surface in a menu, in the hero's three pastels. */
+  .dd-card {
+    display: flex;
+    flex-direction: column;
+    padding: 16px;
+    border-radius: 14px;
+    background:
+      radial-gradient(90% 90% at 0% 0%, #dbe8fd, transparent 75%),
+      radial-gradient(90% 90% at 100% 0%, #fae3f1, transparent 75%),
+      #ebe6fb;
+  }
+  .dd-more {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--color-ink);
+  }
+  .dd-more svg { transition: transform 260ms var(--ease-out-expo); }
+  .dd-foot {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin: 10px 10px 0;
+    padding: 12px 0 4px;
+    border-top: 1px solid var(--color-line);
+  }
+  @media (hover: hover) {
+    .dd-row:hover { background: rgb(18 16 28 / 0.045); }
+    .dd-row:hover .dd-tile { border-color: var(--color-line-strong); box-shadow: var(--shadow-sm); }
+    .dd-row:hover .dd-arrow { opacity: 1; transform: none; }
+    .dd-card:hover .dd-more svg,
+    .dd-more:hover svg { transform: translateX(3px); }
+  }
+
   /* Hamburger -> X ---------------------------------------------------- */
   .mm-burger line {
     transform-box: fill-box;
@@ -475,59 +619,181 @@ const mobileSub =
   onScroll();
   window.addEventListener('scroll', onScroll, { passive: true });
 
-  // Dropdowns -------------------------------------------------------------
-  // Native <details>, so they open without JS. Script adds hover-to-open on
-  // mouse, Escape, outside click, and closing when focus moves elsewhere.
-  header.querySelectorAll<HTMLDetailsElement>('[data-nav-dd]').forEach((dd) => {
-    const summary = dd.querySelector('summary')!;
-    const fine = window.matchMedia('(hover: hover) and (pointer: fine)');
-    let closeTimer = 0;
-    let openedByHover = false;
+  // Desktop menus ----------------------------------------------------------
+  // One panel shared by every trigger. Opening measures the menu's pane and
+  // sets the panel's box to it; switching menus lets that box glide. Mouse
+  // hover opens (a click then pins it); click, Enter and Space toggle.
+  const desktop = window.matchMedia('(min-width: 1024px)');
+  const nav = header.querySelector('nav')!;
+  const links = nav.querySelector<HTMLElement>('[data-nav-links]')!;
+  const glide = links.querySelector<HTMLElement>('[data-nav-glide]')!;
+  const dd = nav.querySelector<HTMLElement>('[data-dd]')!;
+  const navItems = [...links.querySelectorAll<HTMLElement>('[data-nav-item]')];
+  const menus = [...links.querySelectorAll<HTMLButtonElement>('[data-dd-trigger]')].map((trigger) => ({
+    trigger,
+    pane: dd.querySelector<HTMLElement>(`[data-dd-pane="${trigger.dataset.ddTrigger}"]`)!,
+  }));
+  type Menu = (typeof menus)[number];
 
-    const close = () => {
-      dd.open = false;
-      openedByHover = false;
+  const CLOSE_AFTER = 180;
+  const SWITCH_AFTER = 70; // lets the pointer cut across a neighbour on its way into the panel
+  let current: Menu | null = null;
+  let pinned = false;
+  let closeTimer = 0;
+  let switchTimer = 0;
+  const clearTimers = () => {
+    clearTimeout(closeTimer);
+    clearTimeout(switchTimer);
+  };
+
+  /** Slides the highlight to a nav link, or fades it out. */
+  const highlight = (el: HTMLElement | null) => {
+    if (el) {
+      const fresh = !glide.hasAttribute('data-on');
+      if (fresh) glide.style.transition = 'none';
+      glide.style.setProperty('--x', `${el.getBoundingClientRect().left - links.getBoundingClientRect().left}px`);
+      glide.style.setProperty('--w', `${el.offsetWidth}px`);
+      if (fresh) {
+        void glide.offsetWidth;
+        glide.style.transition = '';
+      }
+    }
+    glide.toggleAttribute('data-on', !!el);
+  };
+
+  /** Fits the panel to a menu, centred under its trigger and kept within the nav. */
+  const place = ({ trigger, pane }: Menu) => {
+    const w = pane.offsetWidth;
+    const t = trigger.getBoundingClientRect();
+    const centre = t.left + t.width / 2 - nav.getBoundingClientRect().left;
+    const x = Math.max(0, Math.min(centre - w / 2, nav.offsetWidth - w));
+    dd.style.setProperty('--w', `${w}px`);
+    dd.style.setProperty('--h', `${pane.offsetHeight}px`);
+    dd.style.setProperty('--x', `${x}px`);
+    dd.style.setProperty('--ox', `${centre - x}px`);
+  };
+
+  /** Runs a change with the glide switched off. */
+  const snap = (change: () => void) => {
+    dd.setAttribute('data-snap', '');
+    change();
+    void dd.offsetWidth;
+    dd.removeAttribute('data-snap');
+  };
+
+  const openMenu = (menu: Menu) => {
+    clearTimers();
+    if (menu === current) return;
+    const at = menus.indexOf(menu);
+    const show = () => {
+      place(menu);
+      menus.forEach(({ trigger, pane }, i) => {
+        trigger.setAttribute('aria-expanded', String(i === at));
+        pane.toggleAttribute('inert', i !== at);
+        if (i === at) pane.removeAttribute('data-side');
+        else pane.dataset.side = i < at ? 'left' : 'right';
+      });
     };
+    if (current) show();
+    else snap(show);
+    current = menu;
+    dd.removeAttribute('inert');
+    dd.setAttribute('data-open', '');
+    highlight(menu.trigger);
+  };
 
-    dd.addEventListener('mouseenter', () => {
-      if (!fine.matches) return;
-      clearTimeout(closeTimer);
-      if (!dd.open) {
-        dd.open = true;
-        openedByHover = true;
-      }
+  const closeMenu = () => {
+    clearTimers();
+    if (!current) return;
+    current.trigger.setAttribute('aria-expanded', 'false');
+    current = null;
+    pinned = false;
+    dd.removeAttribute('data-open');
+    dd.setAttribute('inert', '');
+    highlight(navItems.find((el) => el.matches(':hover')) ?? null);
+  };
+  const closeSoon = () => {
+    clearTimers();
+    if (!pinned) closeTimer = window.setTimeout(closeMenu, CLOSE_AFTER);
+  };
+
+  const onMouse = (el: HTMLElement, type: 'pointerenter' | 'pointerleave', run: () => void) =>
+    el.addEventListener(type, (e) => {
+      if (e.pointerType === 'mouse') run();
     });
-    dd.addEventListener('mouseleave', () => {
-      if (!fine.matches || !openedByHover) return;
-      closeTimer = window.setTimeout(close, 180);
+
+  navItems.forEach((el) => onMouse(el, 'pointerenter', () => highlight(el)));
+  onMouse(links, 'pointerleave', () => highlight(current?.trigger ?? null));
+  onMouse(dd, 'pointerenter', clearTimers);
+  onMouse(dd, 'pointerleave', closeSoon);
+
+  menus.forEach((menu) => {
+    const { trigger, pane } = menu;
+    const paneLinks = [...pane.querySelectorAll<HTMLAnchorElement>('a[href]')];
+
+    onMouse(trigger, 'pointerenter', () => {
+      clearTimers();
+      if (!current || current === menu) return openMenu(menu);
+      switchTimer = window.setTimeout(() => {
+        openMenu(menu);
+        pinned = false; // the pin belonged to the menu just left
+      }, SWITCH_AFTER);
     });
+    onMouse(trigger, 'pointerleave', closeSoon);
+
     // A click after a hover-open pins the panel instead of toggling it shut.
-    summary.addEventListener('click', (e) => {
-      if (openedByHover) {
-        e.preventDefault();
-        openedByHover = false;
-      }
+    trigger.addEventListener('click', () => {
+      if (current === menu && pinned) return closeMenu();
+      openMenu(menu);
+      pinned = true;
     });
-    dd.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && dd.open) {
-        close();
-        summary.focus();
-      }
+
+    // The panel sits at the end of the nav, so Tab is steered: from the trigger
+    // into its menu, and from the menu's last link on to the next nav item.
+    trigger.addEventListener('keydown', (e) => {
+      if (e.key !== 'Tab' || e.shiftKey || current !== menu) return;
+      e.preventDefault();
+      paneLinks[0]?.focus();
     });
-    dd.addEventListener('focusout', (e) => {
-      if (!dd.contains(e.relatedTarget as Node | null)) close();
+    pane.addEventListener('keydown', (e) => {
+      if (e.key !== 'Tab') return;
+      const to =
+        e.shiftKey && document.activeElement === paneLinks[0]
+          ? trigger
+          : !e.shiftKey && document.activeElement === paneLinks.at(-1)
+            ? navItems[navItems.indexOf(trigger) + 1]
+            : null;
+      if (!to) return;
+      e.preventDefault();
+      to.focus();
     });
-    document.addEventListener('click', (e) => {
-      if (dd.open && !dd.contains(e.target as Node)) close();
-    });
-    dd.querySelectorAll('[data-dd-link]').forEach((a) => a.addEventListener('click', close));
+  });
+
+  dd.querySelectorAll('[data-dd-link]').forEach((a) => a.addEventListener('click', closeMenu));
+  // Only when focus lands somewhere else: a click on the panel's own padding moves it nowhere.
+  nav.addEventListener('focusout', (e) => {
+    const to = e.relatedTarget as Node | null;
+    if (current && to && to !== current.trigger && !dd.contains(to)) closeMenu();
+  });
+  document.addEventListener('click', (e) => {
+    const t = e.target as Element;
+    if (current && !dd.contains(t) && !t.closest('[data-dd-trigger]')) closeMenu();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || !current) return;
+    const { trigger } = current;
+    const focusInside = nav.contains(document.activeElement);
+    closeMenu();
+    if (focusInside) trigger.focus();
+  });
+  window.addEventListener('resize', () => {
+    if (current) snap(() => place(current!));
   });
 
   // Mobile menu -----------------------------------------------------------
   const menu = document.getElementById('mobile-menu')!;
   const toggleBtn = header.querySelector<HTMLButtonElement>('[data-menu-open]')!;
   const scrim = menu.querySelector<HTMLElement>('[data-menu-scrim]')!;
-  const desktop = window.matchMedia('(min-width: 1024px)');
 
   const list = menu.querySelector<HTMLUListElement>('[data-menu-list]')!;
   const items = menu.querySelector<HTMLTemplateElement>('[data-menu-items]')!;
@@ -563,5 +829,6 @@ const mobileSub =
   // leave the page's scroll locked behind a menu that is no longer shown.
   desktop.addEventListener('change', () => {
     if (desktop.matches) setOpen(false);
+    else closeMenu();
   });
 </script>

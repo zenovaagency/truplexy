@@ -179,29 +179,58 @@
     padding-inline: 0;
   }
 
-  /* Channel chips under the CTA: small white tiles of equal width, like a
-     row of logos, each with a hairline edge and a soft drop. */
+  /* The hero's pair of buttons, a step up from the site's standard size. */
+  .hero-cta .btn {
+    height: 44px;
+    padding-inline: 26px;
+    font-size: 0.875rem;
+  }
+
+  /* Channel pills under the CTA: white capsules with a hairline edge, each a
+     link. On hover the pill rises a little and takes a wash of its channel's
+     colour (--tint, set inline). */
   .logo-chip {
+    --tint: var(--color-ink);
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 0.45rem;
-    min-width: 116px;
-    height: 38px;
-    padding-inline: 0.9rem;
-    border: 1px solid rgb(255 255 255 / 0.95);
-    border-radius: 11px;
-    background: linear-gradient(180deg, #ffffff, #f6f5fa);
+    gap: 0.5rem;
+    height: 40px;
+    padding-inline: 0.8rem 1rem;
+    border-radius: 999px;
+    background-color: rgb(255 255 255 / 0.8);
     box-shadow:
-      0 0 0 1px rgb(40 32 100 / 0.05),
+      inset 0 0 0 1px rgb(255 255 255 / 0.95),
+      0 0 0 1px rgb(40 32 100 / 0.07),
       0 1px 2px rgb(40 32 100 / 0.06),
-      0 4px 12px -4px rgb(40 32 100 / 0.1);
+      0 6px 14px -8px rgb(40 32 100 / 0.18);
     font-size: 0.8125rem;
     font-weight: 600;
     letter-spacing: -0.01em;
     color: var(--color-ink);
     white-space: nowrap;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      transform 300ms var(--ease-out-expo),
+      background-color 300ms var(--ease-out-expo),
+      box-shadow 300ms var(--ease-out-expo);
   }
+  .logo-chip:focus-visible { border-radius: 999px; }
+  .logo-chip-all { padding-inline: 1rem 0.85rem; background-color: transparent; }
+  .logo-chip-all svg { transition: transform 300ms var(--ease-out-expo); }
+  @media (hover: hover) and (pointer: fine) {
+    .logo-chip:hover {
+      transform: translateY(-2px);
+      background-color: color-mix(in oklab, var(--tint) 9%, #fff);
+      box-shadow:
+        inset 0 0 0 1px rgb(255 255 255 / 0.6),
+        0 0 0 1px color-mix(in oklab, var(--tint) 38%, transparent),
+        0 1px 2px rgb(40 32 100 / 0.06),
+        0 12px 22px -10px color-mix(in oklab, var(--tint) 45%, transparent);
+    }
+    .logo-chip-all:hover svg { transform: translateX(3px); }
+  }
+  .logo-chip:active { transform: scale(0.97); transition-duration: 100ms; }
 
   /* The ground behind the hero: the page ground (#e9e8ee) with a faint
      three-way tint across the top, as in the reference: blue on the left
@@ -228,6 +257,14 @@
   .hero-fade {
     -webkit-mask-image: radial-gradient(ellipse 110% 100% at 50% 0%, #000 60%, transparent 100%);
     mask-image: radial-gradient(ellipse 110% 100% at 50% 0%, #000 60%, transparent 100%);
+  }
+
+  /* The hero's entrance: each part fades and rises, --d apart. Only where
+     motion is welcome, so nothing waits hidden otherwise. The card animates on
+     .hero-fade, not on its wrapper: the aurora's shader measures the wrapper. */
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-in { animation: hero-in 600ms var(--ease-out-expo) var(--d, 0ms) backwards; }
+    .hero-fade { animation: hero-in 620ms var(--ease-out-expo) 280ms backwards; --rise: 28px; }
   }
   @media print, (forced-colors: active) {
     .hero-fade { -webkit-mask-image: none; mask-image: none; }
@@ -283,4 +320,8 @@
   @media print, (forced-colors: active) {
     .hero-aurora { display: none; }
   }
+}
+
+@keyframes hero-in {
+  from { opacity: 0; transform: translateY(var(--rise, 14px)); }
 }
