@@ -1,6 +1,6 @@
 import type { ComponentProps, ReactNode } from 'react';
 import { Dialog as D, DropdownMenu as M, Popover as P, Tooltip as T } from 'radix-ui';
-import { X } from 'lucide-react';
+import { Check, X } from 'lucide-react';
 import { cn } from '@/lib/cn';
 
 /* ------------------------------------------------------------------ */
@@ -119,6 +119,9 @@ export function Sheet({
 /* Menus                                                               */
 /* ------------------------------------------------------------------ */
 
+/** The surface every menu, select and popover shares. */
+export const popCls = 'pop z-50 max-w-[calc(100vw-24px)] rounded-[16px] border border-line bg-surface shadow-lg outline-none';
+
 export const Menu = M.Root;
 export const MenuTrigger = M.Trigger;
 export const MenuGroup = M.Group;
@@ -132,7 +135,8 @@ export function MenuContent({ className, align = 'end', sideOffset = 6, ...rest 
         sideOffset={sideOffset}
         collisionPadding={12}
         className={cn(
-          'z-50 min-w-[200px] max-w-[calc(100vw-24px)] overflow-hidden rounded-[14px] border border-line bg-surface p-1.5 shadow-lg animate-pop-in',
+          popCls,
+          'max-h-[var(--radix-dropdown-menu-content-available-height)] min-w-[200px] overflow-y-auto overflow-x-hidden p-1.5',
           className,
         )}
         {...rest}
@@ -141,8 +145,8 @@ export function MenuContent({ className, align = 'end', sideOffset = 6, ...rest 
   );
 }
 
-const itemCls =
-  'flex min-h-9 cursor-pointer select-none items-center gap-2.5 rounded-[9px] px-2.5 py-1.5 text-[0.8125rem] font-medium text-ink outline-none transition-colors data-[highlighted]:bg-surface-2 data-[disabled]:pointer-events-none data-[disabled]:opacity-45 [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-ink-faint';
+export const itemCls =
+  'flex min-h-9 cursor-pointer select-none items-center gap-2.5 rounded-[10px] px-2.5 py-1.5 text-[0.8125rem] font-medium text-ink outline-none transition-colors data-[highlighted]:bg-surface-2 data-[disabled]:pointer-events-none data-[disabled]:opacity-45 [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-ink-faint';
 
 export function MenuItem({ className, danger, ...rest }: ComponentProps<typeof M.Item> & { danger?: boolean }) {
   return <M.Item className={cn(itemCls, danger && 'text-danger [&_svg]:text-danger data-[highlighted]:bg-danger-soft', className)} {...rest} />;
@@ -152,7 +156,9 @@ export function MenuCheckItem({ className, children, ...rest }: ComponentProps<t
   return (
     <M.CheckboxItem className={cn(itemCls, 'pr-8 relative', className)} {...rest}>
       {children}
-      <M.ItemIndicator className="absolute right-2.5 text-accent">✓</M.ItemIndicator>
+      <M.ItemIndicator className="absolute right-2.5 [&_svg]:!text-accent">
+        <Check />
+      </M.ItemIndicator>
     </M.CheckboxItem>
   );
 }
@@ -165,7 +171,9 @@ export function MenuRadioItem({ className, children, ...rest }: ComponentProps<t
   return (
     <M.RadioItem className={cn(itemCls, 'relative pr-8', className)} {...rest}>
       {children}
-      <M.ItemIndicator className="absolute right-2.5 size-2 rounded-full bg-accent" />
+      <M.ItemIndicator className="absolute right-2.5 top-1/2 -translate-y-1/2 [&_svg]:!text-accent">
+        <Check />
+      </M.ItemIndicator>
     </M.RadioItem>
   );
 }
@@ -188,7 +196,7 @@ export function MenuSubContent({ className, ...rest }: ComponentProps<typeof M.S
       <M.SubContent
         sideOffset={6}
         collisionPadding={12}
-        className={cn('z-50 min-w-[180px] rounded-[14px] border border-line bg-surface p-1.5 shadow-lg animate-pop-in', className)}
+        className={cn(popCls, 'min-w-[180px] p-1.5', className)}
         {...rest}
       />
     </M.Portal>
@@ -211,7 +219,7 @@ export function PopoverContent({ className, align = 'start', sideOffset = 6, ...
         align={align}
         sideOffset={sideOffset}
         collisionPadding={12}
-        className={cn('z-50 w-72 max-w-[calc(100vw-24px)] rounded-[14px] border border-line bg-surface shadow-lg outline-none animate-pop-in', className)}
+        className={cn(popCls, 'w-72', className)}
         {...rest}
       />
     </P.Portal>
@@ -247,7 +255,7 @@ export function Tip({
           align={align}
           sideOffset={6}
           collisionPadding={8}
-          className="z-[60] max-w-[260px] rounded-[8px] bg-ink px-2.5 py-1.5 text-xs font-medium text-paper shadow-md animate-fade-in"
+          className="pop z-[60] max-w-[260px] rounded-[10px] bg-ink px-2.5 py-1.5 text-xs font-medium text-paper shadow-md"
         >
           {content}
         </T.Content>

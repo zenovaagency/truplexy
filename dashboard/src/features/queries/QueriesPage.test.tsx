@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { CustomerQuery, PropertyDefinition, QueryType } from '@/lib/api/types';
-import { button, choose, cleanup, click, json, renderPage, text, tick, type, type FakeApi } from '@/test-utils';
+import { button, choose, cleanup, click, field as labelled, json, renderPage, text, tick, type, type FakeApi } from '@/test-utils';
 import QueriesPage from './QueriesPage';
 
 vi.mock('@/lib/notify', () => ({ notifySuccess: vi.fn(), notifyError: vi.fn(), notifyInfo: vi.fn() }));
@@ -105,8 +105,7 @@ describe('Queries', () => {
       fakeApi(({ method, path, body }) => (method === 'PATCH' && path === '/queries/qry_1' ? json(200, { ...q1, ...(body as object) }) : undefined)),
     );
     await tick();
-    const status = [...document.querySelectorAll('select')].find((s) => [...s.options].some((o) => o.value === 'resolved'));
-    await choose(status, 'resolved');
+    await choose(labelled('Status'), 'resolved');
     await type(document.querySelector('input[value="4821"]'), '4822');
     await click(button('Save changes'));
     const patches = calls.filter((c) => c.method === 'PATCH').map((c) => c.body);

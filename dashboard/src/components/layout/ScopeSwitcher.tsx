@@ -46,7 +46,7 @@ export function ScopeSwitcher() {
           )}
           <span className="max-w-[9rem] truncate sm:max-w-[14rem]">{businessName}</span>
           {!membership && isPlatformAdmin && <span className="chip hidden bg-warn-soft text-warn sm:inline-flex">Visiting</span>}
-          <ChevronsUpDown className="size-3.5 shrink-0 text-ink-faint" />
+          <ChevronsUpDown className="hidden size-3.5 shrink-0 text-ink-faint sm:block" />
         </MenuTrigger>
         <MenuContent align="start" className="w-[280px]">
           <MenuLabel>Businesses</MenuLabel>
@@ -75,19 +75,20 @@ export function ScopeSwitcher() {
         </MenuContent>
       </Menu>
 
-      <span className="text-line-strong select-none" aria-hidden>
+      <span className="hidden text-line-strong select-none sm:inline" aria-hidden>
         /
       </span>
 
       <Menu>
-        <MenuTrigger className={cn(triggerCls, 'text-ink-muted')} aria-label={`Bot: ${bot.name}`}>
+        <MenuTrigger className={cn(triggerCls, 'shrink-0 text-ink-muted sm:shrink')} aria-label={`Bot: ${bot.name}`}>
           {currentBotAvatar ? (
-            <Avatar name={bot.name} src={currentBotAvatar}size={24} className="rounded-[7px]" />
+            <Avatar name={bot.name} src={currentBotAvatar} size={24} className="rounded-[7px]" />
           ) : (
             <Bot className="size-4 shrink-0 text-ink-faint" />
           )}
-          <span className="max-w-[7rem] truncate sm:max-w-[12rem]">{bot.name}</span>
-          <ChevronsUpDown className="size-3.5 shrink-0 text-ink-faint" />
+          {/* On phones its picture stands for it, so the business's name has room. */}
+          <span className="hidden max-w-[12rem] truncate sm:block">{bot.name}</span>
+          <ChevronsUpDown className="hidden size-3.5 shrink-0 text-ink-faint sm:block" />
         </MenuTrigger>
         <MenuContent align="start" className="w-[260px]">
           <MenuLabel>Bots in {businessName}</MenuLabel>

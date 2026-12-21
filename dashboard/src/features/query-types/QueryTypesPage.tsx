@@ -232,13 +232,7 @@ function TypeDialog({ editing, onClose, onCreated }: { editing?: QueryType; onCl
           {rows.map((r, i) => (
             <div key={i} className="flex items-center gap-2">
               <Input size="sm" aria-label={`Status ${i + 1}`} value={r.label} maxLength={40} onChange={(e) => setRow(i, { label: e.target.value })} />
-              <Select size="sm" className="w-36 shrink-0" aria-label={`Category of status ${i + 1}`} value={r.category} onChange={(e) => setRow(i, { category: e.target.value as QueryCategory })}>
-                {(Object.keys(CATEGORY) as QueryCategory[]).map((c) => (
-                  <option key={c} value={c}>
-                    {CATEGORY[c].label}
-                  </option>
-                ))}
-              </Select>
+              <Select size="sm" className="w-36 shrink-0" aria-label={`Category of status ${i + 1}`} value={r.category} onChange={(e) => setRow(i, { category: e.target.value as QueryCategory })} options={(Object.keys(CATEGORY) as QueryCategory[]).map((c) => ({ value: c, label: CATEGORY[c].label }))} />
               <Button size="xs" icon variant="quiet" aria-label="Move up" disabled={i === 0} onClick={() => move(i, -1)}>
                 <ArrowUp />
               </Button>

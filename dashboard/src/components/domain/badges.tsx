@@ -1,7 +1,7 @@
 import { AlertTriangle } from 'lucide-react';
 import type { DocumentStatus, ReplyStatus, Role, TicketStatus } from '@/lib/api/types';
 import { ROLE_LABEL } from '@/lib/permissions';
-import { Badge, type Tone } from '@/components/ui';
+import { Badge, Dot, type Tone } from '@/components/ui';
 import { Loader } from '@/components/ui/loader';
 
 export const TICKET_STATUS: Record<TicketStatus, { label: string; tone: Tone }> = {
@@ -33,7 +33,7 @@ export function DocStatusBadge({ status }: { status: DocumentStatus }) {
     <Badge tone={s.tone}>
       {status === 'processing' && <Loader size={12} label={null} />}
       {status === 'failed' && <AlertTriangle className="size-3" />}
-      {status !== 'processing' && status !== 'failed' && <span className="size-1.5 rounded-full bg-current" />}
+      {status !== 'processing' && status !== 'failed' && <Dot />}
       {s.label}
     </Badge>
   );

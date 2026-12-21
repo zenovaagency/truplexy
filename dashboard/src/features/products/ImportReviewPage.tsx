@@ -276,10 +276,16 @@ export function ImportReviewPage() {
               {existing > 0 && (
                 <label className="flex items-center gap-2 text-[0.8125rem] text-ink-muted">
                   {pluralize(existing, 'product')} already in your catalog:
-                  <Select size="sm" className="w-auto" value={onDuplicate} onChange={(e) => setOnDuplicate(e.target.value as 'skip' | 'update')}>
-                    <option value="skip">Skip them</option>
-                    <option value="update">Update them</option>
-                  </Select>
+                  <Select
+                    size="sm"
+                    className="w-auto"
+                    value={onDuplicate}
+                    onChange={(e) => setOnDuplicate(e.target.value as 'skip' | 'update')}
+                    options={[
+                      { value: 'skip', label: 'Skip them' },
+                      { value: 'update', label: 'Update them' },
+                    ]}
+                  />
                 </label>
               )}
               {blocked.length > 0 && <span className="text-xs font-medium text-danger">Fix or untick {pluralize(blocked.length, 'row')} first.</span>}

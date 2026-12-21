@@ -1,5 +1,6 @@
 export * from './button';
 export * from './field';
+export * from './select';
 export * from './overlay';
 export * from './confirm';
 export * from './display';

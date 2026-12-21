@@ -19,6 +19,7 @@ import {
   Card,
   Count,
   Dialog,
+  Dot,
   EmptyState,
   ErrorState,
   Field,
@@ -230,7 +231,7 @@ export default function TicketsPage() {
                   >
                     {active && <span className="absolute inset-y-0 left-0 w-[3px] bg-btn" />}
                     <div className="flex items-start gap-2">
-                      <span className={cn('mt-[7px] size-2 shrink-0 rounded-full', t.needs_reply ? 'bg-btn' : 'bg-transparent')} title={t.needs_reply ? 'Needs reply' : undefined} />
+                      <Dot pulse={t.needs_reply} className={cn('mt-[7px] size-2', t.needs_reply ? 'text-ink' : 'text-transparent')} title={t.needs_reply ? 'Needs reply' : undefined} />
                       <p className={cn('line-clamp-2 flex-1 text-[0.8125rem] leading-snug', t.needs_reply ? 'font-bold text-ink' : 'font-medium text-ink')}>{t.subject}</p>
                       <span className="shrink-0 text-[0.7rem] text-ink-faint tabular-nums">{formatRelative(t.updated_at)}</span>
                     </div>
@@ -317,7 +318,7 @@ export default function TicketsPage() {
         </div>
         <div className="flex items-center gap-2">{headerActions}</div>
       </div>
-      <div className="grid min-h-0 flex-1 grid-cols-[400px_minmax(0,1fr)] gap-4 2xl:grid-cols-[440px_minmax(0,1fr)]">
+      <div className="grid min-h-0 flex-1 grid-cols-[360px_minmax(0,1fr)] gap-4 min-[1440px]:grid-cols-[400px_minmax(0,1fr)] min-[1680px]:grid-cols-[440px_minmax(0,1fr)]">
         <div className="panel flex min-h-0 flex-col overflow-hidden">{listPane}</div>
         <div className="panel min-h-0 overflow-hidden">
           {ticketId ? (

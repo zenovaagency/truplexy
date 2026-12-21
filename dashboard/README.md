@@ -112,8 +112,8 @@ src/
   main.tsx              boot: mock transport (demo only), then render
   app/                  router (lazy routes), guards, nav config, app shell
   components/
-    ui/                 buttons, fields, dialogs, sheets, menus, tables, states
-    layout/             sidebar, scope switcher, user menu, command palette
+    ui/                 buttons, fields, dropdowns (select.tsx), dialogs, sheets, menus, tables, states
+    layout/             sidebar, scope switcher, notification bell, user menu, command palette
     charts/             recharts wrappers (lazy-loaded), bar lists, sparklines
     domain/             status badges, stat cards
   features/             one folder per tab
@@ -127,6 +127,7 @@ src/
     session/            the current business, bot and permissions
     openrouter.ts       OpenRouter list prices, cached for an hour
     realtime.ts         live ticket updates (Supabase Broadcast), with polling fallback
+    notifications.ts    what the bell lists, kept per person, business and bot in this browser
     upload.ts           hash, register, PUT to R2, process until indexed
   styles/app.css        dashboard tokens, dark theme, component classes
 ```
@@ -134,6 +135,9 @@ src/
 ### Conventions
 
 - **Scope out of the URL.** Business pages live at `/<tab>` (`/overview`, `/tickets/:id`); the business and bot are never in the address bar. Each tab keeps its own scope (sessionStorage), and a new tab returns to the last business used. Switching scope is a navigation with `state.scope` (`scopeLink()`). Shared links ("Copy link") use `/t/:tenant/:bot/<tab>`, which selects that scope and redirects to the plain URL.
+- **Navigation.** The sidebar is full width from 1280px, an icon rail from 768px and a drawer below; people can collapse it, and the browser remembers. Pages lose about 270px to it at 1280px, so check wide grids there. Don't mix `lg:`/`xl:` with `min-[…px]:` for the same property: Tailwind can sort the two in the wrong order.
+- **Notifications.** The API has no notifications endpoint, so the bell collects live events while the dashboard is open and keeps the newest 50. Read marks don't sync between devices, and message text is never stored. `NotificationBell` holds the only `useLiveUpdates` call; a second would subscribe twice.
+- **Dropdowns.** Use `Select` from `components/ui`, not a native `<select>`. `onChange` receives `{ target: { value } }`, and an option with the value `''` works as "any" or "none". In tests, use `choose()` and `dropdown()` from `test-utils.tsx`.
 - **Permissions.** `useScopeCtx().can('tickets.write')` reads the role table from `GET /me`. Tabs a role can't open are hidden from the sidebar and the command palette, and show a no-access state when opened by URL. Actions a role lacks are hidden or disabled.
 - **Server state.** Each endpoint group in `lib/api/endpoints` exports React Query hooks. Keys are built with `qk.tenant(scope, …)` and `qk.bot(scope, …)`, so switching bots never shows another bot's data. Errors toast globally with their request ID; set `meta.silent` or `meta.silentCodes` when a page shows the error itself.
 - **Shortcuts.** `Ctrl/⌘ K` opens the command palette. `G` then a letter jumps to a tab (`G T` tickets, `G L` LLM, `G W` tools, `G P` playground). `J` and `K` move through the ticket queue.

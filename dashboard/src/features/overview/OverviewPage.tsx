@@ -181,7 +181,7 @@ export default function OverviewPage() {
         </div>
       )}
 
-      <div className="grid gap-4 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+      <div className="grid gap-4 min-[1440px]:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
         <Card
           title="AI usage"
           description={
@@ -214,7 +214,7 @@ export default function OverviewPage() {
 
         <Card title="At a glance" description="Your team's queue and this month's plan.">
           {s && t ? (
-            <ul className="grid gap-2.5">
+            <ul className="grid gap-2.5 lg:max-[1439.98px]:grid-cols-2">
               <GlanceRow
                 tile="tile-blue"
                 icon={<Inbox />}

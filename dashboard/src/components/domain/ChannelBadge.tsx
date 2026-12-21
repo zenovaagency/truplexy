@@ -85,5 +85,5 @@ export function ChannelStatusBadge({ channel: c }: { channel: Pick<Channel, 'ena
       </Tip>
     );
   if (!c.enabled) return <Badge tone="neutral" dot>Off</Badge>;
-  return <Badge tone="live" dot>Active</Badge>;
+  return <Badge tone="live" pulse>Active</Badge>;
 }

@@ -3,6 +3,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import type { EmailOtpType, Session } from '@supabase/supabase-js';
 import { configureApi, type SignOutReason } from '@/lib/api/client';
 import { env } from '@/lib/env';
+import { clearNotifications } from '@/lib/notifications';
 import { qk } from '@/lib/query-keys';
 import { getSupabase } from './supabase';
 
@@ -195,6 +196,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (status === 'signedIn') forgetSignOut();
+    if (status === 'signedOut') clearNotifications();
   }, [status]);
 
   const value = useMemo<AuthValue>(() => {

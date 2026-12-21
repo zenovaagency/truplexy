@@ -1,7 +1,7 @@
 import type { ComponentProps, ReactNode } from 'react';
 import { AlertCircle, Check, Copy, Eye, EyeOff, FileQuestion, RefreshCw, ShieldAlert } from 'lucide-react';
 import { Link } from 'react-router';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { cn } from '@/lib/cn';
 import { describeError, isNotFoundError, isScopeLostError } from '@/lib/errors';
 import { initials } from '@/lib/format';
@@ -25,25 +25,46 @@ const TONE: Record<Tone, string> = {
   danger: 'bg-danger-soft text-danger',
   violet: 'bg-violet-soft text-violet-ink',
   cyan: 'bg-qualified-soft text-qualified',
-  outline: 'border border-line text-ink-muted',
+  outline: 'text-ink-muted',
 };
 
-export function Badge({ tone = 'neutral', dot, className, children, ...rest }: ComponentProps<'span'> & { tone?: Tone; dot?: boolean }) {
+/** A status dot in the current text colour. `pulse` is for states that are live right now. */
+export function Dot({ pulse, className, ...rest }: ComponentProps<'span'> & { pulse?: boolean }) {
+  return <span className={cn('dot', className)} data-pulse={pulse ? '' : undefined} {...rest} />;
+}
+
+export function Badge({
+  tone = 'neutral',
+  dot,
+  pulse,
+  className,
+  children,
+  ...rest
+}: ComponentProps<'span'> & {
+  tone?: Tone;
+  dot?: boolean;
+  /** Makes the dot pulse, for something happening now. Implies `dot`. */
+  pulse?: boolean;
+}) {
   return (
-    <span className={cn('chip', TONE[tone], className)} {...rest}>
-      {dot && <span className="size-1.5 rounded-full bg-current" aria-hidden />}
+    <span className={cn('chip badge', TONE[tone], className)} {...rest}>
+      {(dot || pulse) && <Dot pulse={pulse} aria-hidden />}
       {children}
     </span>
   );
 }
 
-/** A small count pill, e.g. next to a nav item or a tab. */
+/** A small count pill, e.g. next to a nav item or a tab. It pops when its number changes. */
 export function Count({ n, tone = 'neutral', className }: { n?: number; tone?: 'neutral' | 'accent' | 'danger'; className?: string }) {
+  const first = useRef(n);
   if (!n) return null;
   return (
     <span
+      // A new key restarts the animation for each new number.
+      key={n}
       className={cn(
         'inline-grid h-[18px] min-w-[18px] place-items-center rounded-full px-1.5 text-[0.65rem] font-semibold tabular-nums',
+        n !== first.current && 'animate-count-pop',
         tone === 'accent' && 'bg-btn text-btn-ink',
         tone === 'danger' && 'bg-danger text-white dark:text-paper',
         tone === 'neutral' && 'bg-surface-3 text-ink-muted',

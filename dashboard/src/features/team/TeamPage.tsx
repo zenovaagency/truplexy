@@ -127,7 +127,7 @@ export function MembersTab() {
       key: 'person',
       header: 'Person',
       cell: (m) => (
-        <span className="flex items-center gap-3">
+        <span className="flex items-center gap-3 md:min-w-[190px]">
           <Avatar name={m.name} email={m.email} src={m.avatar_url} size={32} />
           <span className="grid min-w-0">
             <span className="flex items-center gap-1.5 truncate font-semibold text-ink">

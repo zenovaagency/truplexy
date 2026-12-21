@@ -270,18 +270,20 @@ export default function CustomersPage() {
 /** One picker over every choice and yes/no property: "Loyalty tier: Gold". */
 function PropertyFilter({ defs, value, onChange }: { defs: PropertyDefinition[]; value: string; onChange: (v: string) => void }) {
   return (
-    <Select className="w-auto max-w-[220px]" value={value} onChange={(e) => onChange(e.target.value)} aria-label="Filter by property">
-      <option value="">All customers</option>
-      {defs.map((d) => (
-        <optgroup key={d.key} label={d.label}>
-          {(d.type === 'boolean' ? [{ value: 'true', label: 'Yes' }, { value: 'false', label: 'No' }] : d.options).map((o) => (
-            <option key={o.value} value={`${d.key}=${o.value}`}>
-              {d.label}: {o.label}
-            </option>
-          ))}
-        </optgroup>
-      ))}
-    </Select>
+    <Select
+      className="w-auto max-w-[220px]"
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
+      aria-label="Filter by property"
+      placeholder="All customers"
+      options={defs.map((d) => ({
+        label: d.label,
+        options: (d.type === 'boolean' ? [{ value: 'true', label: 'Yes' }, { value: 'false', label: 'No' }] : d.options).map((o) => ({
+          value: `${d.key}=${o.value}`,
+          label: `${d.label}: ${o.label}`,
+        })),
+      }))}
+    />
   );
 }
 

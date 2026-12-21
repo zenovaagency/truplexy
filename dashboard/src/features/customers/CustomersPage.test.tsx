@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Customer, PropertyDefinition } from '@/lib/api/types';
-import { button, choose, cleanup, click, json, renderPage, text, tick, type FakeApi } from '@/test-utils';
+import { button, choose, cleanup, click, dropdown, field, json, renderPage, text, tick, type FakeApi } from '@/test-utils';
 import CustomersPage from './CustomersPage';
 
 vi.mock('@/lib/notify', () => ({ notifySuccess: vi.fn(), notifyError: vi.fn(), notifyInfo: vi.fn() }));
@@ -81,8 +81,7 @@ describe('Customers', () => {
     // Agents and up can change the picture.
     expect(button('Replace')).toBeDefined();
     await click(button('Edit'));
-    const tier = [...document.querySelectorAll('select')].find((s) => [...s.options].some((o) => o.value === 'silver'));
-    await choose(tier, 'silver');
+    await choose(field('Loyalty tier'), 'silver');
     await click(button('Save customer'));
     const patch = calls.find((c) => c.method === 'PATCH');
     expect(patch?.body).toEqual({ properties: { tier: 'silver' } });
@@ -90,7 +89,7 @@ describe('Customers', () => {
 
   it('filter by a property value', async () => {
     const { calls } = await renderPage(routes, '/customers', fakeApi(ann));
-    await choose(document.querySelector('select[aria-label="Filter by property"]'), 'tier=gold');
+    await choose(dropdown('Filter by property'), 'tier=gold');
     await tick();
     const last = calls.filter((c) => c.path === '/customers').at(-1);
     expect(last?.query.get('property[tier]')).toBe('gold');

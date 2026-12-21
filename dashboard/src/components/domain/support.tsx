@@ -4,7 +4,7 @@ import { ChevronDown } from 'lucide-react';
 import type { Availability, Member, SupportCategory } from '@/lib/api/types';
 import { cn } from '@/lib/cn';
 import { AVAILABILITIES, AVAILABILITY_LABEL, CATEGORY_DESCRIPTION, CATEGORY_LABEL, CATEGORY_SHORT, PRESENCE_LABEL, presenceOf, type Presence, SUPPORT_CATEGORIES } from '@/lib/support';
-import { Badge, Button, Checkbox, Menu, MenuContent, MenuRadioGroup, MenuRadioItem, MenuTrigger, Popover, PopoverContent, PopoverTrigger, Select, Tip } from '@/components/ui';
+import { Badge, Button, Checkbox, Dot, Menu, MenuContent, MenuRadioGroup, MenuRadioItem, MenuTrigger, Popover, PopoverContent, PopoverTrigger, Select, Tip } from '@/components/ui';
 
 /** Whether the API assigns tickets and knows categories and availability (it reports the business's auto_assign). */
 export function useTeamAssignment() {
@@ -12,21 +12,22 @@ export function useTeamAssignment() {
 }
 
 const DOT: Record<Presence, string> = {
-  online: 'bg-live',
-  idle: 'bg-warn',
-  away: 'bg-warn',
-  offline: 'bg-ink-faint',
+  online: 'text-live',
+  idle: 'text-warn',
+  away: 'text-warn',
+  offline: 'text-ink-faint',
 };
 
-/** A member's status: available and online, away (set, or not seen lately) or offline. */
-export function StatusDot({ member, className }: { member: Pick<Member, 'availability' | 'online'>; className?: string }) {
+/** A member's status: available and online (pulsing, unless `still`), away (set, or not seen lately) or offline. */
+export function StatusDot({ member, still, className }: { member: Pick<Member, 'availability' | 'online'>; still?: boolean; className?: string }) {
   const p = presenceOf(member);
   return (
-    <span
+    <Dot
       role="img"
+      pulse={p === 'online' && !still}
       aria-label={PRESENCE_LABEL[p]}
       title={PRESENCE_LABEL[p]}
-      className={cn('inline-block size-2 shrink-0 rounded-full', DOT[p], p === 'offline' && 'opacity-60', className)}
+      className={cn('size-2', DOT[p], p === 'offline' && 'opacity-60', className)}
     />
   );
 }
@@ -50,7 +51,7 @@ export function AvailabilityItems({ value, onChange }: { value: Availability; on
       {AVAILABILITIES.map((a) => (
         <MenuRadioItem key={a} value={a} className="items-start gap-2.5 py-2">
           <span className="grid h-[1.15rem] place-items-center">
-            <StatusDot member={{ availability: a, online: true }} />
+            <StatusDot member={{ availability: a, online: true }} still />
           </span>
           <span className="grid gap-0.5">
             <span>{AVAILABILITY_LABEL[a]}</span>

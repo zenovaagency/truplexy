@@ -1,7 +1,7 @@
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { choose } from '@/test-utils';
+import { click, openDropdown } from '@/test-utils';
 import { presenceOf, rolesOf } from '@/lib/support';
 import { CategorySelect, StatusDot } from './support';
 
@@ -39,9 +39,9 @@ describe('the category picker', () => {
   it('lists every category and reports the one picked', async () => {
     const onChange = vi.fn();
     const c = await render(<CategorySelect value="general" onChange={onChange} />);
-    const select = c.querySelector('select')!;
-    expect(select.options).toHaveLength(8);
-    await choose(select, 'billing');
+    const select = c.querySelector('[role="combobox"]');
+    expect(await openDropdown(select)).toHaveLength(8);
+    await click(document.querySelector('[role="option"][data-value="billing"]'));
     expect(onChange).toHaveBeenCalledWith('billing');
   });
 });

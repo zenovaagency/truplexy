@@ -71,31 +71,6 @@ export function Textarea({ className, ...rest }: ComponentProps<'textarea'>) {
   return <textarea className={cn('input', className)} {...rest} />;
 }
 
-/** Native select: fast, accessible, and the right picker on phones. */
-export function Select({
-  className,
-  size,
-  options,
-  placeholder,
-  ...rest
-}: Omit<ComponentProps<'select'>, 'size'> & {
-  size?: 'sm' | 'md';
-  options?: { value: string; label: string; disabled?: boolean }[];
-  placeholder?: string;
-}) {
-  return (
-    <select className={cn('input', size === 'sm' && 'input-sm', className)} {...rest}>
-      {placeholder !== undefined && <option value="">{placeholder}</option>}
-      {options?.map((o) => (
-        <option key={o.value} value={o.value} disabled={o.disabled}>
-          {o.label}
-        </option>
-      ))}
-      {rest.children}
-    </select>
-  );
-}
-
 export function Switch({
   checked,
   onCheckedChange,

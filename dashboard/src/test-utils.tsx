@@ -95,13 +95,20 @@ export async function type(el: Element | null | undefined, value: string) {
   });
 }
 
+/** The dropdown (a Select's trigger) with this aria-label. */
+export const dropdown = (label: string) => document.body.querySelector<HTMLElement>(`[role="combobox"][aria-label="${label}"]`);
+
+/** Opens a dropdown and returns its options' values, leaving it open. */
+export async function openDropdown(el: Element | null | undefined) {
+  await click(el);
+  return [...document.body.querySelectorAll<HTMLElement>('[role="option"]')].map((o) => o.dataset.value);
+}
+
+/** Picks an option of a dropdown by its value, as a person does: open it, click the option. */
 export async function choose(el: Element | null | undefined, value: string) {
-  if (!el) throw new Error('nothing to choose in');
-  const select = el as HTMLSelectElement;
-  await act(async () => {
-    Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value')!.set!.call(select, value);
-    select.dispatchEvent(new Event('change', { bubbles: true }));
-  });
+  const values = await openDropdown(el);
+  if (!values.includes(value)) throw new Error(`no option "${value}" among ${values.join(', ')}`);
+  await click(document.body.querySelector(`[role="option"][data-value="${value}"]`));
 }
 
 /** The input labelled `label` (by its <label for>). */

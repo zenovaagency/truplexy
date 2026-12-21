@@ -1,4 +1,4 @@
-import { useCallback, useContext, useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type RefObject } from 'react';
 import { useBlocker } from 'react-router';
 import { ScopeContext, switchesScope } from '@/lib/session/scope-context';
 
@@ -26,8 +26,39 @@ export function useMediaQuery(query: string) {
 /** Breakpoints matching the layout: full sidebar ≥ 1280, rail ≥ 768, drawer below. */
 export const useIsDesktop = () => useMediaQuery('(min-width: 1280px)');
 export const useIsTablet = () => useMediaQuery('(min-width: 768px)');
-/** The width the top navigation fits in (matches --topbar-h's breakpoint in app.css). */
-export const useIsLarge = () => useMediaQuery('(min-width: 1024px)');
+
+export interface Box {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+}
+
+/**
+ * Where the element matching `selector` sits inside `container` (which must be positioned), for a
+ * highlight that slides to it. Measured before paint on every render, since a neighbour's new count moves
+ * it too, and again when either one changes size on its own (fonts, window). `dep` changes when another
+ * element becomes the active one.
+ */
+export function useActiveBox(container: RefObject<HTMLElement | null>, selector: string, dep: unknown): Box | null {
+  const [box, setBox] = useState<Box | null>(null);
+  const measure = useCallback(() => {
+    const el = container.current?.querySelector<HTMLElement>(selector);
+    const next = el ? { left: el.offsetLeft, top: el.offsetTop, width: el.offsetWidth, height: el.offsetHeight } : null;
+    setBox((b) => (b === next || (b && next && b.left === next.left && b.top === next.top && b.width === next.width && b.height === next.height) ? b : next));
+  }, [container, selector]);
+  useLayoutEffect(measure);
+  useEffect(() => {
+    const root = container.current;
+    if (!root || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(measure);
+    ro.observe(root);
+    const el = root.querySelector(selector);
+    if (el) ro.observe(el);
+    return () => ro.disconnect();
+  }, [container, selector, dep, measure]);
+  return box;
+}
 
 export function useCopy(timeout = 1600) {
   const [copied, setCopied] = useState(false);
@@ -57,8 +88,10 @@ export function useCopy(timeout = 1600) {
   return { copied, copy };
 }
 
+/** Typing in a field, or in a dropdown: there, letters find an option. Not every listbox: the ticket queue is one, and J/K move through it. */
 const isTyping = (t: EventTarget | null) =>
-  t instanceof HTMLElement && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
+  t instanceof HTMLElement &&
+  (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || Boolean(t.closest('[role="combobox"],[role="menu"],[data-dropdown]')));
 
 /**
  * Global key handler that ignores keys typed into fields. `keys` are
@@ -72,6 +105,8 @@ export function useHotkeys(bindings: Record<string, (e: KeyboardEvent) => void>,
     let prefix = '';
     let prefixTimer = 0;
     const onKey = (e: KeyboardEvent) => {
+      // Already used, e.g. by the Escape that closed a popover: it mustn't close the page's ticket too.
+      if (e.defaultPrevented) return;
       const mod = e.metaKey || e.ctrlKey;
       const key = e.key.toLowerCase();
       if (mod) {

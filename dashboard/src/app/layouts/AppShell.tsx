@@ -1,42 +1,44 @@
-import { useContext, useState } from 'react';
+import { useContext, useState, type CSSProperties } from 'react';
 import { Link, Outlet, useNavigate, useNavigation } from 'react-router';
 import { Dialog as D } from 'radix-ui';
-import { ArrowLeft, ArrowRight, Menu as MenuIcon, PauseCircle, PowerOff, Search, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Gauge, Menu as MenuIcon, PauseCircle, PowerOff, Search, ShieldCheck } from 'lucide-react';
 import { useHealth } from '@/lib/api/endpoints/account';
 import { useSubscription, useTrialEligible } from '@/lib/api/endpoints/billing';
 import { usePresenceHeartbeat, useTenant } from '@/lib/api/endpoints/business';
 import { useTicketCounts } from '@/lib/api/endpoints/tickets';
-import { hasNoPlan, planLabel, TRIAL_DAYS } from '@/lib/billing';
-import { cn } from '@/lib/cn';
+import { hasNoPlan, TRIAL_DAYS } from '@/lib/billing';
 import { formatCompact } from '@/lib/format';
 import { usePerformanceNav } from '@/lib/performance';
 import { useFeatureNav } from '@/lib/features';
-import { useLiveUpdates } from '@/lib/realtime';
 import { ScopeContext, useScopeCtx } from '@/lib/session/scope-context';
-import { useHotkeys, useIsLarge } from '@/hooks';
+import { useHotkeys, useIsDesktop, useIsTablet, useStoredState } from '@/hooks';
 import { BUSINESS_NAV, PLATFORM_NAV, type NavItem } from '@/app/nav';
-import { Badge, Button, Kbd, MOD, Progress, Tip } from '@/components/ui';
-import { Sidebar } from '@/components/layout/Sidebar';
-import { PageTabs, SectionNav } from '@/components/layout/TopNav';
-import { LogoMark } from '@/components/layout/Brand';
+import { Badge, Button, Dot, Kbd, MOD, Progress, Tip } from '@/components/ui';
+import { NotificationBell } from '@/components/layout/NotificationBell';
+import { Sidebar, SidebarLink } from '@/components/layout/Sidebar';
 import { ScopeSwitcher } from '@/components/layout/ScopeSwitcher';
 import { ThemeToggle } from '@/components/layout/ThemeToggle';
 import { UserMenu } from '@/components/layout/UserMenu';
 import { CommandPalette } from '@/components/layout/CommandPalette';
 
 /**
- * The frame around every signed-in page: a top bar, then a row of pill tabs
- * for the current section's pages. From 1024px the menu's sections sit in a
- * dark pill in the top bar; below that they open as a drawer.
+ * The frame around every signed-in page: a floating sidebar (full from 1280px unless collapsed, an icon
+ * rail from 768px, a drawer below that), a top bar, and the routed page.
  */
 export function AppShell({ variant }: { variant: 'business' | 'platform' }) {
-  const isLarge = useIsLarge();
+  const isDesktop = useIsDesktop();
+  const isTablet = useIsTablet();
+  const [pinnedCollapsed, setPinnedCollapsed] = useStoredState('truplexy.sidebar.collapsed', false);
   const [drawer, setDrawer] = useState(false);
   const [palette, setPalette] = useState(false);
   const navigation = useNavigation();
   const scope = useContext(ScopeContext)?.scope;
 
   useHotkeys({ 'mod+k': () => setPalette((o) => !o), '/': () => setPalette(true) });
+
+  const collapsed = !isDesktop || pinnedCollapsed;
+  const width = collapsed ? 'var(--rail-w)' : 'var(--sidebar-w)';
+  const Nav = variant === 'business' ? BusinessSidebar : PlatformSidebar;
 
   return (
     <div className="min-h-dvh">
@@ -47,77 +49,70 @@ export function AppShell({ variant }: { variant: 'business' | 'platform' }) {
         </div>
       )}
 
-      {!isLarge && (
+      {isTablet ? (
+        <aside
+          className="panel fixed bottom-[var(--shell-gap)] left-[var(--shell-gap)] top-[var(--shell-gap)] z-30 overflow-hidden transition-[width] duration-300 ease-[var(--ease-out-expo)]"
+          style={{ width }}
+        >
+          <Nav collapsed={collapsed} onToggleCollapsed={isDesktop ? () => setPinnedCollapsed(!pinnedCollapsed) : undefined} />
+        </aside>
+      ) : (
         <D.Root open={drawer} onOpenChange={setDrawer}>
           <D.Portal>
             <D.Overlay className="fixed inset-0 z-50 bg-[var(--overlay)] animate-fade-in" />
             <D.Content className="fixed inset-y-2 left-2 z-50 w-[min(300px,86vw)] overflow-hidden rounded-[var(--radius-panel)] bg-paper shadow-lg outline-none animate-slide-in-left">
               <D.Title className="sr-only">Navigation</D.Title>
               <D.Description className="sr-only">Pages in this workspace</D.Description>
-              {variant === 'business' ? <BusinessSidebar onNavigate={() => setDrawer(false)} /> : <PlatformSidebar onNavigate={() => setDrawer(false)} />}
+              <Nav collapsed={false} inDrawer onNavigate={() => setDrawer(false)} />
             </D.Content>
           </D.Portal>
         </D.Root>
       )}
 
-      <div className="flex min-h-dvh flex-col">
+      <div
+        className="flex min-h-dvh flex-col transition-[padding] duration-300 ease-[var(--ease-out-expo)]"
+        style={{ '--shell-x': isTablet ? `calc(${width} + var(--shell-gap))` : '0px', paddingLeft: 'var(--shell-x)' } as CSSProperties}
+      >
         <header className="topbar sticky top-0 z-20 shrink-0">
-          <div className="relative mx-auto flex h-16 w-full max-w-[1360px] items-center gap-2 px-[var(--page-x)]">
-            {!isLarge && (
-              <Button icon variant="ghost" className="rounded-full bg-surface" onClick={() => setDrawer(true)} aria-label="Open navigation">
+          <div className="mx-auto flex h-[var(--topbar-h)] w-full max-w-[1360px] items-center gap-2 px-[var(--page-x)]">
+            {!isTablet && (
+              <Button icon variant="ghost" className="shrink-0" onClick={() => setDrawer(true)} aria-label="Open navigation">
                 <MenuIcon />
               </Button>
             )}
-            {isLarge ? (
-              <HomeMark variant={variant} />
-            ) : variant === 'business' ? (
-              <ScopeSwitcher />
+            {variant === 'business' ? (
+              // Pulled left so the business's logo lines up with the page below.
+              <div className="min-w-0 md:-ml-2.5">
+                <ScopeSwitcher />
+              </div>
             ) : (
-              <div className="flex items-center gap-2 text-[0.8125rem] font-semibold text-ink">
-                <ShieldCheck className="size-4 text-accent" />
+              <div className="flex items-center gap-2 whitespace-nowrap text-[0.875rem] font-semibold text-ink">
+                <ShieldCheck className="size-[18px] text-accent" />
                 Platform console
               </div>
             )}
 
-            {isLarge && (
-              <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
-                {variant === 'business' ? <BusinessSectionNav /> : <PlatformSectionNav />}
-              </div>
-            )}
-
-            <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
-              <Tip content={<span className="inline-flex items-center gap-1">Search or jump to <Kbd>{MOD}</Kbd><Kbd>K</Kbd></span>}>
-                <Button icon variant="ghost" className="size-10 rounded-full bg-surface" onClick={() => setPalette(true)} aria-label="Search">
-                  <Search />
-                </Button>
-              </Tip>
-              {variant === 'business' && <LiveUpdates />}
+            <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2">
+              <button
+                type="button"
+                onClick={() => setPalette(true)}
+                className="hidden h-9 w-60 items-center gap-2 rounded-full border border-line bg-surface pl-3.5 pr-2 text-[0.8125rem] text-ink-faint transition-colors hover:border-line-strong lg:flex"
+              >
+                <Search className="size-4" />
+                <span className="flex-1 truncate text-left">Search or jump to…</span>
+                <Kbd>{MOD}</Kbd>
+                <Kbd>K</Kbd>
+              </button>
+              <Button icon variant="ghost" className="lg:hidden" onClick={() => setPalette(true)} aria-label="Search">
+                <Search />
+              </Button>
+              {variant === 'business' && scope && <NotificationBell key={`${scope.tenant}/${scope.bot}`} />}
               {variant === 'business' && <Presence />}
-              <ThemeToggle />
+              {/* On phones it is in the drawer, to leave room for the business's name. */}
+              {isTablet && <ThemeToggle />}
               <ApiStatusDot />
               <UserMenu />
             </div>
-          </div>
-
-          <div className="mx-auto flex h-[60px] w-full max-w-[1360px] items-center gap-3 px-[var(--page-x)]">
-            {variant === 'business' ? <BusinessPageTabs /> : <PlatformPageTabs />}
-            {isLarge && (
-              <div className="ml-auto flex shrink-0 items-center gap-2">
-                {variant === 'business' ? (
-                  <>
-                    <PlatformConsoleLink />
-                    <div className="flex h-10 items-center rounded-full bg-surface px-1 shadow-[0_0_0_1px_var(--color-line)]">
-                      <ScopeSwitcher />
-                    </div>
-                  </>
-                ) : (
-                  <Link to="/" className="pill shadow-[0_0_0_1px_var(--color-line)]">
-                    <ArrowLeft className="size-4" />
-                    My businesses
-                  </Link>
-                )}
-              </div>
-            )}
           </div>
         </header>
 
@@ -137,20 +132,6 @@ export function AppShell({ variant }: { variant: 'business' | 'platform' }) {
 
 /* ------------------------------------------------------------------ */
 
-/** The round logo mark at the top left, as a link home. */
-function HomeMark({ variant }: { variant: 'business' | 'platform' }) {
-  const ctx = useContext(ScopeContext);
-  const home = variant === 'business' && ctx ? ctx.href('overview') : '/platform';
-  return (
-    <Link to={home} className="flex shrink-0 items-center gap-2.5 rounded-full" aria-label="Truplexy home">
-      <span className="grid size-10 place-items-center rounded-full bg-btn text-btn-ink">
-        <LogoMark className="h-[18px] text-btn-ink" />
-      </span>
-      {variant === 'platform' && <Badge tone="warn">Admin</Badge>}
-    </Link>
-  );
-}
-
 /** The business menu, filtered to what this role can open and this API serves. */
 function useBusinessNav() {
   const { can, href } = useScopeCtx();
@@ -166,68 +147,35 @@ function usePlatformNav() {
   return { sections: PLATFORM_NAV.map((s) => ({ ...s, items: s.items.filter(served) })), hrefFor: (i: NavItem) => i.path };
 }
 
-function BusinessSectionNav() {
-  return <SectionNav {...useBusinessNav()} memoryKey="business" />;
+interface NavProps {
+  collapsed: boolean;
+  inDrawer?: boolean;
+  onToggleCollapsed?: () => void;
+  onNavigate?: () => void;
 }
 
-function BusinessPageTabs() {
-  return <PageTabs {...useBusinessNav()} />;
-}
-
-function PlatformSectionNav() {
-  return <SectionNav {...usePlatformNav()} memoryKey="platform" />;
-}
-
-function PlatformPageTabs() {
-  return <PageTabs {...usePlatformNav()} />;
-}
-
-function PlatformConsoleLink() {
-  const { isPlatformAdmin } = useScopeCtx();
-  if (!isPlatformAdmin) return null;
-  return (
-    <Tip content="Platform console">
-      <Link to="/platform" className="grid size-10 place-items-center rounded-full bg-surface text-ink shadow-[0_0_0_1px_var(--color-line)] transition-colors hover:bg-surface-2" aria-label="Platform console">
-        <ShieldCheck className="size-4" />
-      </Link>
-    </Tip>
-  );
-}
-
-function BusinessSidebar({ onNavigate }: { onNavigate?: () => void }) {
-  const { can, isPlatformAdmin, href, membership } = useScopeCtx();
-  const { sections, hrefFor, counts } = useBusinessNav();
-  const plan = membership?.plan;
+function BusinessSidebar({ collapsed, inDrawer, onToggleCollapsed, onNavigate }: NavProps) {
+  const { can, isPlatformAdmin, href } = useScopeCtx();
   return (
     <Sidebar
-      sections={sections}
-      hrefFor={hrefFor}
-      counts={counts}
-      collapsed={false}
+      {...useBusinessNav()}
+      collapsed={collapsed}
+      onToggleCollapsed={onToggleCollapsed}
       onNavigate={onNavigate}
       homeHref={href('overview')}
-      badge={plan && <Badge tone={hasNoPlan(plan) ? 'warn' : 'accent'} className={cn('ml-auto', !hasNoPlan(plan) && 'capitalize')}>{planLabel(plan)}</Badge>}
+      aside={inDrawer && <ThemeToggle />}
       footer={
-        <div className="grid gap-2">
-          {can('members.read') && <PlanUsage />}
-          {isPlatformAdmin && (
-            <Link
-              to="/platform"
-              onClick={onNavigate}
-              className="flex h-10 items-center gap-3 rounded-full px-3 text-[0.8125rem] font-semibold text-ink-muted transition-colors hover:bg-surface-2 hover:text-ink"
-            >
-              <ShieldCheck className="size-[18px] text-ink-faint" />
-              Platform console
-            </Link>
-          )}
-        </div>
+        <>
+          {can('members.read') && <PlanUsage collapsed={collapsed} onNavigate={onNavigate} />}
+          {isPlatformAdmin && <SidebarLink to="/platform" onClick={onNavigate} icon={<ShieldCheck />} label="Platform console" collapsed={collapsed} />}
+        </>
       }
     />
   );
 }
 
 /** Replies this month against the plan: the limit that stops the assistant answering. */
-function PlanUsage() {
+function PlanUsage({ collapsed, onNavigate }: { collapsed: boolean; onNavigate?: () => void }) {
   const { href } = useScopeCtx();
   const t = useTenant();
   if (!t.data) return null;
@@ -236,50 +184,39 @@ function PlanUsage() {
   // Without a plan the bots don't reply: a limit of 0 there isn't unlimited.
   const off = hasNoPlan(t.data.plan);
   const ratio = limit && !off ? used / limit : 0;
+  const figure = off ? 'Off' : `${formatCompact(used)} / ${limit > 0 ? formatCompact(limit) : '∞'}`;
+  if (collapsed) return <SidebarLink to={href('settings/plan')} onClick={onNavigate} icon={<Gauge />} label={`AI replies: ${figure}`} collapsed />;
   return (
-    <Link to={href('settings/plan')} className="grid gap-2 rounded-[16px] bg-surface p-3 transition-colors hover:bg-surface-2">
+    <Link to={href('settings/plan')} onClick={onNavigate} className="mb-1 grid gap-2 rounded-[14px] bg-surface p-3 transition-colors hover:bg-surface-2">
       <div className="flex items-baseline justify-between gap-2 text-xs">
         <span className="font-semibold text-ink">AI replies</span>
-        <span className="tabular-nums text-ink-faint">
-          {off ? 'Off' : `${formatCompact(used)} / ${limit > 0 ? formatCompact(limit) : '∞'}`}
-        </span>
+        <span className="tabular-nums text-ink-faint">{figure}</span>
       </div>
       <Progress value={ratio} tone={ratio >= 1 ? 'danger' : ratio >= 0.8 ? 'warn' : 'accent'} label="AI replies this month" />
     </Link>
   );
 }
 
-function PlatformSidebar({ onNavigate }: { onNavigate?: () => void }) {
-  const { sections, hrefFor } = usePlatformNav();
+function PlatformSidebar({ collapsed, inDrawer, onToggleCollapsed, onNavigate }: NavProps) {
   return (
     <Sidebar
-      sections={sections}
-      hrefFor={hrefFor}
-      collapsed={false}
+      {...usePlatformNav()}
+      collapsed={collapsed}
+      onToggleCollapsed={onToggleCollapsed}
       onNavigate={onNavigate}
       homeHref="/platform"
-      badge={<Badge tone="warn" className="ml-auto">Admin</Badge>}
-      footer={
-        <Link
-          to="/"
-          onClick={onNavigate}
-          className="flex h-10 items-center gap-3 rounded-full px-3 text-[0.8125rem] font-semibold text-ink-muted transition-colors hover:bg-surface-2 hover:text-ink"
-        >
-          <ArrowLeft className="size-[18px] text-ink-faint" />
-          My businesses
-        </Link>
+      aside={
+        <>
+          <Badge tone="warn">Admin</Badge>
+          {inDrawer && <ThemeToggle />}
+        </>
       }
+      footer={<SidebarLink to="/" onClick={onNavigate} icon={<ArrowLeft />} label="My businesses" collapsed={collapsed} />}
     />
   );
 }
 
 /* ------------------------------------------------------------------ */
-
-/** Keeps the bot's live connection open so tickets refresh the moment customers write. Shows nothing. */
-function LiveUpdates() {
-  useLiveUpdates();
-  return null;
-}
 
 /** Tells the API a member has the dashboard open, so tickets can be assigned to them. */
 function Presence() {
@@ -299,7 +236,7 @@ function ApiStatusDot() {
   return (
     <Tip content="The Truplexy API isn't answering. Changes may fail until it's back.">
       <span className="inline-flex h-8 items-center gap-1.5 rounded-full bg-danger-soft px-2.5 text-xs font-semibold text-danger">
-        <span className="size-1.5 rounded-full bg-danger" /> API down
+        <Dot pulse /> API down
       </span>
     </Tip>
   );

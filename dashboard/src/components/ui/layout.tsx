@@ -1,6 +1,7 @@
-import { Fragment, type ReactNode } from 'react';
+import { Fragment, useRef, type MouseEvent, type ReactNode } from 'react';
 import { NavLink, useLocation } from 'react-router';
 import { cn } from '@/lib/cn';
+import { useActiveBox, type Box } from '@/hooks';
 import { Count } from './display';
 
 /* ------------------------------------------------------------------ */
@@ -95,37 +96,52 @@ export interface TabItem {
   active?: (pathname: string) => boolean;
 }
 
+/** The highlight behind the current item; `box` comes from useActiveBox. */
+export function SlidingHighlight({ box, className }: { box: Box | null; className?: string }) {
+  if (!box) return null;
+  return <span aria-hidden className={cn('slider', className)} style={{ width: box.width, height: box.height, transform: `translate(${box.left}px, ${box.top}px)` }} />;
+}
+
 /** Route-backed sub-navigation: each tab is a URL, so it can be linked and reloaded. */
 export function SubNav({ items, className }: { items: TabItem[]; className?: string }) {
   const { pathname } = useLocation();
+  const row = useRef<HTMLDivElement>(null);
+  const shown = items.filter((i) => !i.hidden);
+  const box = useActiveBox(row, '[data-on="true"]', `${pathname}|${shown.length}`);
   return (
     <nav
       className={cn('-mx-[var(--page-x)] overflow-x-auto px-[var(--page-x)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden', className)}
       aria-label="Sections"
     >
-      <div className="flex min-w-max gap-2 py-0.5">
-        {items
-          .filter((i) => !i.hidden)
-          .map((i) => (
-            <NavLink
-              key={i.to}
-              to={i.to}
-              end={i.end}
-              // NavLink marks a tab current by URL prefix; a tab with its own rule must say so for assistive tech too.
-              aria-current={i.active ? (i.active(pathname) ? 'page' : 'false') : undefined}
-              className={({ isActive }) =>
-                cn('pill [&_svg]:size-4', (i.active ? i.active(pathname) : isActive) && '!bg-btn !text-btn-ink')
-              }
-            >
-              {({ isActive }) => (
-                <>
+      <div ref={row} className="relative my-px flex w-max gap-1 rounded-full bg-surface p-1 shadow-[0_0_0_1px_var(--color-line)]">
+        <SlidingHighlight box={box} />
+        {shown.map((i) => (
+          <NavLink
+            key={i.to}
+            className="rounded-full"
+            to={i.to}
+            end={i.end}
+            // NavLink marks a tab current by URL prefix; a tab with its own rule must say so for assistive tech too.
+            aria-current={i.active ? (i.active(pathname) ? 'page' : 'false') : undefined}
+          >
+            {({ isActive }) => {
+              const on = i.active ? i.active(pathname) : isActive;
+              return (
+                <span
+                  data-on={on}
+                  className={cn(
+                    'inline-flex h-[34px] items-center gap-2 whitespace-nowrap rounded-full px-3.5 text-[0.8125rem] font-medium transition-colors duration-200 [&_svg]:size-4 [@media(pointer:coarse)]:h-11',
+                    on ? 'relative text-btn-ink' : 'text-ink-muted hover:bg-surface-2 hover:text-ink',
+                  )}
+                >
                   {i.icon}
                   {i.label}
-                  <Count n={i.count} className={(i.active ? i.active(pathname) : isActive) ? 'bg-btn-ink/20 text-btn-ink' : undefined} />
-                </>
-              )}
-            </NavLink>
-          ))}
+                  <Count n={i.count} className={on ? 'bg-btn-ink/20 text-btn-ink' : undefined} />
+                </span>
+              );
+            }}
+          </NavLink>
+        ))}
       </div>
     </nav>
   );
@@ -150,8 +166,11 @@ export function Segmented<T extends string>({
   /** Fill the width, options sharing it equally. */
   stretch?: boolean;
 }) {
+  const row = useRef<HTMLDivElement>(null);
+  const box = useActiveBox(row, '[aria-checked="true"]', `${value}|${options.length}`);
   return (
-    <div role="radiogroup" aria-label={label} className={cn(stretch ? 'flex w-full' : 'inline-flex', 'max-w-full gap-1 overflow-x-auto rounded-full bg-surface p-1 shadow-[0_0_0_1px_var(--color-line)] [scrollbar-width:none]', className)}>
+    <div ref={row} role="radiogroup" aria-label={label} className={cn(stretch ? 'flex w-full' : 'inline-flex', 'relative max-w-full gap-1 overflow-x-auto rounded-full bg-surface p-1 shadow-[0_0_0_1px_var(--color-line)] [scrollbar-width:none]', className)}>
+      <SlidingHighlight box={box} />
       {options.map((o) => (
         <button
           key={o.value}
@@ -160,11 +179,11 @@ export function Segmented<T extends string>({
           aria-checked={value === o.value}
           onClick={() => onChange(o.value)}
           className={cn(
-            'inline-flex items-center gap-1.5 whitespace-nowrap rounded-full font-medium transition-all [@media(pointer:coarse)]:min-h-9',
+            'inline-flex items-center gap-1.5 whitespace-nowrap rounded-full font-medium transition-colors duration-200 [@media(pointer:coarse)]:min-h-9',
             'min-w-fit',
             stretch && 'flex-1 justify-center',
             size === 'xs' ? 'h-[26px] px-3 text-xs' : 'h-[30px] px-3.5 text-[0.8125rem]',
-            value === o.value ? 'bg-btn text-btn-ink' : 'text-ink-faint hover:bg-surface-2 hover:text-ink',
+            value === o.value ? 'relative text-btn-ink' : 'text-ink-faint hover:bg-surface-2 hover:text-ink',
           )}
         >
           {o.label}
@@ -190,6 +209,15 @@ export interface Column<T> {
   hideBelowLg?: boolean;
   align?: 'left' | 'right';
 }
+
+/**
+ * A click on the row itself, not on a control in it. React also delivers clicks from menus and dropdowns
+ * a cell opened, although they render outside the row; those aren't row clicks either.
+ */
+const isRowClick = (e: MouseEvent<HTMLElement>) => {
+  const target = e.target as HTMLElement;
+  return e.currentTarget.contains(target) && !target.closest('button,a,input,select,label');
+};
 
 export function DataTable<T>({
   columns,
@@ -238,7 +266,7 @@ export function DataTable<T>({
                   data-clickable={onRowClick ? '' : undefined}
                   aria-selected={selectedKey === k || undefined}
                   className={cn(selectedKey === k && '[&>td]:bg-accent-soft/60')}
-                  onClick={onRowClick && ((e) => !(e.target as HTMLElement).closest('button,a,input,select,label') && onRowClick(r))}
+                  onClick={onRowClick && ((e) => isRowClick(e) && onRowClick(r))}
                   onMouseEnter={onRowHover && (() => onRowHover(r))}
                 >
                   {columns.map((c) => (
@@ -258,7 +286,7 @@ export function DataTable<T>({
             <div
               role={onRowClick ? 'button' : undefined}
               tabIndex={onRowClick ? 0 : undefined}
-              onClick={onRowClick && ((e) => !(e.target as HTMLElement).closest('button,a,input,select,label') && onRowClick(r))}
+              onClick={onRowClick && ((e) => isRowClick(e) && onRowClick(r))}
               onKeyDown={onRowClick && ((e) => e.key === 'Enter' && onRowClick(r))}
               className={cn('block px-4 py-3.5', onRowClick && 'cursor-pointer active:bg-surface-2')}
             >
