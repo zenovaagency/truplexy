@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { configureApi } from '@/lib/api/client';
 import { ScopeContext, type ScopeContextValue } from '@/lib/session/scope-context';
 import { ConfirmProvider, TooltipProvider } from '@/components/ui';
-import { choose, dropdown } from '@/test-utils';
+import { choose, click, dropdown } from '@/test-utils';
 import TicketsPage from './TicketsPage';
 
 vi.mock('@/lib/notify', () => ({ notifySuccess: vi.fn(), notifyError: vi.fn(), notifyInfo: vi.fn() }));
@@ -66,6 +66,8 @@ async function render(url: string, { channels = false, tickets = [] as object[] 
   return router;
 }
 
+const openFilters = () => click(container.querySelector('[aria-label="Filters"]'));
+const chip = (label: string) => container.querySelector(`[aria-label="Remove filter: ${label}"]`);
 const lastCall = () => listCalls[listCalls.length - 1];
 
 describe('moving through the queue', () => {
@@ -95,8 +97,7 @@ describe('ticket filters', () => {
 
   it('picking Closed switches to All, and an open-only view drops it again', async () => {
     const router = await render('/tickets');
-    const button = (name: string) => [...container.querySelectorAll('button')].find((b) => b.getAttribute('aria-label') === 'Filters' || b.textContent?.includes(name)) as HTMLButtonElement;
-    await act(async () => button('Filters').click());
+    await openFilters();
     await choose(dropdown('Status'), 'closed');
     expect(router.state.location.search).toContain('status=closed');
     expect(router.state.location.search).toContain('view=all');
@@ -112,23 +113,54 @@ describe('ticket filters', () => {
   it('changing the category loads that category', async () => {
     await render('/tickets?view=all&category=billing');
     expect(lastCall().get('category')).toBe('billing');
+    await openFilters();
     await choose(dropdown('Category'), 'technical');
     expect(lastCall().get('category')).toBe('technical');
   });
 
-  it('opens the filters when a link carries a category', async () => {
-    await render('/tickets?view=all&category=billing');
-    expect(dropdown('Category')).not.toBeNull();
+  it('shows a chip for each filter a link carries, and removes that one alone', async () => {
+    const router = await render('/tickets?view=all&category=billing&channel=ch_1', { channels: true });
+    expect(dropdown('Category')).toBeNull();
+    expect(chip('Storefront')).not.toBeNull();
+    await click(chip('Payments & billing'));
+    expect(router.state.location.search).toBe('?view=all&channel=ch_1');
+    expect(lastCall().get('category')).toBeNull();
+    expect(chip('Payments & billing')).toBeNull();
   });
 
-  it('puts Category and Channel on one row, and a lone one across the row', async () => {
-    await render('/tickets?view=all&category=billing', { channels: true });
-    expect(dropdown('Category')!.className).not.toContain('col-span-2');
-    expect(dropdown('Channel')!.className).not.toContain('col-span-2');
-    await act(async () => root?.unmount());
-    document.body.innerHTML = '';
+  it('clears the customer filter, which only a link can set, from its chip', async () => {
+    const router = await render('/tickets?view=all&customer=cus_1');
+    expect(lastCall().get('customer')).toBe('cus_1');
+    await click(chip('From cus_1'));
+    expect(router.state.location.search).toBe('?view=all');
+  });
+});
 
-    await render('/tickets?view=all&category=billing');
-    expect(dropdown('Category')!.className).toContain('col-span-2');
+describe('a row in the queue', () => {
+  const at = '2026-12-22T10:00:00Z';
+  const row = (over: object) => ({ id: 'tkt_1', subject: 'Late parcel', status: 'open', escalated: false, handed_off: false, needs_reply: false, created_at: at, updated_at: at, ...over });
+  const text = () => container.querySelector('[data-id="tkt_1"]')!.textContent!;
+
+  it('says a ticket is closed, but not that it is open', async () => {
+    await render('/tickets', { tickets: [row({})] });
+    expect(text()).toContain('Late parcel');
+    expect(text()).not.toMatch(/open|closed/i);
+    await act(async () => root?.unmount());
+    await render('/tickets?view=all', { tickets: [row({ status: 'closed' })] });
+    expect(text()).toContain('Closed');
+  });
+
+  it('says a ticket is escalated, except in the view that holds only those', async () => {
+    await render('/tickets', { tickets: [row({ escalated: true })] });
+    expect(text()).toContain('Escalated');
+    await act(async () => root?.unmount());
+    await render('/tickets?view=escalated', { tickets: [row({ escalated: true })] });
+    expect(text()).not.toContain('Escalated');
+  });
+
+  it('names who has it and whether it needs a reply, for screen readers', async () => {
+    await render('/tickets', { tickets: [row({ needs_reply: true, assignee_name: 'Sam Lee' })] });
+    expect(text()).toContain('Needs reply: ');
+    expect(text()).toContain('Assigned to Sam Lee');
   });
 });

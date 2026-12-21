@@ -13,12 +13,10 @@ import {
   Pencil,
   RefreshCw,
   Send,
-  ShieldAlert,
   Sparkles,
   StickyNote,
   Trash2,
   Undo2,
-  UserRound,
   X,
 } from 'lucide-react';
 import { toast } from 'sonner';
@@ -42,12 +40,12 @@ import {
   Avatar,
   Badge,
   Button,
-  Callout,
   CopyButton,
   DescList,
   EmptyState,
   ErrorState,
   Input,
+  MOD,
   Menu,
   MenuContent,
   MenuItem,
@@ -61,9 +59,9 @@ import {
   Tip,
   useConfirm,
 } from '@/components/ui';
-import { TICKET_STATUS, TICKET_STATUSES, TicketStatusBadge } from '@/components/domain/badges';
+import { TICKET_STATUS, TICKET_STATUSES } from '@/components/domain/badges';
 import { contextText, isContextOnly } from './background';
-import { AssigneePicker, EscalatedBadge } from './shared';
+import { AssigneePicker, EscalatedBadge, sourceLabel } from './shared';
 import { CATEGORY_OPTIONS } from '@/components/domain/support';
 import { OpenQueryLink } from '@/features/queries/CustomerQueries';
 import { AssistantAvatar } from '@/components/layout/Brand';
@@ -78,7 +76,8 @@ export function TicketDetail({ id, backHref }: { id: string; backHref?: string }
   // A picture's link lasts an hour: when one stops loading, the ticket is reloaded once for a fresh one.
   const refresher = useImageRefresher(() => q.refetch());
   const wide = useMediaQuery('(min-width: 1600px)');
-  const [details, setDetails] = useState(false);
+  // Where the details don't fit beside the conversation, a button opens them as a sheet.
+  const [sheet, setSheet] = useState(false);
 
   if (q.isPending) {
     return (
@@ -107,20 +106,20 @@ export function TicketDetail({ id, backHref }: { id: string; backHref?: string }
 
   return (
     <div className={cn('flex flex-col', backHref ? 'min-h-[calc(100dvh-var(--topbar-h))]' : 'h-full')}>
-      <Header ticket={t} backHref={backHref} onDetails={wide ? undefined : () => setDetails(true)} />
+      <Header ticket={t} backHref={backHref} onDetails={wide ? undefined : () => setSheet(true)} />
       <div className={cn('grid min-h-0 flex-1', wide && 'grid-cols-[minmax(0,1fr)_300px]')}>
         <div className="flex min-h-0 flex-col">
           <Transcript ticket={t} refresher={refresher} />
           <Composer ticket={t} />
         </div>
         {wide && (
-          <aside className="overflow-y-auto border-l border-line bg-surface p-5">
+          <aside aria-label="Ticket details" className="overflow-y-auto border-l border-line/70 p-5">
             <Properties ticket={t} />
           </aside>
         )}
       </div>
       {!wide && (
-        <Sheet open={details} onOpenChange={setDetails} title="Ticket details" width="sm">
+        <Sheet open={sheet} onOpenChange={setSheet} title="Ticket details" width="sm">
           <Properties ticket={t} />
         </Sheet>
       )}
@@ -129,6 +128,19 @@ export function TicketDetail({ id, backHref }: { id: string; backHref?: string }
 }
 
 /* ------------------------------------------------------------------ */
+
+/** Who the ticket is from, by name, leading to their page. */
+function CustomerLink({ id }: { id: string }) {
+  const { can, href } = useScopeCtx();
+  const c = useCustomer(id, can('customers.read')).data;
+  if (!c) return null;
+  return (
+    <Link to={href(`customers/${c.id}`)} className="inline-flex max-w-[200px] items-center gap-1.5 text-[0.8125rem] font-medium text-ink hover:underline">
+      <Avatar name={c.name} email={contactOf(c, 'email')} src={c.avatar_url} size={20} />
+      <span className="truncate">{customerLabel(c)}</span>
+    </Link>
+  );
+}
 
 function Header({ ticket: t, backHref, onDetails }: { ticket: TDetail; backHref?: string; onDetails?: () => void }) {
   const { can, href, scope } = useScopeCtx();
@@ -145,30 +157,40 @@ function Header({ ticket: t, backHref, onDetails }: { ticket: TDetail; backHref?
   const answered = t.messages.some((m) => m.author === 'agent' && m.content.trim());
   const trainable = can('knowledge.write') && Boolean(t.conversation_id);
 
-  const train = () =>
-    learn.mutate(t.id, {
-      onSuccess: () =>
-        toast.success('Draft article ready', {
-          description: 'Review it under Knowledge base → Suggested. The bot uses it once you add it.',
-          action: { label: 'Review', onClick: () => nav(href('knowledge/suggestions')) },
-        }),
-      onError: (e) => {
-        if (hasCode(e, 'NOTHING_TO_LEARN')) notifyInfo('Nothing to learn here', "This answer only applies to this customer, so there's nothing to add to the knowledge base.");
-        if (hasCode(e, 'SUGGESTION_HANDLED')) notifyInfo('Already learned', "This ticket's answer is already in the knowledge base.");
-        if (hasCode(e, 'ALREADY_COVERED') && isApiError(e)) {
-          // The knowledge base, or a draft waiting for review, already says this: nothing new to add.
-          const doc = e.documentId;
-          toast.info('Already in the knowledge base', {
-            description: e.message,
-            action: doc
-              ? { label: 'Open it', onClick: () => nav(href(`knowledge?doc=${doc}`)) }
-              : e.suggestionId
-                ? { label: 'Review', onClick: () => nav(href('knowledge/suggestions')) }
-                : undefined,
-          });
-        }
-      },
-    });
+  const handBack = () => update.mutate({ id: t.id, patch: { escalated: false } }, { onSuccess: () => notifySuccess('Handed back to the assistant') });
+  const canHandBack = writable && Boolean(t.conversation_id) && t.status !== 'closed' && t.escalated;
+
+  const train = () => {
+    // The menu that started it is gone, so a toast shows that it is still working.
+    const working = toast.loading('Drafting an article from this ticket…');
+    // The promise, not mutate's callbacks: those are dropped when someone moves on to another ticket meanwhile.
+    void learn
+      .mutateAsync(t.id)
+      .then(
+        () =>
+          toast.success('Draft article ready', {
+            description: 'Review it under Knowledge base → Suggested. The bot uses it once you add it.',
+            action: { label: 'Review', onClick: () => nav(href('knowledge/suggestions')) },
+          }),
+        (e: unknown) => {
+          if (hasCode(e, 'NOTHING_TO_LEARN')) notifyInfo('Nothing to learn here', "This answer only applies to this customer, so there's nothing to add to the knowledge base.");
+          if (hasCode(e, 'SUGGESTION_HANDLED')) notifyInfo('Already learned', "This ticket's answer is already in the knowledge base.");
+          if (hasCode(e, 'ALREADY_COVERED') && isApiError(e)) {
+            // The knowledge base, or a draft waiting for review, already says this: nothing new to add.
+            const doc = e.documentId;
+            toast.info('Already in the knowledge base', {
+              description: e.message,
+              action: doc
+                ? { label: 'Open it', onClick: () => nav(href(`knowledge?doc=${doc}`)) }
+                : e.suggestionId
+                  ? { label: 'Review', onClick: () => nav(href('knowledge/suggestions')) }
+                  : undefined,
+            });
+          }
+        },
+      )
+      .finally(() => toast.dismiss(working));
+  };
 
   const saveSubject = () => {
     const s = subject.trim();
@@ -189,112 +211,117 @@ function Header({ ticket: t, backHref, onDetails }: { ticket: TDetail; backHref?
     });
 
   return (
-    <header className="flex items-start gap-2 border-b border-line/70 px-4 py-3 sm:px-5">
-      {backHref && (
-        <Button asChild icon variant="quiet" aria-label="Back to tickets" className="-ml-1.5">
-          <Link to={backHref}>
-            <ArrowLeft />
-          </Link>
-        </Button>
-      )}
-      <div className="grid min-w-0 flex-1 gap-1.5">
-        {editing ? (
-          <Input
-            value={subject}
-            autoFocus
-            onChange={(e) => setSubject(e.target.value.slice(0, 200))}
-            onBlur={saveSubject}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter') saveSubject();
-              if (e.key === 'Escape') {
-                setSubject(t.subject);
-                setEditing(false);
-              }
-            }}
-            aria-label="Subject"
-          />
-        ) : (
-          <h2 className="group flex items-start gap-1.5 text-base font-bold leading-snug text-ink">
-            <span className="min-w-0 break-words">{t.subject}</span>
-            {writable && (
-              <button type="button" onClick={() => setEditing(true)} className="mt-0.5 shrink-0 text-ink-faint opacity-0 transition-opacity hover:text-ink group-hover:opacity-100 focus-visible:opacity-100 [@media(pointer:coarse)]:min-h-0 [@media(pointer:coarse)]:opacity-100" aria-label="Edit subject">
-                <Pencil className="size-3.5" />
-              </button>
-            )}
-          </h2>
+    <header className="grid gap-2.5 border-b border-line/70 px-4 py-3.5 sm:px-5">
+      <div className="flex items-start gap-2">
+        {backHref && (
+          <Button asChild icon variant="quiet" aria-label="Back to tickets" className="-ml-1.5">
+            <Link to={backHref}>
+              <ArrowLeft />
+            </Link>
+          </Button>
         )}
-        <div className="flex flex-wrap items-center gap-1.5 text-xs text-ink-faint">
-          <TicketStatusBadge status={t.status} />
-          <EscalatedBadge ticket={t} detailed />
-          <span>
-            {t.source === 'customer' ? 'From the customer' : 'Opened in the dashboard'} · {formatRelative(t.created_at)}
-          </span>
+        <div className="min-w-0 flex-1 self-center">
+          {editing ? (
+            <Input
+              value={subject}
+              autoFocus
+              onChange={(e) => setSubject(e.target.value.slice(0, 200))}
+              onBlur={saveSubject}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') saveSubject();
+                if (e.key === 'Escape') {
+                  setSubject(t.subject);
+                  setEditing(false);
+                }
+              }}
+              aria-label="Subject"
+            />
+          ) : (
+            <h2 className="group flex items-start gap-1.5 text-base font-bold leading-snug text-ink">
+              <span className="min-w-0 break-words">{t.subject}</span>
+              {writable && (
+                <button type="button" onClick={() => setEditing(true)} className="mt-0.5 shrink-0 text-ink-faint opacity-0 transition-opacity hover:text-ink group-hover:opacity-100 focus-visible:opacity-100 [@media(pointer:coarse)]:min-h-0 [@media(pointer:coarse)]:opacity-100" aria-label="Edit subject">
+                  <Pencil className="size-3.5" />
+                </button>
+              )}
+            </h2>
+          )}
+        </div>
+        <div className="flex shrink-0 items-center gap-1">
+          {canHandBack && (
+            <Tip content="Let the assistant reply again">
+              <Button size="xs" variant="ghost" loading={update.isPending && update.variables?.patch.escalated !== undefined} onClick={handBack} leading={<Undo2 />} className="hidden sm:inline-flex">
+                Hand back
+              </Button>
+            </Tip>
+          )}
+          {onDetails && (
+            <Tip content="Details">
+              <Button icon size="xs" variant="quiet" onClick={onDetails} aria-label="Ticket details">
+                <PanelRight />
+              </Button>
+            </Tip>
+          )}
+          <Menu>
+            <MenuTrigger asChild>
+              <Button icon size="xs" variant="quiet" aria-label="More actions">
+                <MoreHorizontal />
+              </Button>
+            </MenuTrigger>
+            <MenuContent>
+              <MenuItem onSelect={() => void copy(shareUrl(scope, `tickets/${t.id}`)).then(() => notifySuccess('Link copied'))}>
+                <Link2 /> Copy link
+              </MenuItem>
+              <MenuItem onSelect={() => void copy(t.id).then(() => notifySuccess('Ticket ID copied'))}>
+                <Check /> Copy ticket ID
+              </MenuItem>
+              {canHandBack && (
+                <MenuItem className="sm:hidden" onSelect={handBack}>
+                  <Undo2 /> Hand back to the assistant
+                </MenuItem>
+              )}
+              {trainable && (
+                <MenuItem className="max-w-[260px] items-start data-[disabled]:opacity-100" disabled={!answered || learn.isPending} onSelect={train}>
+                  <GraduationCap className="mt-0.5" />
+                  <span className="grid gap-0.5">
+                    <span className={cn(!answered && 'text-ink-faint')}>Train bot</span>
+                    <span className="text-[0.7rem] font-normal leading-snug text-ink-muted">
+                      {answered ? "Draft an article from your team's answer. You review it first." : 'Reply to the customer first. The bot learns from your answers.'}
+                    </span>
+                  </span>
+                </MenuItem>
+              )}
+              {can('tickets.delete') && (
+                <>
+                  <MenuSeparator />
+                  <MenuItem danger onSelect={() => void remove()}>
+                    <Trash2 /> Delete ticket
+                  </MenuItem>
+                </>
+              )}
+            </MenuContent>
+          </Menu>
         </div>
       </div>
-      <div className="flex shrink-0 items-center gap-1">
-        {writable && t.conversation_id && t.status !== 'closed' && (
-          <Tip content={t.escalated ? 'Let the assistant reply again' : 'Pause the assistant and reply yourself'}>
-            <Button
-              size="xs"
-              variant={t.escalated ? 'ghost' : 'soft'}
-              loading={update.isPending && update.variables?.patch.escalated !== undefined}
-              onClick={() => update.mutate({ id: t.id, patch: { escalated: !t.escalated } }, { onSuccess: () => notifySuccess(t.escalated ? 'Handed back to the assistant' : 'You have the conversation', t.escalated ? undefined : 'The assistant stays silent until you hand it back.') })}
-              leading={t.escalated ? <Undo2 /> : <Hand />}
-              className="hidden sm:inline-flex"
-            >
-              {t.escalated ? 'Hand back' : 'Take over'}
-            </Button>
-          </Tip>
-        )}
-        {trainable && (
-          <Tip content={answered ? "Draft a knowledge article from your team's answer. You review it before the bot uses it." : 'Reply to the customer first. The bot learns from your answers.'}>
-            <span className="hidden sm:inline-flex">
-              <Button size="xs" variant="ghost" leading={<GraduationCap />} loading={learn.isPending} disabled={!answered} onClick={train}>
-                Train bot
-              </Button>
-            </span>
-          </Tip>
-        )}
-        {onDetails && (
-          <Tip content="Details">
-            <Button icon size="xs" variant="quiet" onClick={onDetails} aria-label="Ticket details">
-              <PanelRight />
-            </Button>
-          </Tip>
-        )}
-        <Menu>
-          <MenuTrigger asChild>
-            <Button icon size="xs" variant="quiet" aria-label="More actions">
-              <MoreHorizontal />
-            </Button>
-          </MenuTrigger>
-          <MenuContent>
-            <MenuItem onSelect={() => void copy(shareUrl(scope, `tickets/${t.id}`)).then(() => notifySuccess('Link copied'))}>
-              <Link2 /> Copy link
-            </MenuItem>
-            <MenuItem onSelect={() => void copy(t.id).then(() => notifySuccess('Ticket ID copied'))}>
-              <Check /> Copy ticket ID
-            </MenuItem>
-            {writable && t.conversation_id && t.status !== 'closed' && (
-              <MenuItem className="sm:hidden" onSelect={() => update.mutate({ id: t.id, patch: { escalated: !t.escalated } })}>
-                {t.escalated ? <Undo2 /> : <Hand />} {t.escalated ? 'Hand back to the assistant' : 'Take over'}
-              </MenuItem>
-            )}
-            {trainable && (
-              <MenuItem className="sm:hidden" disabled={!answered || learn.isPending} onSelect={train}>
-                <GraduationCap /> Train bot
-              </MenuItem>
-            )}
-            {can('tickets.delete') && (
-              <>
-                <MenuSeparator />
-                <MenuItem danger onSelect={() => void remove()}>
-                  <Trash2 /> Delete ticket
-                </MenuItem>
-              </>
-            )}
-          </MenuContent>
-        </Menu>
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
+        {t.customer_id && <CustomerLink id={t.customer_id} />}
+        <Select
+          size="sm"
+          aria-label="Status"
+          className="h-[30px] w-auto px-3"
+          value={t.status}
+          disabled={!writable}
+          onChange={(e) => update.mutate({ id: t.id, patch: { status: e.target.value as TicketStatus } })}
+          options={TICKET_STATUSES.map((s) => ({ value: s, label: TICKET_STATUS[s].label }))}
+        />
+        <AssigneePicker
+          className="input-sm h-[30px] w-auto max-w-[200px] px-2.5"
+          value={t.assignee_user_id}
+          name={t.assignee_name}
+          disabled={!writable}
+          onChange={(v) => update.mutate({ id: t.id, patch: { assignee_user_id: v } })}
+        />
+        <EscalatedBadge ticket={t} detailed />
       </div>
     </header>
   );
@@ -311,7 +338,34 @@ function dayLabel(iso: string) {
   return formatDate(iso, { weekday: 'short', month: 'short', day: 'numeric' });
 }
 
+/**
+ * What a run of messages has in common: consecutive items with the same key share one name-and-time line.
+ * Without a key an item stands alone.
+ */
+function runKey(it: Item, seesTokens: boolean): string | undefined {
+  if (it.kind !== 'message') return it.kind === 'reply' ? `agent|${it.r.author}|` : undefined;
+  const { m } = it;
+  if (m.error || m.author === 'system') return undefined;
+  if (m.author === 'customer') return isContextOnly(m.content) ? undefined : 'customer';
+  // Each reply has its own model and cost to show.
+  if (m.author === 'assistant') return seesTokens ? undefined : 'assistant';
+  return `agent|${m.agent ?? 'Team'}|${m.via ?? ''}`;
+}
+
+/** Whether `b` carries on `a`'s run. An hour's silence ends it, so a long wait still shows in the times. */
+function sameRun(a: Item | undefined, b: Item | undefined, seesTokens: boolean) {
+  if (!a || !b) return false;
+  const key = runKey(a, seesTokens);
+  return (
+    key !== undefined &&
+    key === runKey(b, seesTokens) &&
+    new Date(a.at).toDateString() === new Date(b.at).toDateString() &&
+    new Date(b.at).getTime() - new Date(a.at).getTime() < 3_600_000
+  );
+}
+
 export function Transcript({ ticket: t, refresher }: { ticket: TDetail; refresher: ImageRefresher }) {
+  const { seesTokens } = useScopeCtx();
   const ref = useRef<HTMLDivElement>(null);
   const items = useMemo<Item[]>(() => {
     const out: Item[] = t.messages.map((m) => ({ kind: 'message', at: m.created_at, m }));
@@ -330,20 +384,20 @@ export function Transcript({ ticket: t, refresher }: { ticket: TDetail; refreshe
       {!items.length ? (
         <EmptyState compact icon={<StickyNote />} title="No messages yet" description="This ticket has no conversation. Add a note or a reply below." />
       ) : (
-        <div className="mx-auto flex max-w-[760px] flex-col gap-2.5">
+        <div className="mx-auto flex max-w-[760px] flex-col">
           {items.map((it, i) => {
             const prev = items[i - 1];
+            const joined = sameRun(prev, it, seesTokens);
+            const last = !sameRun(it, items[i + 1], seesTokens);
             const newDay = !prev || new Date(prev.at).toDateString() !== new Date(it.at).toDateString();
             return (
               <Fragment key={it.kind === 'message' ? it.m.id : it.r.id}>
                 {newDay && (
-                  <div className="my-2 flex items-center gap-3 text-[0.7rem] font-semibold text-ink-faint">
-                    <span className="h-px flex-1 bg-line" />
-                    {dayLabel(it.at)}
-                    <span className="h-px flex-1 bg-line" />
-                  </div>
+                  <p className={cn('text-center text-xs font-medium text-ink-faint', prev && 'mt-6')}>{dayLabel(it.at)}</p>
                 )}
-                {it.kind === 'message' ? <MessageBubble m={it.m} refresher={refresher} /> : <ReplyBubble r={it.r} />}
+                <div className={joined ? 'mt-1' : 'mt-4'} title={last ? undefined : formatTime(it.at)}>
+                  {it.kind === 'message' ? <MessageBubble m={it.m} refresher={refresher} meta={last} /> : <ReplyBubble r={it.r} meta={last} />}
+                </div>
               </Fragment>
             );
           })}
@@ -377,7 +431,7 @@ function SummarySection({ ticket: t }: { ticket: TDetail }) {
   if (!t.summary) {
     return (
       <section className="grid gap-3" aria-label="AI summary">
-        <p className="mono flex items-center gap-1.5 text-ink-faint">
+        <p className={cn(SECTION_LABEL, 'flex items-center gap-1.5')}>
           <Sparkles className="size-3 text-accent" /> AI summary
         </p>
         <div className="grid gap-2.5 rounded-[12px] border border-line bg-surface-2/60 p-3 text-[0.8125rem] text-ink-muted">
@@ -401,12 +455,12 @@ function SummarySection({ ticket: t }: { ticket: TDetail }) {
         <button
           type="button"
           onClick={() => setOpen((o) => !o)}
-          className="mono flex min-w-0 flex-1 items-center gap-1.5 text-left text-ink-faint hover:text-ink"
+          className={cn(SECTION_LABEL, 'flex min-w-0 flex-1 items-center gap-1.5 text-left hover:text-ink')}
           aria-expanded={open}
         >
           <Sparkles className="size-3 shrink-0 text-accent" />
           AI summary
-          {t.summary_at && <span className="truncate normal-case tracking-normal">· {formatRelative(t.summary_at)}</span>}
+          {t.summary_at && <span className="truncate">· {formatRelative(t.summary_at)}</span>}
           <ChevronDown className={cn('size-3.5 shrink-0 transition-transform', !open && '-rotate-90')} />
         </button>
         {writable && (
@@ -432,7 +486,8 @@ function Meta({ children, right }: { children: React.ReactNode; right?: boolean 
   return <p className={cn('flex items-center gap-1.5 px-1 text-[0.7rem] text-ink-faint', right && 'justify-end')}>{children}</p>;
 }
 
-function MessageBubble({ m, refresher }: { m: TicketMessage; refresher: ImageRefresher }) {
+/** `meta` is off for all but the last message of a run. */
+function MessageBubble({ m, refresher, meta }: { m: TicketMessage; refresher: ImageRefresher; meta: boolean }) {
   if (m.author === 'customer' && isContextOnly(m.content)) {
     // Background an integration gave the assistant: the customer never wrote it.
     return (
@@ -448,9 +503,7 @@ function MessageBubble({ m, refresher }: { m: TicketMessage; refresher: ImageRef
         {m.attachments?.length ? <MessageImages images={m.attachments} refresher={refresher} /> : null}
         {/* A message may be pictures alone: no empty text bubble then. */}
         {(m.content || !m.attachments?.length) && <div className="bubble bubble-customer">{m.content}</div>}
-        <Meta>
-          <UserRound className="size-3" /> Customer · {formatTime(m.created_at)}
-        </Meta>
+        {meta && <Meta>Customer · {formatTime(m.created_at)}</Meta>}
       </div>
     );
   }
@@ -470,34 +523,38 @@ function MessageBubble({ m, refresher }: { m: TicketMessage; refresher: ImageRef
     return (
       <div className="flex flex-col items-end gap-1">
         <div className="bubble bubble-agent">{m.content}</div>
-        <Meta right>
-          {m.agent ?? 'Team'}
-          {m.via === 'api' && <Badge tone="outline" className="px-1.5 py-0 text-[0.65rem]">via platform</Badge>} · {formatTime(m.created_at)}
-        </Meta>
+        {meta && (
+          <Meta right>
+            {m.agent ?? 'Team'}
+            {m.via === 'api' && <Badge tone="outline" className="px-1.5 py-0 text-[0.65rem]">via platform</Badge>} · {formatTime(m.created_at)}
+          </Meta>
+        )}
       </div>
     );
   }
-  return <AssistantBubble m={m} />;
+  return <AssistantBubble m={m} meta={meta} />;
 }
 
 /** An assistant reply. Only platform admins see which model wrote it and what it cost. */
-function AssistantBubble({ m }: { m: TicketMessage }) {
+function AssistantBubble({ m, meta }: { m: TicketMessage; meta: boolean }) {
   const { seesTokens } = useScopeCtx();
   return (
     <div className="flex flex-col items-end gap-1">
       <div className={cn('bubble bubble-ai', m.error && 'border-danger/40 bg-danger-soft')}>{m.content || <span className="italic text-ink-faint">No reply</span>}</div>
       {m.error && <p className="px-1 text-[0.7rem] font-medium text-danger">{m.error}</p>}
-      <Meta right>
-        <AssistantAvatar size={14} /> Assistant
-        {seesTokens && m.model && <span className="">{m.model.split('/').pop()}</span>}
-        {seesTokens && m.usage && <span>· {formatCurrency(m.usage.cost)}</span>}
-        <span>· {formatTime(m.created_at)}</span>
-      </Meta>
+      {meta && (
+        <Meta right>
+          <AssistantAvatar size={14} /> Assistant
+          {seesTokens && m.model && <span>{m.model.split('/').pop()}</span>}
+          {seesTokens && m.usage && <span>· {formatCurrency(m.usage.cost)}</span>}
+          <span>· {formatTime(m.created_at)}</span>
+        </Meta>
+      )}
     </div>
   );
 }
 
-function ReplyBubble({ r }: { r: TicketReply }) {
+function ReplyBubble({ r, meta }: { r: TicketReply; meta: boolean }) {
   if (r.kind === 'note') {
     return (
       <div className="flex flex-col gap-1">
@@ -514,9 +571,11 @@ function ReplyBubble({ r }: { r: TicketReply }) {
   return (
     <div className="flex flex-col items-end gap-1">
       <div className="bubble bubble-agent">{r.content}</div>
-      <Meta right>
-        {r.author} · {formatTime(r.created_at)}
-      </Meta>
+      {meta && (
+        <Meta right>
+          {r.author} · {formatTime(r.created_at)}
+        </Meta>
+      )}
     </div>
   );
 }
@@ -571,7 +630,7 @@ export function Composer({ ticket: t }: { ticket: TDetail }) {
     if (!el) return;
     el.style.height = 'auto';
     el.style.height = `${Math.min(240, el.scrollHeight)}px`;
-  }, [text]);
+  }, [text, t.escalated, t.status, kind]);
 
   // While the assistant is still answering, a reply waits for the take-over;
   // notes don't.
@@ -658,21 +717,15 @@ export function Composer({ ticket: t }: { ticket: TDetail }) {
   const busy = suggest.isPending;
 
   return (
-    <div className="border-t border-line bg-surface px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 sm:px-5">
+    <div className="border-t border-line/70 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 sm:px-5">
       <div className="mx-auto grid max-w-[760px] gap-2.5">
         {locked && (
-          <Callout
-            tone="neutral"
-            icon={<ShieldAlert />}
-            className="py-2"
-            action={
-              <Button size="xs" variant="accent" leading={<Hand />} loading={update.isPending} onClick={() => update.mutate({ id: t.id, patch: { escalated: true } })}>
-                Take over
-              </Button>
-            }
-          >
-            The assistant is answering this conversation. Take it over to reply: the customer sees that you joined, and the assistant stays silent until you hand it back. Notes don't need it.
-          </Callout>
+          <div className="flex items-center gap-3 rounded-[14px] bg-hover py-2 pl-3.5 pr-2 text-[0.8125rem] text-ink-muted">
+            <p className="flex-1">The assistant is replying. When you take over, the customer sees that you joined.</p>
+            <Button size="xs" variant="accent" leading={<Hand />} loading={update.isPending} onClick={() => update.mutate({ id: t.id, patch: { escalated: true } })}>
+              Take over
+            </Button>
+          </div>
         )}
         <div className={cn('overflow-hidden rounded-[14px] border bg-surface transition-colors focus-within:ring-[3px]', kind === 'note' ? 'border-warn/40 bg-warn-soft/40 focus-within:ring-warn/15' : 'border-line focus-within:border-brand focus-within:ring-brand/15')}>
           <textarea
@@ -685,7 +738,7 @@ export function Composer({ ticket: t }: { ticket: TDetail }) {
                 send();
               }
             }}
-            rows={2}
+            rows={locked ? 1 : 2}
             disabled={locked || busy}
             aria-busy={busy || undefined}
             placeholder={
@@ -742,7 +795,7 @@ export function Composer({ ticket: t }: { ticket: TDetail }) {
               </Button>
             </div>
           )}
-          <div className="flex flex-wrap items-center gap-2 border-t border-line/70 px-2 py-2">
+          <div className="flex flex-wrap items-center gap-2 px-2 pb-2 sm:flex-nowrap">
             <Segmented
               size="xs"
               label="Message type"
@@ -774,18 +827,13 @@ export function Composer({ ticket: t }: { ticket: TDetail }) {
                 )}
               </div>
             )}
-            {/* With the AI buttons there, the keyboard hint waits for a wide screen; the length warning always shows. */}
-            <span className="ml-auto text-[0.7rem] text-ink-faint">
-              {text.length > 7000 ? (
-                <span className="hidden sm:inline">{`${text.length}/8000`}</span>
-              ) : (
-                <span className={cn('hidden', canSuggest ? '2xl:inline' : 'sm:inline')}>Ctrl + Enter to send</span>
-              )}
-            </span>
-            <div className="flex">
-              <Button size="xs" variant="accent" className="rounded-r-none" loading={reply.isPending} disabled={locked || busy || !text.trim()} onClick={() => send()} leading={<Send />}>
-                {kind === 'note' ? 'Add note' : 'Send'}
-              </Button>
+            {text.length > 7000 && <span className="ml-auto text-[0.7rem] text-ink-faint tabular-nums">{`${text.length}/8000`}</span>}
+            <div className={cn('flex shrink-0', text.length <= 7000 && 'ml-auto')}>
+              <Tip content={`${MOD} + Enter`}>
+                <Button size="xs" variant="accent" className="rounded-r-none" loading={reply.isPending} disabled={locked || busy || !text.trim()} onClick={() => send()} leading={<Send />}>
+                  {kind === 'note' ? 'Add note' : 'Send'}
+                </Button>
+              </Tip>
               <Menu>
                 <MenuTrigger asChild>
                   <Button size="xs" icon variant="accent" className="rounded-l-none border-l border-l-white/25" disabled={locked || busy || !text.trim() || reply.isPending} aria-label="Send and set status">
@@ -806,6 +854,8 @@ export function Composer({ ticket: t }: { ticket: TDetail }) {
 
 /* ------------------------------------------------------------------ */
 
+const SECTION_LABEL = 'text-xs font-medium text-ink-faint';
+
 /** Who the ticket is from. Shown to anyone who can read customers; a deleted customer shows by ID. */
 function CustomerSection({ id }: { id: string }) {
   const { can, href } = useScopeCtx();
@@ -815,7 +865,7 @@ function CustomerSection({ id }: { id: string }) {
   const c = q.data;
   return (
     <section className="grid gap-3">
-      <p className="mono text-ink-faint">Customer</p>
+      <p className={SECTION_LABEL}>Customer</p>
       {q.isPending ? (
         <Skeleton className="h-12 rounded-[12px]" />
       ) : c ? (
@@ -852,114 +902,71 @@ function Properties({ ticket: t }: { ticket: TDetail }) {
   const closed = t.status === 'closed';
   return (
     <div className="grid gap-6">
-      {t.conversation_id && (t.summary || t.escalated) && <SummarySection ticket={t} />}
       {t.customer_id && <CustomerSection id={t.customer_id} />}
+      {t.conversation_id && (t.summary || t.escalated) && <SummarySection ticket={t} />}
+      <DescList
+        items={[
+          { label: 'Category', value: CATEGORY_OPTIONS.find((o) => o.value === t.category)?.label ?? t.category, hidden: !t.category },
+          {
+            label: 'Channel',
+            value: t.channel_id || t.channel_name ? <ChannelBadge name={t.channel_name ?? t.channel_id ?? ''} icon={iconOf(t.channel_type)} className="max-w-full" /> : sourceLabel(t),
+          },
+          { label: 'Assigned by', value: `An integration: ${t.assignee}`, hidden: !t.assignee || Boolean(t.assignee_user_id) },
+        ]}
+      />
+      {!closed && (
+        <Switch
+          checked={t.keep_open ?? false}
+          disabled={!writable || update.isPending}
+          onCheckedChange={(v) => patch({ keep_open: v })}
+          label="Keep open"
+          description={
+            t.keep_open
+              ? "It won't close on its own, however long it's quiet."
+              : t.auto_close_at
+                ? `Closes on its own ${formatRelative(t.auto_close_at)} if nothing happens.`
+                : "It doesn't close on its own now: no inactivity time is set."
+          }
+        />
+      )}
       <OpenQueryLink customerId={t.customer_id} conversationId={t.conversation_id} ticketId={t.id} />
-      <section className="grid gap-3">
-        <label className="grid gap-1.5">
-          <span className="mono text-ink-faint">Status</span>
-          <Select
-            size="sm"
-            value={t.status}
-            disabled={!writable}
-            onChange={(e) => patch({ status: e.target.value as TicketStatus })}
-            options={TICKET_STATUSES.map((s) => ({ value: s, label: TICKET_STATUS[s].label }))}
-          />
-        </label>
-        <div className="grid gap-1.5">
-          <span className="mono text-ink-faint">Assignee</span>
-          <AssigneePicker
-            className="input-sm"
-            value={t.assignee_user_id}
-            name={t.assignee_name}
-            disabled={!writable}
-            onChange={(v) => patch({ assignee_user_id: v })}
-          />
-          {t.assignee && !t.assignee_user_id && <span className="text-[0.7rem] text-ink-faint">Set by an integration: {t.assignee}</span>}
-        </div>
-        {t.category && (
-          <div className="grid gap-1.5">
-            <span className="mono text-ink-faint">Category</span>
-            <span className="text-[0.8125rem] text-ink">{CATEGORY_OPTIONS.find((o) => o.value === t.category)?.label ?? t.category}</span>
-          </div>
-        )}
-        {(t.channel_id || t.channel_name) && (
-          <div className="grid gap-1.5">
-            <span className="mono text-ink-faint">Channel</span>
-            <ChannelBadge name={t.channel_name ?? t.channel_id ?? ''} icon={iconOf(t.channel_type)} className="max-w-full text-[0.8125rem] text-ink" />
-          </div>
-        )}
-        {t.conversation_id && (
-          <div className="rounded-[12px] border border-line bg-surface-2/60 p-3">
-            <Switch
-              checked={t.escalated}
-              disabled={!writable || closed || update.isPending}
-              onCheckedChange={(v) => patch({ escalated: v })}
-              label="Assistant paused"
-              description={t.escalated ? `Your team has this conversation${t.escalated_at ? ` since ${formatRelative(t.escalated_at)}` : ''}.` : 'The assistant replies to new messages.'}
-            />
-          </div>
-        )}
-        {!closed && (
-          <div className="rounded-[12px] border border-line bg-surface-2/60 p-3">
-            <Switch
-              checked={t.keep_open ?? false}
-              disabled={!writable || update.isPending}
-              onCheckedChange={(v) => patch({ keep_open: v })}
-              label="Keep open"
-              description={
-                t.keep_open
-                  ? "It won't close on its own, however long it's quiet."
-                  : t.auto_close_at
-                    ? `Closes on its own ${formatRelative(t.auto_close_at)} if nothing happens.`
-                    : "It doesn't close on its own now: no inactivity time is set."
-              }
-            />
-          </div>
-        )}
-      </section>
 
-      <section className="grid gap-3">
-        <p className="mono text-ink-faint">Timeline</p>
+      <details className="group border-t border-line/70 pt-4">
+        <summary className={cn(SECTION_LABEL, 'flex list-none items-center justify-between hover:text-ink [&::-webkit-details-marker]:hidden')}>
+          More details
+          <ChevronDown className="size-3.5 transition-transform group-open:rotate-180" />
+        </summary>
         <DescList
+          className="mt-4"
           items={[
+            { label: 'Opened by', value: t.source === 'customer' ? 'The customer' : 'Your team' },
             { label: 'Created', value: formatDateTime(t.created_at) },
             { label: 'First response', value: t.first_response_at ? formatDateTime(t.first_response_at) : <span className="text-warn">Not yet</span> },
             { label: 'Customer wrote', value: formatRelative(t.last_customer_at), hidden: !t.last_customer_at },
             { label: 'Team replied', value: formatRelative(t.last_agent_at), hidden: !t.last_agent_at },
-            { label: 'Closes on its own', value: formatRelative(t.auto_close_at), hidden: closed || t.keep_open || !t.auto_close_at },
+            { label: 'Taken over', value: formatRelative(t.escalated_at), hidden: !t.escalated || !t.escalated_at },
             { label: 'Closed', value: formatRelative(t.closed_at), hidden: !t.closed_at || Boolean(t.auto_closed_at) },
             { label: 'Closed on its own', value: formatRelative(t.auto_closed_at), hidden: !t.auto_closed_at },
-            { label: 'Reopened', value: `${t.reopen_count} times`, hidden: !t.reopen_count },
-          ]}
-        />
-      </section>
-
-      <section className="grid gap-3">
-        <p className="mono text-ink-faint">Conversation</p>
-        <DescList
-          items={[
-            { label: 'Source', value: t.channel ? <Badge tone="outline">{t.channel === 'api' ? 'Chat API' : t.channel === 'playground' ? 'Playground' : t.channel}</Badge> : 'Dashboard' },
-            {
-              label: 'ID',
-              value: t.conversation_id ? (
-                <span className="flex items-center gap-1">
-                  <span className="truncate text-xs">{t.conversation_id}</span>
-                  <CopyButton value={t.conversation_id} label="Copy conversation ID" />
-                </span>
-              ) : (
-                '—'
-              ),
-            },
+            { label: 'Reopened', value: pluralize(t.reopen_count, 'time'), hidden: !t.reopen_count },
+            // The channel above already says it when there is none to name.
+            { label: 'Source', value: sourceLabel(t), hidden: !t.channel_id && !t.channel_name },
             { label: 'AI replies', value: formatNumber(t.usage?.replies ?? 0) },
             { label: 'Tokens', value: formatNumber(t.usage?.total_tokens ?? 0), hidden: !seesTokens },
             { label: 'AI cost', value: formatCurrency(t.usage?.cost ?? 0), hidden: !seesTokens },
+            { label: 'Conversation ID', value: <IdValue value={t.conversation_id ?? ''} label="Copy conversation ID" />, hidden: !t.conversation_id },
+            { label: 'Ticket ID', value: <IdValue value={t.id} label="Copy ticket ID" /> },
           ]}
         />
-      </section>
-      <p className="flex items-center gap-1 text-[0.68rem] text-ink-faint">
-        {t.id} <CopyButton value={t.id} label="Copy ticket ID" />
-      </p>
+      </details>
     </div>
+  );
+}
+
+function IdValue({ value, label }: { value: string; label: string }) {
+  return (
+    <span className="flex items-center gap-1">
+      <span className="truncate text-xs" title={value}>{value}</span>
+      <CopyButton value={value} label={label} />
+    </span>
   );
 }

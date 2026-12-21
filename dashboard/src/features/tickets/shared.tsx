@@ -44,6 +44,21 @@ export function EscalatedBadge({ ticket, detailed, className }: { ticket: Ticket
   );
 }
 
+/** The same, as plain text for a list row, where a pill would be too much. */
+export function EscalatedText({ ticket, className }: { ticket: Ticket; className?: string }) {
+  const state = ticketEscalation(ticket);
+  if (!state) return null;
+  return (
+    <span title={`${ESCALATION_TEXT[state]}. ${ESCALATION_HINT[state]}`} className={cn(state === 'was' ? 'text-ink-faint' : 'font-medium text-danger', className)}>
+      {state === 'was' ? ESCALATION_TEXT.was : 'Escalated'}
+    </span>
+  );
+}
+
+/** Where a ticket's conversation took place, when it has no channel to name. */
+export const sourceLabel = (ticket: Pick<Ticket, 'channel'>) =>
+  !ticket.channel ? 'Dashboard' : ticket.channel === 'api' ? 'Chat API' : ticket.channel === 'playground' ? 'Playground' : ticket.channel;
+
 /** Members who can be assigned tickets (agent and above). */
 export function useAssignees() {
   const members = useMembers();
