@@ -40,7 +40,7 @@ type View = 'active' | 'open' | 'pending' | 'done' | 'all';
 
 export function QueryStatusBadge({ q }: { q: Pick<CustomerQuery, 'status_label' | 'status_category'> }) {
   return (
-    <Badge tone={CATEGORY[q.status_category].tone} dot>
+    <Badge tone={CATEGORY[q.status_category].tone} glyph={CATEGORY[q.status_category].glyph}>
       {q.status_label}
     </Badge>
   );

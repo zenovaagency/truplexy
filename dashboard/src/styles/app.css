@@ -707,6 +707,42 @@
     box-shadow: inset 0 0 0 1px color-mix(in oklab, currentColor 16%, transparent);
   }
 
+  /* A status: a white pill with an ink label, where only the icon has colour.
+     No backdrop blur, since tables hold many of these. --badge-surface is
+     also what the marks inside a filled icon are drawn in. */
+  .badge-status {
+    --badge-surface: var(--color-surface);
+    min-height: 2.2em;
+    padding-inline: 0.65em 0.85em;
+    gap: 0.45em;
+    background: var(--badge-surface);
+    color: var(--color-ink);
+    box-shadow:
+      inset 0 0 0 1px rgb(40 32 100 / 0.1),
+      0 1px 2px rgb(40 32 100 / 0.05);
+  }
+  [data-theme='dark'] .badge-status {
+    --badge-surface: var(--color-surface-2);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08);
+  }
+
+  /* A status's icon, a little larger than its text. */
+  .status-glyph {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: 1.1em;
+    height: 1.1em;
+    transition: color 200ms var(--ease-out-expo);
+  }
+  .status-glyph > svg {
+    width: 100%;
+    height: 100%;
+  }
+  .status-glyph[data-glyph='working'] > svg {
+    animation: glyph-spin 1s linear infinite;
+  }
+
   /* A status dot in the current text colour. data-pulse sends out a slow ring:
      only for states that are live right now, never for off or closed ones. */
   .dot {
@@ -889,6 +925,15 @@
   100% { transform: none; }
 }
 
+@keyframes glyph-in {
+  from { opacity: 0; transform: scale(0.5); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes glyph-spin {
+  to { transform: rotate(360deg); }
+}
+
 @keyframes bell-ring {
   0%, 100% { transform: rotate(0); }
   15% { transform: rotate(16deg); }
@@ -933,6 +978,10 @@
 
 @utility animate-count-pop {
   animation: count-pop 380ms var(--ease-out-expo) both;
+}
+
+@utility animate-glyph-in {
+  animation: glyph-in 260ms var(--ease-out-expo) both;
 }
 
 @utility animate-slide-in-right {

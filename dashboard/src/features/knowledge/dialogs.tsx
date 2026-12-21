@@ -615,8 +615,8 @@ export function DocumentSheet({
             <div className="flex flex-wrap items-center gap-2">
               <DocStatusBadge status={d.status} />
               {working && (
-                <Badge tone="accent">
-                  <Loader size={12} label={null} /> {working}…
+                <Badge tone="accent" glyph="working">
+                  {working}…
                 </Badge>
               )}
             </div>

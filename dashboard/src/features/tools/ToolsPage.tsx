@@ -142,7 +142,7 @@ export default function ToolsPage() {
             <span className="flex flex-wrap items-center gap-1.5">
               <span className="text-[0.8125rem] font-bold text-ink">{t.name}</span>
               <BuiltInBadge tool={t} />
-              {!t.available && <Badge tone="danger">Unavailable</Badge>}
+              {!t.available && <Badge tone="danger" dot>Unavailable</Badge>}
             </span>
             <span className="line-clamp-1 max-w-[52ch] text-xs text-ink-faint">{t.available ? t.description : <UnavailableReason tool={t} />}</span>
           </span>
@@ -233,7 +233,7 @@ export default function ToolsPage() {
                     <span className="text-[0.8125rem] font-bold text-ink">{t.name}</span>
                     <BuiltInBadge tool={t} />
                     <AccessBadge tool={t} />
-                    {!t.available && <Badge tone="danger">Unavailable</Badge>}
+                    {!t.available && <Badge tone="danger" dot>Unavailable</Badge>}
                   </div>
                   {!t.built_in && (
                     <p className="flex min-w-0 items-center gap-1.5 text-xs text-ink-faint">
@@ -330,7 +330,7 @@ function ToolViewer({
           <div className="flex flex-wrap items-center gap-1.5">
             <BuiltInBadge tool={tool} />
             <AccessBadge tool={tool} />
-            {!tool.available && <Badge tone="danger">Unavailable</Badge>}
+            {!tool.available && <Badge tone="danger" dot>Unavailable</Badge>}
           </div>
           {!tool.available && tool.unavailable_reason && (
             <Callout

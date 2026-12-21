@@ -1,20 +1,20 @@
 import type { ImportStatus, ProductImport, ProductStatus } from '@/lib/api/types';
-import type { Tone } from '@/components/ui';
+import type { Glyph, Tone } from '@/components/ui';
 
 /* The product catalog (API_REFERENCE.md → "Product catalog (2026-10-25)"). */
 
-export const PRODUCT_STATUS: Record<ProductStatus, { label: string; tone: Tone; hint: string }> = {
-  active: { label: 'Active', tone: 'live', hint: 'The assistant can find it.' },
-  draft: { label: 'Draft', tone: 'neutral', hint: 'Only your team sees it.' },
-  archived: { label: 'Archived', tone: 'outline', hint: 'Kept, but no longer sold.' },
+export const PRODUCT_STATUS: Record<ProductStatus, { label: string; tone: Tone; glyph: Glyph; hint: string }> = {
+  active: { label: 'Active', tone: 'live', glyph: 'done', hint: 'The assistant can find it.' },
+  draft: { label: 'Draft', tone: 'neutral', glyph: 'draft', hint: 'Only your team sees it.' },
+  archived: { label: 'Archived', tone: 'outline', glyph: 'off', hint: 'Kept, but no longer sold.' },
 };
 
-export const IMPORT_STATUS: Record<ImportStatus, { label: string; tone: Tone }> = {
-  uploading: { label: 'Not uploaded', tone: 'warn' },
-  processing: { label: 'Reading', tone: 'accent' },
-  ready: { label: 'Ready to review', tone: 'violet' },
-  failed: { label: 'Failed', tone: 'danger' },
-  committed: { label: 'Saved', tone: 'live' },
+export const IMPORT_STATUS: Record<ImportStatus, { label: string; tone: Tone; glyph: Glyph }> = {
+  uploading: { label: 'Not uploaded', tone: 'warn', glyph: 'draft' },
+  processing: { label: 'Reading', tone: 'accent', glyph: 'working' },
+  ready: { label: 'Ready to review', tone: 'violet', glyph: 'waiting' },
+  failed: { label: 'Failed', tone: 'danger', glyph: 'failed' },
+  committed: { label: 'Saved', tone: 'live', glyph: 'done' },
 };
 
 export const IMPORT_METHOD: Record<NonNullable<ProductImport['method']>, string> = {

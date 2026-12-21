@@ -208,7 +208,7 @@ function WebhookStatus({ account }: { account?: MetaConnection }) {
       </Badge>
     );
   return (
-    <Badge tone="warn" dot>
+    <Badge tone="warn" glyph="waiting">
       Waiting for Meta to check the webhook
     </Badge>
   );

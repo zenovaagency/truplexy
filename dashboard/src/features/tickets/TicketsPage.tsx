@@ -19,7 +19,6 @@ import {
   Card,
   Count,
   Dialog,
-  Dot,
   EmptyState,
   ErrorState,
   Field,
@@ -231,14 +230,17 @@ export default function TicketsPage() {
                   >
                     {active && <span className="absolute inset-y-0 left-0 w-[3px] bg-btn" />}
                     <div className="flex items-start gap-2">
-                      <Dot pulse={t.needs_reply} className={cn('mt-[7px] size-2', t.needs_reply ? 'text-ink' : 'text-transparent')} title={t.needs_reply ? 'Needs reply' : undefined} />
-                      <p className={cn('line-clamp-2 flex-1 text-[0.8125rem] leading-snug', t.needs_reply ? 'font-bold text-ink' : 'font-medium text-ink')}>{t.subject}</p>
+                      {/* Bold means it needs a reply, as in a mail inbox. */}
+                      <p className={cn('line-clamp-2 flex-1 text-[0.8125rem] leading-snug', t.needs_reply ? 'font-bold text-ink' : 'font-medium text-ink')}>
+                        {t.needs_reply && <span className="sr-only">Needs reply: </span>}
+                        {t.subject}
+                      </p>
                       <span className="shrink-0 text-[0.7rem] text-ink-faint tabular-nums">{formatRelative(t.updated_at)}</span>
                     </div>
-                    <div className="flex flex-wrap items-center gap-1.5 pl-4">
-                      <TicketStatusBadge status={t.status} />
-                      <EscalatedBadge ticket={t} />
-                      {t.category && t.category !== 'general' && <CategoryBadge category={t.category} />}
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <TicketStatusBadge status={t.status} className="text-[0.7rem]" />
+                      <EscalatedBadge ticket={t} className="text-[0.7rem]" />
+                      {t.category && t.category !== 'general' && <CategoryBadge category={t.category} className="min-h-[2.2em] px-2 text-[0.7rem]" />}
                       {t.channel_name && <ChannelBadge name={t.channel_name} icon={iconOf(t.channel_type)} className="max-w-[140px] text-[0.7rem] text-ink-faint" />}
                       <span className="ml-auto flex items-center gap-1.5 text-[0.7rem] text-ink-faint">
                         {t.assignee_name ? <Avatar name={t.assignee_name} size={18} /> : 'Unassigned'}

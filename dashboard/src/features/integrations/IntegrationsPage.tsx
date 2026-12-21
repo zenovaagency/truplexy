@@ -1427,7 +1427,7 @@ export function WebhookTab() {
         <Card
           title={`Webhook for ${bot.name}`}
           description="Truplexy calls this URL when your team replies to or updates a ticket from a chat API conversation (message.created, ticket.updated)."
-          actions={w && <Badge tone={w.enabled ? 'live' : 'warn'} dot>{w.enabled ? 'Active' : 'Paused'}</Badge>}
+          actions={w && <Badge tone={w.enabled ? 'live' : 'warn'} glyph={w.enabled ? 'done' : 'waiting'}>{w.enabled ? 'Active' : 'Paused'}</Badge>}
         >
           <div className="grid gap-5">
             {secret && (

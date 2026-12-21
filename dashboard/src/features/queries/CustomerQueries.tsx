@@ -34,7 +34,7 @@ export function CustomerQueries({ customerId }: { customerId: string }) {
                 <ClipboardList className="size-4 shrink-0 text-ink-faint" />
                 <span className="mono shrink-0 text-xs text-ink-faint">{q.reference}</span>
                 <span className="min-w-0 flex-1 truncate font-medium text-ink">{q.subject || q.type_name}</span>
-                <Badge tone={CATEGORY[q.status_category].tone}>{q.status_label}</Badge>
+                <Badge tone={CATEGORY[q.status_category].tone} glyph={CATEGORY[q.status_category].glyph}>{q.status_label}</Badge>
                 <span className="whitespace-nowrap text-xs text-ink-faint">{formatRelative(q.updated_at)}</span>
               </Link>
             </li>

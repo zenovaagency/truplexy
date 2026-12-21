@@ -4,11 +4,13 @@ import { Link } from 'react-router';
 import { useRef, useState } from 'react';
 import { cn } from '@/lib/cn';
 import { describeError, isNotFoundError, isScopeLostError } from '@/lib/errors';
+import { AVATAR_INK, avatarBackground, avatarSeed } from '@/lib/avatar';
 import { initials } from '@/lib/format';
 import { useCopy } from '@/hooks';
 import { Button } from './button';
 import { Tip } from './overlay';
 import { NotFoundState, type NotFoundCopy } from './status';
+import { StatusGlyph, type Glyph } from './status-glyph';
 import { Loader } from '@/components/ui/loader';
 
 /* ------------------------------------------------------------------ */
@@ -33,8 +35,37 @@ export function Dot({ pulse, className, ...rest }: ComponentProps<'span'> & { pu
   return <span className={cn('dot', className)} data-pulse={pulse ? '' : undefined} {...rest} />;
 }
 
+/** The icon a plain `dot` gives each tone. */
+const TONE_GLYPH: Record<Tone, Glyph> = {
+  neutral: 'off',
+  accent: 'open',
+  live: 'done',
+  warn: 'alert',
+  danger: 'failed',
+  violet: 'open',
+  cyan: 'open',
+  outline: 'off',
+};
+
+/** The icon's colour on a status badge. Accent is ink here, so what's open or in progress takes the brand violet. */
+const GLYPH_TONE: Record<Tone, string> = {
+  neutral: 'text-ink-faint',
+  accent: 'text-violet-ink',
+  live: 'text-live',
+  warn: 'text-warn',
+  danger: 'text-danger',
+  violet: 'text-violet-ink',
+  cyan: 'text-qualified',
+  outline: 'text-ink-faint',
+};
+
+/**
+ * A small pill. Plain, it is a label (a role, "Default", a count) tinted by its tone. With `glyph`, `dot` or
+ * `pulse` it is a status: a white pill whose icon says the state and carries the colour.
+ */
 export function Badge({
   tone = 'neutral',
+  glyph,
   dot,
   pulse,
   className,
@@ -42,13 +73,17 @@ export function Badge({
   ...rest
 }: ComponentProps<'span'> & {
   tone?: Tone;
+  /** The status's icon. */
+  glyph?: Glyph;
+  /** A status with its tone's usual icon. */
   dot?: boolean;
-  /** Makes the dot pulse, for something happening now. Implies `dot`. */
+  /** Something happening right now: a pulsing dot for its icon. */
   pulse?: boolean;
 }) {
+  const icon = glyph ?? (pulse ? 'live' : dot ? TONE_GLYPH[tone] : undefined);
   return (
-    <span className={cn('chip badge', TONE[tone], className)} {...rest}>
-      {(dot || pulse) && <Dot pulse={pulse} aria-hidden />}
+    <span className={cn('chip', icon ? 'badge-status' : ['badge', TONE[tone]], className)} {...rest}>
+      {icon && <StatusGlyph glyph={icon} className={GLYPH_TONE[tone]} />}
       {children}
     </span>
   );
@@ -194,10 +229,8 @@ export function Spinner({ className }: { className?: string }) {
 /* People                                                              */
 /* ------------------------------------------------------------------ */
 
-const AVATAR_BG = ['#3a3850', '#6a2bff', '#0e7f6e', '#15803d', '#9a4b00', '#c026d3', '#7c56f0', '#be123c'];
-
+/** Someone's picture, or their letters on a background generated from their name (lib/avatar.ts). */
 export function Avatar({ name, email, src, size = 28, className }: { name?: string | null; email?: string | null; src?: string | null; size?: number; className?: string }) {
-  const seed = (email || name || '?').split('').reduce((a, c) => a + c.charCodeAt(0), 0);
   const [failed, setFailed] = useState<string | null>(null);
   if (src && failed !== src) {
     return (
@@ -215,8 +248,8 @@ export function Avatar({ name, email, src, size = 28, className }: { name?: stri
   }
   return (
     <span
-      className={cn('inline-grid shrink-0 place-items-center rounded-full font-semibold text-white select-none', className)}
-      style={{ width: size, height: size, fontSize: Math.max(10, size * 0.38), background: AVATAR_BG[seed % AVATAR_BG.length] }}
+      className={cn('inline-grid shrink-0 place-items-center rounded-full font-semibold select-none', className)}
+      style={{ width: size, height: size, fontSize: Math.max(10, size * 0.38), color: AVATAR_INK, background: avatarBackground(avatarSeed(name, email)) }}
       aria-hidden
     >
       {initials(name, email)}

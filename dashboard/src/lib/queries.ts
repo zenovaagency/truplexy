@@ -1,12 +1,12 @@
 import type { LimitableRole, QueryCategory, QueryEvent, QueryStatus, QueryType } from '@/lib/api/types';
-import type { Tone } from '@/components/ui';
+import type { Glyph, Tone } from '@/components/ui';
 
 /* Queries (API_REFERENCE.md → "Queries (2026-10-25)"). */
 
-export const CATEGORY: Record<QueryCategory, { label: string; tone: Tone; hint: string }> = {
-  open: { label: 'Open', tone: 'accent', hint: 'The team has to act.' },
-  pending: { label: 'Waiting', tone: 'warn', hint: 'Waiting on the customer or someone else.' },
-  done: { label: 'Done', tone: 'live', hint: 'Closed.' },
+export const CATEGORY: Record<QueryCategory, { label: string; tone: Tone; glyph: Glyph; hint: string }> = {
+  open: { label: 'Open', tone: 'accent', glyph: 'open', hint: 'The team has to act.' },
+  pending: { label: 'Waiting', tone: 'warn', glyph: 'waiting', hint: 'Waiting on the customer or someone else.' },
+  done: { label: 'Done', tone: 'live', glyph: 'done', hint: 'Closed.' },
 };
 
 export const LIMITABLE_ROLES: { value: LimitableRole; label: string }[] = [

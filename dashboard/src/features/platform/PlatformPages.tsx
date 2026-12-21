@@ -134,6 +134,7 @@ import {
   Tip,
   useConfirm,
   type Column,
+  type Glyph,
   type Tone,
 } from '@/components/ui';
 import { BarList, TrendChart } from '@/components/charts';
@@ -144,6 +145,7 @@ import { AutoCloseField, formatAutoClose } from '@/components/domain/AutoCloseFi
 import { RoleBadge, TICKET_STATUS, TICKET_STATUSES, TicketStatusBadge } from '@/components/domain/badges';
 
 const STATUS_TONE: Record<CatalogStatus | PlatformChannelType['status'], Tone> = { active: 'live', hidden: 'warn', retired: 'neutral', upcoming: 'accent' };
+const STATUS_GLYPH: Record<keyof typeof STATUS_TONE, Glyph> = { active: 'done', hidden: 'draft', retired: 'off', upcoming: 'open' };
 
 /** Known plans cheapest first; any other plan sorts after them. */
 const PLAN_ORDER = [NO_PLAN, 'starter', 'pro', 'enterprise'];
@@ -855,11 +857,11 @@ function BalanceSection({ business: b }: { business: PlatformBusiness }) {
 /* Deletions                                                           */
 /* ------------------------------------------------------------------ */
 
-const REQUEST_STATUS: Record<DeletionRequest['status'], { label: string; tone: Tone }> = {
-  pending: { label: 'Pending', tone: 'warn' },
-  approved: { label: 'Approved', tone: 'danger' },
-  rejected: { label: 'Rejected', tone: 'neutral' },
-  cancelled: { label: 'Withdrawn', tone: 'outline' },
+const REQUEST_STATUS: Record<DeletionRequest['status'], { label: string; tone: Tone; glyph: Glyph }> = {
+  pending: { label: 'Pending', tone: 'warn', glyph: 'waiting' },
+  approved: { label: 'Approved', tone: 'danger', glyph: 'done' },
+  rejected: { label: 'Rejected', tone: 'neutral', glyph: 'failed' },
+  cancelled: { label: 'Withdrawn', tone: 'outline', glyph: 'off' },
 };
 
 export function PlatformDeletions() {
@@ -945,7 +947,7 @@ function DeletionRequestsCard() {
                 </span>
               ),
             },
-            { key: 'status', header: 'Status', cell: (r) => <Badge tone={REQUEST_STATUS[r.status].tone} dot>{REQUEST_STATUS[r.status].label}</Badge> },
+            { key: 'status', header: 'Status', cell: (r) => <Badge tone={REQUEST_STATUS[r.status].tone} glyph={REQUEST_STATUS[r.status].glyph}>{REQUEST_STATUS[r.status].label}</Badge> },
             { key: 'when', header: 'Asked', align: 'right', hideBelowLg: true, cell: (r) => <span className="whitespace-nowrap text-ink-muted">{formatRelative(r.created_at)}</span> },
             {
               key: 'actions',
@@ -1049,13 +1051,13 @@ function DeletedBusinessesCard() {
 const daysLeft = (iso: string) => pluralize(Math.max(1, Math.ceil((new Date(iso).getTime() - Date.now()) / 86_400_000)), 'day');
 
 function DeletionState({ deletion: d }: { deletion: TenantDeletion }) {
-  if (d.state === 'restored') return <Badge tone="live">Restored{d.restored_at ? ` ${formatDate(d.restored_at)}` : ''}</Badge>;
-  if (d.state === 'purged') return <Badge tone="outline">Erased{d.purged_at ? ` ${formatDate(d.purged_at)}` : ''}</Badge>;
-  if (!d.restorable) return <Badge tone="neutral">Erasing</Badge>;
+  if (d.state === 'restored') return <Badge tone="live" dot>Restored{d.restored_at ? ` ${formatDate(d.restored_at)}` : ''}</Badge>;
+  if (d.state === 'purged') return <Badge tone="outline" dot>Erased{d.purged_at ? ` ${formatDate(d.purged_at)}` : ''}</Badge>;
+  if (!d.restorable) return <Badge tone="accent" glyph="working">Erasing</Badge>;
   return (
     <Tip content={`Restorable until ${formatDate(d.restore_until)}`}>
       <span className="inline-flex">
-        <Badge tone="warn" dot>
+        <Badge tone="warn" glyph="waiting">
           {daysLeft(d.restore_until)} to restore
         </Badge>
       </span>
@@ -1067,10 +1069,10 @@ function DeletionState({ deletion: d }: { deletion: TenantDeletion }) {
 /* Users                                                               */
 /* ------------------------------------------------------------------ */
 
-const USER_STATUS: Record<PlatformUserStatus, { label: string; tone: Tone }> = {
-  active: { label: 'Active', tone: 'live' },
-  disabled: { label: 'Disabled', tone: 'warn' },
-  deleted: { label: 'Deleted', tone: 'neutral' },
+const USER_STATUS: Record<PlatformUserStatus, { label: string; tone: Tone; glyph: Glyph }> = {
+  active: { label: 'Active', tone: 'live', glyph: 'done' },
+  disabled: { label: 'Disabled', tone: 'warn', glyph: 'off' },
+  deleted: { label: 'Deleted', tone: 'neutral', glyph: 'failed' },
 };
 
 const USER_STATUS_FILTER = [
@@ -1159,7 +1161,7 @@ export function PlatformUsers() {
                 key: 'status',
                 header: 'Status',
                 cell: (u) => (
-                  <Badge tone={(USER_STATUS[u.status] ?? USER_STATUS.active).tone} dot>
+                  <Badge tone={(USER_STATUS[u.status] ?? USER_STATUS.active).tone} glyph={(USER_STATUS[u.status] ?? USER_STATUS.active).glyph}>
                     {(USER_STATUS[u.status] ?? USER_STATUS.active).label}
                   </Badge>
                 ),
@@ -2024,7 +2026,7 @@ export function PlatformModels() {
                   </span>
                 ),
               },
-              { key: 'status', header: 'Status', cell: (m) => <Badge tone={STATUS_TONE[m.status]} dot className="capitalize">{m.status}</Badge> },
+              { key: 'status', header: 'Status', cell: (m) => <Badge tone={STATUS_TONE[m.status]} glyph={STATUS_GLYPH[m.status]} className="capitalize">{m.status}</Badge> },
               {
                 key: 'tier',
                 header: 'Routing',
@@ -2386,7 +2388,7 @@ export function PlatformTemplates() {
               <span className="flex flex-wrap items-center gap-2">
                 <span className="flex-1 font-semibold text-ink">{t.name}</span>
                 {t.is_default && <Badge tone="accent">Default</Badge>}
-                <Badge tone={STATUS_TONE[t.status]} dot className="capitalize">{t.status}</Badge>
+                <Badge tone={STATUS_TONE[t.status]} glyph={STATUS_GLYPH[t.status]} className="capitalize">{t.status}</Badge>
               </span>
               <span className="text-[0.8125rem] text-ink-muted">{t.description}</span>
               <span className="flex flex-wrap gap-1.5 pt-1 text-xs text-ink-faint">
@@ -2574,7 +2576,7 @@ export function PlatformChannelTypes() {
                 ),
               },
               { key: 'description', header: 'Description', hideBelowLg: true, cell: (t) => <span className="line-clamp-2 max-w-[360px] text-ink-muted">{t.description || '—'}</span> },
-              { key: 'status', header: 'Status', cell: (t) => <Badge tone={STATUS_TONE[t.status]} dot className="capitalize">{t.status}</Badge> },
+              { key: 'status', header: 'Status', cell: (t) => <Badge tone={STATUS_TONE[t.status]} glyph={STATUS_GLYPH[t.status]} className="capitalize">{t.status}</Badge> },
               {
                 key: 'close',
                 header: 'Auto-close',

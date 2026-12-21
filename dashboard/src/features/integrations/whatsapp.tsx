@@ -190,7 +190,7 @@ function WebhookStatus({ number }: { number?: WhatsAppConnection }) {
       </Badge>
     );
   return (
-    <Badge tone="warn" dot>
+    <Badge tone="warn" glyph="waiting">
       Waiting for Meta to check the webhook
     </Badge>
   );

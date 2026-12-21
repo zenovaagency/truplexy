@@ -227,7 +227,7 @@ export function DocumentsTab() {
       header: 'Status',
       cell: (d) =>
         d.status === 'processing' && d.chunk_count ? (
-          <span className="grid w-28 gap-1">
+          <span className="grid w-28 justify-items-start gap-1">
             <DocStatusBadge status={d.status} />
             <Progress value={d.embedded_count / d.chunk_count} />
           </span>

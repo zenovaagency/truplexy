@@ -120,7 +120,7 @@ export function ImportReviewPage() {
         description={
           <span className="inline-flex flex-wrap items-center gap-2">
             <span className="max-w-[46ch] truncate">{imp.name}</span>
-            <Badge tone={IMPORT_STATUS[imp.status].tone}>{IMPORT_STATUS[imp.status].label}</Badge>
+            <Badge tone={IMPORT_STATUS[imp.status].tone} glyph={IMPORT_STATUS[imp.status].glyph}>{IMPORT_STATUS[imp.status].label}</Badge>
             <span className="text-ink-faint">{formatRelative(imp.created_at)}</span>
           </span>
         }

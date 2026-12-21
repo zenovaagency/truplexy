@@ -81,7 +81,7 @@ export function ChannelStatusBadge({ channel: c }: { channel: Pick<Channel, 'ena
   if (c.disabled_by_platform)
     return (
       <Tip content="Turned off by the platform. Its keys don't work, and only Truplexy can turn it back on.">
-        <Badge tone="danger" dot>Turned off by the platform</Badge>
+        <Badge tone="danger" glyph="off">Turned off by the platform</Badge>
       </Tip>
     );
   if (!c.enabled) return <Badge tone="neutral" dot>Off</Badge>;

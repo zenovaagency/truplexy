@@ -146,10 +146,10 @@ function LiveBadge({ status }: { status: LiveStatus }) {
         Live
       </Badge>
     );
-  if (status === 'connecting') return <Badge dot>Connecting</Badge>;
+  if (status === 'connecting') return <Badge tone="accent" glyph="working">Connecting</Badge>;
   return (
     <Tip content="Live updates aren't available right now. Tickets still refresh every couple of minutes, but nothing new is listed here.">
-      <Badge tone="warn" dot tabIndex={0}>
+      <Badge tone="warn" glyph="off" tabIndex={0}>
         Live updates off
       </Badge>
     </Tip>

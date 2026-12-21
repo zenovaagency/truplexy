@@ -9,17 +9,17 @@ import { describeError } from '@/lib/errors';
 import { formatDate } from '@/lib/format';
 import { notifySuccess } from '@/lib/notify';
 import { useScopeCtx } from '@/lib/session/scope-context';
-import { Badge, Button, Callout, Card, SkeletonRows, useConfirm } from '@/components/ui';
+import { Badge, Button, Callout, Card, SkeletonRows, useConfirm, type Glyph } from '@/components/ui';
 
 const isPlan = (v: string | null): v is CheckoutPlan => v === 'starter' || v === 'pro';
 const isInterval = (v: string | null): v is BillingInterval => v === 'monthly' || v === 'yearly';
 
-const STATUS: Record<Subscription['status'], { label: string; tone: 'live' | 'accent' | 'warn' | 'danger' | 'neutral' }> = {
-  trialing: { label: 'Free trial', tone: 'accent' },
-  active: { label: 'Active', tone: 'live' },
-  past_due: { label: 'Payment failed', tone: 'danger' },
-  paused: { label: 'Paused', tone: 'warn' },
-  canceled: { label: 'Canceled', tone: 'neutral' },
+const STATUS: Record<Subscription['status'], { label: string; tone: 'live' | 'accent' | 'warn' | 'danger' | 'neutral'; glyph: Glyph }> = {
+  trialing: { label: 'Free trial', tone: 'accent', glyph: 'open' },
+  active: { label: 'Active', tone: 'live', glyph: 'done' },
+  past_due: { label: 'Payment failed', tone: 'danger', glyph: 'failed' },
+  paused: { label: 'Paused', tone: 'warn', glyph: 'waiting' },
+  canceled: { label: 'Canceled', tone: 'neutral', glyph: 'off' },
 };
 
 /** What the subscription is doing, in a sentence. */
@@ -114,7 +114,7 @@ export function SubscriptionCard({ plan }: { plan: PlanId }) {
       <Card
         title={
           <span className="flex items-center gap-2">
-            Subscription <Badge tone={st.tone} dot>{st.label}</Badge>
+            Subscription <Badge tone={st.tone} glyph={st.glyph}>{st.label}</Badge>
           </span>
         }
         description={`${current.name} · billed ${subscription.interval} · $${current.price[subscription.interval]}/month`}

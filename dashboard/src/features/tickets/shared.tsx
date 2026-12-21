@@ -38,7 +38,7 @@ export function EscalatedBadge({ ticket, detailed, className }: { ticket: Ticket
   const state = ticketEscalation(ticket);
   if (!state) return null;
   return (
-    <Badge tone={state === 'was' ? 'neutral' : 'danger'} title={`${ESCALATION_TEXT[state]}. ${ESCALATION_HINT[state]}`} className={cn('px-1.5 py-px text-[0.68rem]', className)}>
+    <Badge tone={state === 'was' ? 'neutral' : 'danger'} glyph="person" title={`${ESCALATION_TEXT[state]}. ${ESCALATION_HINT[state]}`} className={className}>
       {detailed ? ESCALATION_TEXT[state] : 'Escalated'}
     </Badge>
   );

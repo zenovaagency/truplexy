@@ -42,7 +42,7 @@ export const AVAILABILITY_HINT: Record<Availability, string> = {
 const IDLE_TIP = "Set to Available, but hasn't had the dashboard open in the last 15 minutes, so gets no new tickets.";
 
 const pill =
-  'inline-flex h-7 items-center gap-1.5 whitespace-nowrap rounded-full border border-line bg-surface pl-2.5 pr-2 text-xs font-medium text-ink';
+  'badge-status inline-flex h-7 items-center gap-1.5 whitespace-nowrap rounded-full pl-2.5 pr-2 text-xs font-medium';
 
 /** The radio items of a status menu: a dot, the name and what it means. */
 export function AvailabilityItems({ value, onChange }: { value: Availability; onChange: (a: Availability) => void }) {
@@ -86,7 +86,7 @@ export function StatusPill({
   );
   const shown = onChange ? (
     <Menu>
-      <MenuTrigger aria-label={`Status for ${name}: ${label}`} className={cn(pill, 'transition-colors hover:border-line-strong data-[state=open]:border-line-strong')}>
+      <MenuTrigger aria-label={`Status for ${name}: ${label}`} className={cn(pill, 'transition-colors duration-200 hover:bg-surface-3 data-[state=open]:bg-surface-3')}>
         {body}
         <ChevronDown className="size-3.5 text-ink-faint" />
       </MenuTrigger>

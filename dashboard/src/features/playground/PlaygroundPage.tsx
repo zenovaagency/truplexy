@@ -407,7 +407,7 @@ function Bubble({ m, last, onResend, busy, refresher }: { m: PlaygroundMessage; 
               <div className="flex items-center gap-2">
                 <Wrench className="size-3.5 text-accent" />
                 <span className="font-semibold text-ink">{t.name}</span>
-                <Badge tone={t.status === 'ok' ? 'live' : 'danger'} className="px-1.5 py-0">{t.status}</Badge>
+                <Badge tone={t.status === 'ok' ? 'live' : 'danger'} dot>{t.status}</Badge>
                 <span className="ml-auto text-ink-faint">{formatMs(t.latency_ms)}</span>
               </div>
               <pre className="overflow-x-auto whitespace-pre-wrap rounded-[8px] bg-surface-2 p-2 text-[0.68rem] text-ink-muted">

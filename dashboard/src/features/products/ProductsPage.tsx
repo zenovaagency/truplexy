@@ -82,7 +82,7 @@ export default function ProductsPage() {
       cell: (p) =>
         p.stock === null ? <span className="text-ink-faint">—</span> : <span className={p.stock === 0 ? 'font-semibold text-danger' : 'tabular-nums'}>{p.stock === 0 ? 'Sold out' : formatNumber(p.stock)}</span>,
     },
-    { key: 'status', header: 'Status', cell: (p) => <Badge tone={PRODUCT_STATUS[p.status].tone}>{PRODUCT_STATUS[p.status].label}</Badge> },
+    { key: 'status', header: 'Status', cell: (p) => <Badge tone={PRODUCT_STATUS[p.status].tone} glyph={PRODUCT_STATUS[p.status].glyph}>{PRODUCT_STATUS[p.status].label}</Badge> },
     { key: 'updated', header: 'Changed', align: 'right', hideBelowLg: true, cell: (p) => <span className="whitespace-nowrap text-ink-muted">{formatRelative(p.updated_at)}</span> },
   ];
 
@@ -125,7 +125,7 @@ export default function ProductsPage() {
                   {i.source === 'url' ? <Globe className="size-4 shrink-0 text-ink-faint" /> : <FileUp className="size-4 shrink-0 text-ink-faint" />}
                   <span className="min-w-0 flex-1 truncate font-medium text-ink">{i.name}</span>
                   {i.status === 'ready' && <span className="text-xs text-ink-faint">{formatNumber(i.item_count)} found</span>}
-                  <Badge tone={IMPORT_STATUS[i.status].tone}>{IMPORT_STATUS[i.status].label}</Badge>
+                  <Badge tone={IMPORT_STATUS[i.status].tone} glyph={IMPORT_STATUS[i.status].glyph}>{IMPORT_STATUS[i.status].label}</Badge>
                   <span className="whitespace-nowrap text-xs text-ink-faint">{formatRelative(i.created_at)}</span>
                 </Link>
               </li>
