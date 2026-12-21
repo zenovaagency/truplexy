@@ -189,7 +189,7 @@ function Header({ ticket: t, backHref, onDetails }: { ticket: TDetail; backHref?
     });
 
   return (
-    <header className="flex items-start gap-2 border-b border-line bg-paper px-4 py-3 sm:px-5">
+    <header className="flex items-start gap-2 border-b border-line/70 px-4 py-3 sm:px-5">
       {backHref && (
         <Button asChild icon variant="quiet" aria-label="Back to tickets" className="-ml-1.5">
           <Link to={backHref}>
@@ -326,7 +326,7 @@ export function Transcript({ ticket: t, refresher }: { ticket: TDetail; refreshe
   }, [items.length]);
 
   return (
-    <div ref={ref} className="flex-1 overflow-y-auto bg-paper px-4 py-5 sm:px-6">
+    <div ref={ref} className="flex-1 overflow-y-auto px-4 py-5 sm:px-6">
       {!items.length ? (
         <EmptyState compact icon={<StickyNote />} title="No messages yet" description="This ticket has no conversation. Add a note or a reply below." />
       ) : (

@@ -22,10 +22,10 @@ export function PageHeader({
 }) {
   return (
     <header className={cn('flex flex-wrap items-end justify-between gap-x-6 gap-y-4', className)}>
-      <div className="grid min-w-0 max-w-2xl gap-1.5">
-        {eyebrow && <p className="mono text-ink-faint">{eyebrow}</p>}
-        <h1 className="text-[1.375rem] font-bold leading-tight text-ink sm:text-[1.625rem]">{title}</h1>
-        {description && <p className="text-[0.875rem] text-ink-muted">{description}</p>}
+      <div className="grid min-w-0 max-w-2xl gap-1">
+        {eyebrow && <p className="text-[0.8125rem] font-medium text-ink-faint">{eyebrow}</p>}
+        <h1 className="text-[1.5rem] font-semibold leading-tight tracking-[-0.025em] text-ink sm:text-[1.75rem]">{title}</h1>
+        {description && <p className="text-[0.875rem] text-ink-faint">{description}</p>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </header>
@@ -35,7 +35,7 @@ export function PageHeader({
 /** Content width and vertical rhythm for a page. */
 export function Page({ children, className, wide }: { children: ReactNode; className?: string; wide?: boolean }) {
   return (
-    <div className={cn('mx-auto grid w-full gap-6 px-[var(--page-x)] py-6 sm:py-8', wide ? 'max-w-[1600px]' : 'max-w-[1280px]', className)}>
+    <div className={cn('mx-auto grid w-full gap-5 px-[var(--page-x)] py-6 sm:py-7', wide ? 'max-w-[1600px]' : 'max-w-[1360px]', className)}>
       {children}
     </div>
   );
@@ -66,16 +66,16 @@ export function Card({
   return (
     <section id={id} className={cn('panel flex min-w-0 flex-col', className)}>
       {(title || actions) && (
-        <header className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2 border-b border-line px-5 py-4">
+        <header className={cn('flex flex-wrap items-start justify-between gap-x-4 gap-y-2 px-5 pt-5 sm:px-6', flush ? 'pb-4' : 'pb-1')}>
           <div className="grid min-w-0 gap-0.5">
-            {title && <h2 className="text-[0.9375rem] font-bold text-ink">{title}</h2>}
-            {description && <p className="text-[0.8125rem] text-ink-muted">{description}</p>}
+            {title && <h2 className="text-[1.125rem] font-semibold tracking-[-0.02em] text-ink">{title}</h2>}
+            {description && <p className="text-[0.8125rem] text-ink-faint">{description}</p>}
           </div>
           {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
         </header>
       )}
-      <div className={cn('flex-1', !flush && 'p-5', bodyClassName)}>{children}</div>
-      {footer && <footer className="border-t border-line px-5 py-3">{footer}</footer>}
+      <div className={cn('flex-1', !flush && 'p-5 sm:px-6', bodyClassName)}>{children}</div>
+      {footer && <footer className="border-t border-line/70 px-5 py-3 sm:px-6">{footer}</footer>}
     </section>
   );
 }
@@ -103,7 +103,7 @@ export function SubNav({ items, className }: { items: TabItem[]; className?: str
       className={cn('-mx-[var(--page-x)] overflow-x-auto px-[var(--page-x)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden', className)}
       aria-label="Sections"
     >
-      <div className="flex min-w-max gap-1 border-b border-line">
+      <div className="flex min-w-max gap-2 py-0.5">
         {items
           .filter((i) => !i.hidden)
           .map((i) => (
@@ -114,15 +114,16 @@ export function SubNav({ items, className }: { items: TabItem[]; className?: str
               // NavLink marks a tab current by URL prefix; a tab with its own rule must say so for assistive tech too.
               aria-current={i.active ? (i.active(pathname) ? 'page' : 'false') : undefined}
               className={({ isActive }) =>
-                cn(
-                  'relative -mb-px inline-flex h-10 items-center gap-2 whitespace-nowrap border-b-2 px-3 text-[0.8125rem] font-semibold transition-colors [&_svg]:size-4',
-                  (i.active ? i.active(pathname) : isActive) ? 'border-accent text-ink' : 'border-transparent text-ink-faint hover:text-ink',
-                )
+                cn('pill [&_svg]:size-4', (i.active ? i.active(pathname) : isActive) && '!bg-btn !text-btn-ink')
               }
             >
-              {i.icon}
-              {i.label}
-              <Count n={i.count} />
+              {({ isActive }) => (
+                <>
+                  {i.icon}
+                  {i.label}
+                  <Count n={i.count} className={(i.active ? i.active(pathname) : isActive) ? 'bg-btn-ink/20 text-btn-ink' : undefined} />
+                </>
+              )}
             </NavLink>
           ))}
       </div>
@@ -150,7 +151,7 @@ export function Segmented<T extends string>({
   stretch?: boolean;
 }) {
   return (
-    <div role="radiogroup" aria-label={label} className={cn(stretch ? 'flex w-full' : 'inline-flex', 'max-w-full overflow-x-auto rounded-[11px] border border-line bg-surface-2 p-[3px] [scrollbar-width:none]', className)}>
+    <div role="radiogroup" aria-label={label} className={cn(stretch ? 'flex w-full' : 'inline-flex', 'max-w-full gap-1 overflow-x-auto rounded-full bg-surface p-1 shadow-[0_0_0_1px_var(--color-line)] [scrollbar-width:none]', className)}>
       {options.map((o) => (
         <button
           key={o.value}
@@ -159,15 +160,15 @@ export function Segmented<T extends string>({
           aria-checked={value === o.value}
           onClick={() => onChange(o.value)}
           className={cn(
-            'inline-flex items-center gap-1.5 whitespace-nowrap rounded-[8px] font-semibold transition-all [@media(pointer:coarse)]:min-h-9',
+            'inline-flex items-center gap-1.5 whitespace-nowrap rounded-full font-medium transition-all [@media(pointer:coarse)]:min-h-9',
             'min-w-fit',
             stretch && 'flex-1 justify-center',
-            size === 'xs' ? 'h-[26px] px-2.5 text-xs' : 'h-[30px] px-3 text-[0.8125rem]',
-            value === o.value ? 'bg-surface text-ink shadow-sm dark:bg-surface-3 dark:ring-1 dark:ring-line-strong' : 'text-ink-faint hover:text-ink',
+            size === 'xs' ? 'h-[26px] px-3 text-xs' : 'h-[30px] px-3.5 text-[0.8125rem]',
+            value === o.value ? 'bg-btn text-btn-ink' : 'text-ink-faint hover:bg-surface-2 hover:text-ink',
           )}
         >
           {o.label}
-          <Count n={o.count} tone={value === o.value ? 'accent' : 'neutral'} />
+          <Count n={o.count} className={value === o.value ? 'bg-btn-ink/20 text-btn-ink' : undefined} />
         </button>
       ))}
     </div>
@@ -217,7 +218,7 @@ export function DataTable<T>({
   if (!rows.length && empty) return <>{empty}</>;
   return (
     <div className={className}>
-      <div className="hidden overflow-x-auto md:block">
+      <div className="hidden overflow-x-auto px-3 pb-2 md:block">
         <table className="table">
           <thead>
             <tr>

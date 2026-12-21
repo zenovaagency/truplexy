@@ -25,6 +25,8 @@ import {
   Package,
   ClipboardList,
   SlidersHorizontal,
+  Sparkles,
+  ShieldCheck,
 } from 'lucide-react';
 import type { Permission } from '@/lib/api/types';
 import type { Feature } from '@/lib/features';
@@ -75,12 +77,15 @@ export interface NavItem {
 
 export interface NavSection {
   label: string;
+  /** Shown in the top navigation's section pill. */
+  icon: LucideIcon;
   items: NavItem[];
 }
 
 export const BUSINESS_NAV: NavSection[] = [
   {
     label: 'Workspace',
+    icon: LayoutDashboard,
     items: [
       { id: 'overview', label: 'Overview', path: 'overview', icon: LayoutDashboard, permission: 'usage.read', key: 'o', prefetch: pages.overview, keywords: ['dashboard', 'stats', 'usage', 'metrics'] },
       { id: 'usage', label: 'Usage', path: 'usage', icon: BarChart3, permission: 'usage.read', key: 'u', prefetch: pages.usage, keywords: ['costs', 'replies', 'spend', 'limits', 'plan', 'model', 'billing'] },
@@ -94,6 +99,7 @@ export const BUSINESS_NAV: NavSection[] = [
   },
   {
     label: 'AI',
+    icon: Sparkles,
     items: [
       { id: 'tools', label: 'Tools', path: 'tools', icon: Wrench, permission: 'tools.read', key: 'w', prefetch: pages.tools, keywords: ['functions', 'api', 'actions'] },
       { id: 'playground', label: 'Playground', path: 'playground', icon: FlaskConical, permission: 'playground.run', key: 'p', prefetch: pages.playground, keywords: ['chat', 'test', 'try'] },
@@ -101,6 +107,7 @@ export const BUSINESS_NAV: NavSection[] = [
   },
   {
     label: 'Connect',
+    icon: Plug,
     items: [
       { id: 'integrations', label: 'Integrations', path: 'integrations', icon: Plug, permission: 'integrations.read', key: 'i', prefetch: pages.integrations, keywords: ['channels', 'whatsapp', 'telegram', 'discord', 'shopify', 'wordpress', 'webhook', 'guides', 'chat widget', 'appearance'] },
       { id: 'api-keys', label: 'API keys', path: 'api-keys', icon: KeyRound, permission: 'integrations.read', key: 'a', prefetch: pages.apiKeys, keywords: ['chat key', 'token', 'credentials'] },
@@ -108,6 +115,7 @@ export const BUSINESS_NAV: NavSection[] = [
   },
   {
     label: 'Business',
+    icon: Building2,
     items: [
       { id: 'team', label: 'Team', path: 'team', icon: Users, permission: 'members.read', key: 'm', prefetch: pages.team, keywords: ['members', 'invite', 'roles'] },
       { id: 'logs', label: 'Logs', path: 'logs', icon: ScrollText, permission: 'audit.read', key: 'h', prefetch: pages.logs, keywords: ['audit', 'activity', 'history'] },
@@ -120,6 +128,7 @@ export const BUSINESS_NAV: NavSection[] = [
 export const PLATFORM_NAV: NavSection[] = [
   {
     label: 'Platform',
+    icon: ShieldCheck,
     items: [
       { id: 'p-overview', label: 'Overview', path: '/platform/overview', icon: LayoutDashboard, prefetch: pages.platform },
       { id: 'p-businesses', label: 'Businesses', path: '/platform/businesses', icon: Building2, prefetch: pages.platform },
@@ -132,6 +141,7 @@ export const PLATFORM_NAV: NavSection[] = [
   },
   {
     label: 'Catalog',
+    icon: Cpu,
     items: [
       { id: 'p-models', label: 'Models', path: '/platform/models', icon: Cpu, prefetch: pages.platform },
       { id: 'p-templates', label: 'Prompt templates', path: '/platform/templates', icon: FileText, prefetch: pages.platform },

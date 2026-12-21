@@ -309,17 +309,17 @@ export default function TicketsPage() {
   }
 
   return (
-    <div className="flex h-[calc(100dvh-var(--topbar-h))] flex-col">
-      <div className="flex items-center justify-between gap-4 border-b border-line px-[var(--page-x)] py-3.5">
+    <div className="mx-auto flex h-[calc(100dvh-var(--topbar-h))] w-full max-w-[1360px] flex-col gap-4 px-[var(--page-x)] pb-[var(--page-x)] pt-4">
+      <div className="flex items-center justify-between gap-4">
         <div className="flex items-baseline gap-3">
-          <h1 className="text-xl font-bold text-ink">Tickets</h1>
+          <h1 className="text-[1.75rem] font-semibold leading-tight tracking-[-0.025em] text-ink">Tickets</h1>
           {counts && <span className="text-[0.8125rem] text-ink-faint">{counts.open} open · {counts.unassigned} unassigned</span>}
         </div>
         <div className="flex items-center gap-2">{headerActions}</div>
       </div>
-      <div className="grid min-h-0 flex-1 grid-cols-[400px_minmax(0,1fr)] 2xl:grid-cols-[440px_minmax(0,1fr)]">
-        <div className="flex min-h-0 flex-col border-r border-line bg-surface">{listPane}</div>
-        <div className="min-h-0 overflow-hidden">
+      <div className="grid min-h-0 flex-1 grid-cols-[400px_minmax(0,1fr)] gap-4 2xl:grid-cols-[440px_minmax(0,1fr)]">
+        <div className="panel flex min-h-0 flex-col overflow-hidden">{listPane}</div>
+        <div className="panel min-h-0 overflow-hidden">
           {ticketId ? (
             <TicketDetail key={ticketId} id={ticketId} />
           ) : (

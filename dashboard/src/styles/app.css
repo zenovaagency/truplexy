@@ -24,8 +24,8 @@
 
 :root {
   --sidebar-w: 264px;
-  --rail-w: 72px;
-  --topbar-h: 60px;
+  /* Height of the sticky top chrome: one row below lg, the nav row and the page-tab row from lg. */
+  --topbar-h: 64px;
   --page-x: clamp(16px, 3vw, 32px);
   /* Chart slots, in fixed order: black and white shades only, like the
      brand. Ink first, then greys that step apart in lightness; every slot
@@ -43,6 +43,44 @@
   --code-bg: #111111;
   --code-line: #2a2a2a;
   --code-ink: #ececec;
+
+  /* Soft pastel canvas, frosted cards and pill controls (the dashboard's look). */
+  --color-paper: #f6f2f6;
+  --color-surface: #ffffff;
+  --color-surface-2: #f4f2f6;
+  --color-surface-3: #eae7ee;
+  --color-ink-muted: #504c56;
+  --color-ink-faint: #6b6772;
+  --color-line: #ebe7ef;
+  --color-line-strong: #d8d3df;
+  --color-accent-soft: #f0edf3;
+
+  --app-bg:
+    radial-gradient(1100px 720px at 0% 0%, #fdf9ef 0%, transparent 62%),
+    radial-gradient(1100px 720px at 100% 0%, #e7efff 0%, transparent 62%),
+    radial-gradient(1100px 900px at 100% 100%, #f3dde3 0%, transparent 62%),
+    radial-gradient(1000px 900px at 0% 100%, #efe9fb 0%, transparent 62%),
+    #f6f1f6;
+  --panel-bg: rgb(255 255 255 / 0.6);
+  --panel-border: rgb(255 255 255 / 0.75);
+  --panel-shadow: 0 1px 2px rgb(40 20 70 / 0.03), 0 10px 30px rgb(40 20 70 / 0.05);
+  --chrome-bg: rgb(250 247 250 / 0.72);
+  --nav-pill: #0a0a0a;
+  --bar-rest: #ffffff;
+  --bar-rest-line: rgb(20 10 40 / 0.06);
+  --radius-panel: 22px;
+  --tile-blue: #d6e5ff;
+  --tile-yellow: #fbf1c8;
+  --tile-green: #d4eed1;
+  --tile-pink: #fadbe3;
+  --tile-violet: #e6defc;
+  --tile-ink: #0a0a0a;
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --topbar-h: 124px;
+  }
 }
 
 /* ------------------------------------------------------------------ *
@@ -102,6 +140,26 @@
   --chart-2: #a3a3a3;
   --chart-3: #6b6b6b;
   --chart-4: #d4d4d4;
+
+  --app-bg:
+    radial-gradient(1100px 720px at 0% 0%, rgb(120 110 70 / 0.10) 0%, transparent 62%),
+    radial-gradient(1100px 720px at 100% 0%, rgb(70 100 190 / 0.16) 0%, transparent 62%),
+    radial-gradient(1100px 900px at 100% 100%, rgb(170 70 110 / 0.13) 0%, transparent 62%),
+    radial-gradient(1000px 900px at 0% 100%, rgb(110 80 190 / 0.13) 0%, transparent 62%),
+    #0c0c0e;
+  --panel-bg: rgb(26 26 30 / 0.62);
+  --panel-border: rgb(255 255 255 / 0.06);
+  --panel-shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 10px 30px rgb(0 0 0 / 0.25);
+  --chrome-bg: rgb(12 12 14 / 0.72);
+  --nav-pill: #1c1c20;
+  --bar-rest: #2c2c31;
+  --bar-rest-line: rgb(255 255 255 / 0.04);
+  --tile-blue: #1d2a44;
+  --tile-yellow: #3a3219;
+  --tile-green: #1b3320;
+  --tile-pink: #3d1d27;
+  --tile-violet: #2a2145;
+  --tile-ink: #fafafa;
 }
 
 @layer base {
@@ -114,7 +172,9 @@
   }
 
   body {
-    background: var(--color-paper);
+    background: var(--app-bg);
+    background-color: var(--color-paper);
+    background-attachment: fixed;
     color: var(--color-ink);
     font-family: var(--font-sans);
     font-size: 0.875rem;
@@ -189,10 +249,74 @@
 
   /* Surfaces ------------------------------------------------------- */
   .panel {
+    background: var(--panel-bg);
+    border: 1px solid var(--panel-border);
+    border-radius: var(--radius-panel);
+    box-shadow: var(--panel-shadow);
+    -webkit-backdrop-filter: blur(20px) saturate(1.4);
+    backdrop-filter: blur(20px) saturate(1.4);
+  }
+
+  /* A solid white row inside a frosted panel (lists, tiles). */
+  .panel-row {
     background: var(--color-surface);
-    border: 1px solid var(--color-line);
-    border-radius: var(--radius-md);
-    box-shadow: var(--shadow-sm);
+    border-radius: 16px;
+  }
+
+  /* Pastel icon tile, as in list rows. */
+  .tile {
+    display: grid;
+    place-items: center;
+    flex: none;
+    border-radius: 12px;
+    color: var(--tile-ink);
+  }
+  .tile-blue { background: var(--tile-blue); }
+  .tile-yellow { background: var(--tile-yellow); }
+  .tile-green { background: var(--tile-green); }
+  .tile-pink { background: var(--tile-pink); }
+  .tile-violet { background: var(--tile-violet); }
+
+  /* Pill buttons: every size is fully rounded in the dashboard. */
+  .btn-sm,
+  .btn-md,
+  .btn-xs {
+    border-radius: 999px;
+  }
+
+  .btn-ghost {
+    border-color: transparent;
+    box-shadow: 0 0 0 1px var(--color-line);
+  }
+
+  /* Page-level pill tabs and filters: white pills, the current one ink. */
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    height: 38px;
+    padding-inline: 16px;
+    border-radius: 999px;
+    background: var(--color-surface);
+    color: var(--color-ink);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    white-space: nowrap;
+    transition: background-color 200ms var(--ease-out-expo), color 200ms var(--ease-out-expo);
+  }
+  .pill:hover {
+    background: color-mix(in oklab, var(--color-surface) 70%, var(--color-surface-3));
+  }
+  .pill[data-active='true'],
+  .pill[aria-current='page'],
+  .pill[aria-checked='true'] {
+    background: var(--color-btn);
+    color: var(--color-btn-ink);
+  }
+  .pill-sm {
+    height: 30px;
+    padding-inline: 12px;
+    font-size: 0.75rem;
   }
 
   /* Extra-small button for dense rows and toolbars. */
@@ -239,11 +363,11 @@
   /* Form controls --------------------------------------------------- */
   .input {
     width: 100%;
-    height: 38px;
-    border-radius: 10px;
+    height: 40px;
+    border-radius: 999px;
     border: 1px solid var(--color-line);
     background: var(--color-surface);
-    padding-inline: 12px;
+    padding-inline: 16px;
     color: var(--color-ink);
     font-size: 0.875rem;
     transition: border-color 150ms, box-shadow 150ms;
@@ -251,6 +375,7 @@
 
   textarea.input {
     height: auto;
+    border-radius: 16px;
     padding-block: 9px;
     line-height: 1.55;
     resize: vertical;
@@ -261,7 +386,7 @@
     padding-right: 34px;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2361688a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
     background-repeat: no-repeat;
-    background-position: right 10px center;
+    background-position: right 12px center;
   }
 
   .input::placeholder {
@@ -298,9 +423,9 @@
   }
 
   .input-sm {
-    height: 32px;
+    height: 34px;
     font-size: 0.8125rem;
-    border-radius: 8px;
+    padding-inline: 14px;
   }
 
   .checkbox {
@@ -342,22 +467,29 @@
     position: sticky;
     top: 0;
     z-index: 1;
-    background: var(--color-surface-2);
+    background: var(--color-surface);
     color: var(--color-ink-faint);
-    font-size: 0.65rem;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    font-size: 0.8125rem;
+    font-weight: 500;
     font-variant-numeric: tabular-nums;
     text-align: left;
     white-space: nowrap;
-    padding: 9px 14px;
-    border-bottom: 1px solid var(--color-line);
+    padding: 12px 16px;
+  }
+
+  .table th:first-child { border-radius: 14px 0 0 14px; }
+  .table th:last-child { border-radius: 0 14px 14px 0; }
+
+  /* A spacer row's worth of air between the header pill and the first row. */
+  .table thead::after {
+    content: '';
+    display: table-row;
+    height: 6px;
   }
 
   .table td {
-    padding: 11px 14px;
-    border-bottom: 1px solid var(--color-line);
+    padding: 13px 16px;
+    border-bottom: 1px solid color-mix(in oklab, var(--color-line) 70%, transparent);
     vertical-align: middle;
   }
 
@@ -370,8 +502,10 @@
   }
 
   .table tbody tr:hover td {
-    background: color-mix(in oklab, var(--color-surface-2) 60%, transparent);
+    background: color-mix(in oklab, var(--color-surface) 70%, transparent);
   }
+  .table tbody tr:hover td:first-child { border-radius: 14px 0 0 14px; }
+  .table tbody tr:hover td:last-child { border-radius: 0 14px 14px 0; }
 
   /* Chips and badges ------------------------------------------------- */
   .chip {

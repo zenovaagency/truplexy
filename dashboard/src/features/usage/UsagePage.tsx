@@ -163,14 +163,14 @@ export default function UsagePage() {
         ) : (
           <>
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-              <StatCard label="Conversations" icon={<MessagesSquare />} loading={!s} value={formatNumber(s?.conversations.total)} sub={s && `${formatPercent(s.conversations.deflection_rate)} answered by the assistant alone`} trend={s?.by_day.map((d) => d.conversations)} />
-              <StatCard label="Tickets opened" icon={<Ticket />} loading={!s} value={formatNumber(s?.tickets.created)} sub={s && `${formatNumber(s.tickets.closed)} closed · ${formatNumber(s.conversations.handed_off)} handed to a person`} trend={s?.by_day.map((d) => d.tickets_created)} />
+              <StatCard label="Conversations" icon={<MessagesSquare />} loading={!s} value={formatNumber(s?.conversations.total)} sub={s && `${formatPercent(s.conversations.deflection_rate)} answered by the assistant alone`} />
+              <StatCard label="Tickets opened" icon={<Ticket />} loading={!s} value={formatNumber(s?.tickets.created)} sub={s && `${formatNumber(s.tickets.closed)} closed · ${formatNumber(s.conversations.handed_off)} handed to a person`} />
               {seesTokens ? (
                 <StatCard label="Cost per conversation" icon={<Coins />} loading={!s} value={formatCurrency(s?.cost.per_conversation)} sub={s && `${formatCurrency(s.cost.per_ai_resolved)} per answer without a person`} />
               ) : (
                 <StatCard label="Average latency" icon={<Gauge />} loading={!u} value={formatMs(u?.avg_latency_ms)} sub="From request to full reply" />
               )}
-              <StatCard label="Requests" icon={<Activity />} loading={!u} value={formatNumber(u?.requests)} trend={u?.by_day.map((d) => d.requests)} />
+              <StatCard label="Requests" icon={<Activity />} loading={!u} value={formatNumber(u?.requests)} />
             </div>
             {seesTokens && (
               <div className="grid gap-4 sm:grid-cols-3">
@@ -188,7 +188,6 @@ export default function UsagePage() {
                   value={formatCurrency(u?.estimated_cost)}
                   sub={u && u.requests > 0 ? `${formatCurrency(u.estimated_cost / u.requests)} per request` : undefined}
                   info="What you were billed: each model's price, fees included."
-                  trend={u?.by_day.map((d) => d.estimated_cost)}
                 />
                 <StatCard label="Average latency" icon={<Gauge />} loading={!u} value={formatMs(u?.avg_latency_ms)} sub="From request to full reply" />
               </div>
