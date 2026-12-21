@@ -1,9 +1,11 @@
 import { useMemo, useState } from 'react';
-import { Activity, Bot, Coins, Gauge, Hash, MessagesSquare, Ticket, Users } from 'lucide-react';
+import { Activity, Bot, Coins, FileText, Gauge, Hash, MessagesSquare, Ticket, Users } from 'lucide-react';
 import { useTenant } from '@/lib/api/endpoints/business';
+import { useDocuments } from '@/lib/api/endpoints/knowledge';
 import { useSupportStats, useUsageSummary } from '@/lib/api/endpoints/stats';
 import { dayRange, formatCompact, formatCurrency, formatDate, formatMs, formatNumber, formatPercent } from '@/lib/format';
 import { useScopeCtx } from '@/lib/session/scope-context';
+import { cn } from '@/lib/cn';
 import { useStoredState } from '@/hooks';
 import { Card, DataTable, ErrorState, Page, PageHeader, Segmented, Skeleton, SkeletonRows, type Column } from '@/components/ui';
 import { TrendChart } from '@/components/charts';
@@ -42,6 +44,7 @@ export default function UsagePage() {
   const usage = useUsageSummary(range);
   const support = useSupportStats(range, 'bot');
   const tenant = useTenant();
+  const docs = useDocuments({});
   const u = usage.data;
   const s = support.data;
   const t = tenant.data;
@@ -93,7 +96,7 @@ export default function UsagePage() {
 
   const resets = formatDate(nextMonthStart(), { month: 'short', day: 'numeric', timeZone: 'UTC' });
   /** A plan allowance as a card; a limit of 0 means unlimited. */
-  const allowance = (label: string, icon: React.ReactNode, used: number | undefined, limit: number | undefined, format: (n: number) => string, info: string) => {
+  const allowance = (label: string, icon: React.ReactNode, used: number | undefined, limit: number | undefined, format: (n: number) => string, info: string, loading = !t) => {
     const capped = Boolean(limit && limit > 0);
     const share = capped && used !== undefined ? used / limit! : 0;
     return (
@@ -101,7 +104,7 @@ export default function UsagePage() {
         key={label}
         label={label}
         icon={icon}
-        loading={!t}
+        loading={loading}
         value={used === undefined ? '—' : format(used)}
         sub={capped ? `of ${format(limit!)}${label === 'Replies' || label === 'Tokens' ? ` · resets ${resets}` : ''}` : 'No limit on your plan'}
         meter={t ? (capped ? share : 0) : undefined}
@@ -138,11 +141,12 @@ export default function UsagePage() {
             <ErrorState compact error={tenant.error} onRetry={() => tenant.refetch()} />
           </Card>
         ) : (
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <div className={cn('grid gap-4 sm:grid-cols-2', seesTokens ? 'xl:grid-cols-5' : 'xl:grid-cols-4')}>
             {seesTokens && allowance('Tokens', <Hash />, t?.usage.tokens_this_month, t?.limits.tokens_per_month, formatCompact, 'Tokens used by every bot this month, against your plan. Premium models such as Claude Sonnet count their tokens 5x.')}
             {allowance('Replies', <MessagesSquare />, t?.usage.replies_this_month, t?.limits.replies_per_month, formatNumber, 'Replies sent by every bot this month, against your plan.')}
             {allowance('Bots', <Bot />, t?.usage.bots, t?.limits.bots, formatNumber, 'Bots in this business.')}
             {allowance('Team members', <Users />, t?.usage.members, t?.limits.members, formatNumber, 'People in this business.')}
+            {allowance('Documents', <FileText />, docs.data?.pages[0]?.total, t?.limits.documents_per_bot, formatNumber, `Documents in ${bot.name}'s knowledge base. The limit is per bot.`, !t || docs.isPending)}
           </div>
         )}
       </section>
