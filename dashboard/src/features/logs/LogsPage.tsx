@@ -31,7 +31,7 @@ function auditCsv(rows: AuditEvent[], actorName: (e: AuditEvent) => string) {
 }
 
 export default function LogsPage() {
-  const { businessName, scope } = useScopeCtx();
+  const { scope } = useScopeCtx();
   const q = useAudit();
   const members = useMembers();
   const [category, setCategory] = useState<AuditCategory | ''>('');
@@ -80,7 +80,6 @@ export default function LogsPage() {
     <Page>
       <PageHeader
         title="Logs"
-        description={`Who changed what in ${businessName}: members, invitations, roles, bots, API keys, plan and business details. Conversations and documents aren't logged here.`}
         actions={
           <Button leading={<Download />} onClick={download} disabled={!rows.length}>
             Export CSV
@@ -125,7 +124,7 @@ export default function LogsPage() {
                       type="button"
                       onClick={() => setOpen(expanded ? null : e.id)}
                       aria-expanded={expanded}
-                      className="flex w-full items-start gap-3 px-4 py-3 text-left transition-colors hover:bg-surface-2/60 sm:items-center sm:px-5"
+                      className="flex w-full items-start gap-3 px-4 py-3 text-left transition-colors hover:bg-hover sm:items-center sm:px-5"
                     >
                       <Avatar name={name} email={e.actor_email} size={28} className="mt-0.5 sm:mt-0" />
                       <span className="grid min-w-0 flex-1 gap-1 sm:flex sm:items-center sm:gap-3">

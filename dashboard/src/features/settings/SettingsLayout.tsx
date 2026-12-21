@@ -60,10 +60,10 @@ import {
 } from '@/components/ui';
 
 export default function SettingsLayout() {
-  const { href, businessName, can } = useScopeCtx();
+  const { href, can } = useScopeCtx();
   return (
     <Page>
-      <PageHeader title="Settings" description={`Business details, plan, billing, bots and backups for ${businessName}.`} />
+      <PageHeader title="Settings" />
       <SubNav
         items={[
           { to: href('settings/business'), label: 'Business', icon: <Building2 /> },
@@ -271,7 +271,7 @@ export function PlanTab() {
 
       <SubscriptionCard plan={b.plan} />
 
-      <Card title="Plans" description="What each plan includes. Start or change yours in the subscription above." flush>
+      <Card title="Plans" flush>
         {plans.isPending ? (
           <SkeletonRows rows={3} className="p-4" />
         ) : plans.isError ? (
@@ -367,7 +367,7 @@ export function BillingTab() {
               <Wallet className="size-4 text-accent" /> Balance
             </span>
           }
-          description={seesTokens ? "Pays for each further reply once the month's tokens are used up." : 'Your account balance.'}
+          description={seesTokens ? "Pays for each further reply once the month's tokens are used up." : undefined}
         >
           <div className="grid gap-2">
             <p className="text-3xl font-semibold tabular-nums text-ink">{formatCurrency(bl.balance)}</p>
@@ -405,7 +405,7 @@ function LedgerCard() {
   const q = useBillingLedger();
   const rows = useMemo(() => q.data?.pages.flatMap((p) => p.data) ?? [], [q.data]);
   return (
-    <Card title="Balance history" description="Every change to the balance, newest first." flush>
+    <Card title="Balance history" flush>
       {q.isPending ? (
         <SkeletonRows rows={4} className="p-4" />
       ) : q.isError ? (
@@ -488,7 +488,6 @@ export function BotsTab() {
       <Card
         flush
         title="Bots"
-        description="Each bot has its own configuration, knowledge, keys, webhook and tickets. Team and tools are shared."
         actions={
           can('bots.create') && (
             <Button size="xs" variant="accent" leading={<Plus />} disabled={full} onClick={() => setParams({ new: '1' })}>

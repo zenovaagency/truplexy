@@ -38,7 +38,7 @@ import { RoleBadge } from '@/components/domain/badges';
 import { StatusDot, StatusPill, SupportRolesPicker } from '@/components/domain/support';
 
 export default function TeamPage() {
-  const { href, can, businessName } = useScopeCtx();
+  const { href, can } = useScopeCtx();
   const tenant = useTenant();
   const invites = useInvites();
   const members = useMembers();
@@ -47,7 +47,6 @@ export default function TeamPage() {
     <Page>
       <PageHeader
         title="Team"
-        description={`Everyone who works in ${businessName}, and what their role lets them do.`}
         actions={
           can('members.write') && (
             <Button asChild variant="accent" leading={<MailPlus />}>
@@ -436,10 +435,10 @@ function InviteDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o:
                 role="radio"
                 aria-checked={role === r}
                 onClick={() => setRole(r)}
-                className={cn('flex items-start gap-3 rounded-[12px] border p-3 text-left transition-colors', role === r ? 'border-accent bg-accent-soft/50' : 'border-line hover:border-line-strong')}
+                className={cn('flex items-start gap-3 rounded-[12px] border p-3 text-left transition-colors', role === r ? 'border-brand bg-hover' : 'border-line hover:border-brand/40')}
               >
-                <span className={cn('mt-0.5 grid size-4 shrink-0 place-items-center rounded-full border-2', role === r ? 'border-btn' : 'border-line-strong')}>
-                  {role === r && <span className="size-1.5 rounded-full bg-btn" />}
+                <span className={cn('mt-0.5 grid size-4 shrink-0 place-items-center rounded-full border-2', role === r ? 'border-brand' : 'border-line-strong')}>
+                  {role === r && <span className="size-1.5 rounded-full bg-brand" />}
                 </span>
                 <span className="grid">
                   <span className="text-[0.8125rem] font-semibold text-ink">{ROLE_LABEL[r]}</span>
@@ -490,11 +489,11 @@ export function AssignmentTab() {
               onClick={() => setMode(m)}
               className={cn(
                 'flex items-start gap-3 rounded-[12px] border p-3 text-left transition-colors disabled:cursor-default',
-                mode === m ? 'border-accent bg-accent-soft/50' : 'border-line hover:border-line-strong',
+                mode === m ? 'border-brand bg-hover' : 'border-line hover:border-brand/40',
               )}
             >
-              <span className={cn('mt-0.5 grid size-4 shrink-0 place-items-center rounded-full border-2', mode === m ? 'border-btn' : 'border-line-strong')}>
-                {mode === m && <span className="size-1.5 rounded-full bg-btn" />}
+              <span className={cn('mt-0.5 grid size-4 shrink-0 place-items-center rounded-full border-2', mode === m ? 'border-brand' : 'border-line-strong')}>
+                {mode === m && <span className="size-1.5 rounded-full bg-brand" />}
               </span>
               <span className="grid">
                 <span className="flex items-center gap-2 text-[0.8125rem] font-semibold text-ink">

@@ -23,7 +23,7 @@ function Tip({ active, payload, label }: TooltipContentProps) {
     ['var(--chart-2)', 'p95 latency', d.p95 == null ? 'No requests' : formatLatency(d.p95)],
   ];
   return (
-    <div className="min-w-[170px] rounded-[10px] border border-line bg-surface px-3 py-2.5 text-xs shadow-md">
+    <div className="min-w-[170px] frost rounded-[14px] px-3.5 py-2.5 text-xs">
       <p className="mb-1.5 font-semibold text-ink">{typeof label === 'string' ? formatDay(label) : label}</p>
       <ul className="grid gap-1">
         {rows.map(([c, name, value]) => (

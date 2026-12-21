@@ -68,7 +68,7 @@ function greeting() {
 }
 
 export default function OverviewPage() {
-  const { bots, businessName, bot, can, href, seesTokens } = useScopeCtx();
+  const { bots, businessName, can, href, seesTokens } = useScopeCtx();
   const me = useMe();
   const [days, setDays] = useStoredState<Days>('truplexy.overview.days', '30');
   const [statsScope, setStatsScope] = useState<'bot' | 'business'>('bot');
@@ -109,7 +109,6 @@ export default function OverviewPage() {
             {firstName ? `, ${firstName}` : ''}
           </>
         }
-        description={`How ${bot.name} is doing, and what needs your team.`}
         actions={
           <>
             {bots.length > 1 && (
@@ -212,7 +211,7 @@ export default function OverviewPage() {
           )}
         </Card>
 
-        <Card title="At a glance" description="Your team's queue and this month's plan.">
+        <Card title="At a glance">
           {s && t ? (
             <ul className="grid gap-2.5 lg:max-[1439.98px]:grid-cols-2">
               <GlanceRow
@@ -313,7 +312,7 @@ export default function OverviewPage() {
 
       <div className={cn('grid gap-4', [seesTokens, true, can('audit.read')].filter(Boolean).length === 3 ? 'lg:grid-cols-3' : 'lg:grid-cols-2')}>
         {seesTokens && (
-          <Card title="Models" description="Requests per model.">
+          <Card title="Models">
             {u ? (
               <BarList
                 items={u.by_model.map((m) => ({ key: m.model, label: m.model.split('/').pop()!, value: m.requests, hint: formatCurrency(m.estimated_cost) }))}
@@ -500,7 +499,7 @@ function RecentActivity() {
             const d = describeAudit(e, nameOf);
             const actor = e.actor === 'service' ? 'Admin key' : (nameOf(e.actor) ?? e.actor_email ?? 'Someone');
             return (
-              <li key={e.id} className="flex items-start gap-3 rounded-2xl px-3 py-2.5 transition-colors hover:bg-surface/70">
+              <li key={e.id} className="flex items-start gap-3 rounded-2xl px-3 py-2.5 transition-colors hover:bg-hover">
                 <Avatar name={actor} email={e.actor_email} size={26} className="mt-0.5" />
                 <p className="min-w-0 flex-1 text-[0.8125rem] text-ink-muted">
                   <span className="font-semibold text-ink">{actor}</span> {d.verb}

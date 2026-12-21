@@ -674,7 +674,7 @@ export function Composer({ ticket: t }: { ticket: TDetail }) {
             The assistant is answering this conversation. Take it over to reply: the customer sees that you joined, and the assistant stays silent until you hand it back. Notes don't need it.
           </Callout>
         )}
-        <div className={cn('overflow-hidden rounded-[14px] border bg-surface transition-colors focus-within:ring-[3px]', kind === 'note' ? 'border-warn/40 bg-warn-soft/40 focus-within:ring-warn/15' : 'border-line focus-within:border-accent focus-within:ring-accent/15')}>
+        <div className={cn('overflow-hidden rounded-[14px] border bg-surface transition-colors focus-within:ring-[3px]', kind === 'note' ? 'border-warn/40 bg-warn-soft/40 focus-within:ring-warn/15' : 'border-line focus-within:border-brand focus-within:ring-brand/15')}>
           <textarea
             ref={area}
             value={text}

@@ -133,15 +133,15 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
   return (
     <D.Root open={open} onOpenChange={onOpenChange}>
       <D.Portal>
-        <D.Overlay className="fixed inset-0 z-50 bg-[var(--overlay)] backdrop-blur-[2px] animate-fade-in" />
-        <D.Content className="fixed inset-x-3 top-[12dvh] z-50 mx-auto max-w-[620px] overflow-hidden rounded-[18px] border border-line bg-surface shadow-lg outline-none animate-pop-in">
+        <D.Overlay className="fixed inset-0 z-50 bg-[var(--overlay)] backdrop-blur-[4px] animate-fade-in" />
+        <D.Content className="fixed inset-x-3 top-[12dvh] z-50 mx-auto max-w-[620px] overflow-hidden rounded-[24px] frost outline-none animate-pop-in">
           <D.Title className="sr-only">Command menu</D.Title>
           <D.Description className="sr-only">Jump to a page, run an action, or switch business.</D.Description>
           <Command
             loop
-            className="flex max-h-[min(70dvh,520px)] flex-col [&_[cmdk-group-heading]]:mono [&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:pb-1 [&_[cmdk-group-heading]]:pt-3 [&_[cmdk-group-heading]]:text-ink-faint [&_[cmdk-item]]:flex [&_[cmdk-item]]:h-10 [&_[cmdk-item]]:cursor-pointer [&_[cmdk-item]]:items-center [&_[cmdk-item]]:gap-3 [&_[cmdk-item]]:rounded-[10px] [&_[cmdk-item]]:px-3 [&_[cmdk-item]]:text-[0.8125rem] [&_[cmdk-item]]:font-medium [&_[cmdk-item]]:text-ink [&_[cmdk-item]_svg]:size-4 [&_[cmdk-item]_svg]:text-ink-faint [&_[cmdk-item][data-selected=true]]:bg-surface-2"
+            className="flex max-h-[min(70dvh,520px)] flex-col [&_[cmdk-group-heading]]:mono [&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:pb-1 [&_[cmdk-group-heading]]:pt-3 [&_[cmdk-group-heading]]:text-ink-faint [&_[cmdk-item]]:flex [&_[cmdk-item]]:h-10 [&_[cmdk-item]]:cursor-pointer [&_[cmdk-item]]:items-center [&_[cmdk-item]]:gap-3 [&_[cmdk-item]]:rounded-[10px] [&_[cmdk-item]]:px-3 [&_[cmdk-item]]:text-[0.8125rem] [&_[cmdk-item]]:font-medium [&_[cmdk-item]]:text-ink [&_[cmdk-item]_svg]:size-4 [&_[cmdk-item]_svg]:text-ink-faint [&_[cmdk-item][data-selected=true]]:bg-hover"
           >
-            <div className="flex items-center gap-3 border-b border-line px-4">
+            <div className="flex items-center gap-3 border-b border-ink/8 px-4">
               <Search className="size-4 text-ink-faint" />
               <Command.Input
                 value={q}
@@ -169,7 +169,7 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
                 </Command.Group>
               )}
             </Command.List>
-            <div className="hidden items-center gap-4 border-t border-line bg-surface-2/60 px-4 py-2 text-[0.7rem] text-ink-faint sm:flex">
+            <div className="hidden items-center gap-4 border-t border-ink/8 px-4 py-2 text-[0.7rem] text-ink-faint sm:flex">
               <span className="flex items-center gap-1.5">
                 <Kbd>↑</Kbd>
                 <Kbd>↓</Kbd> move

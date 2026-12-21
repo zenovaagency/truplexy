@@ -113,7 +113,6 @@ export default function QueriesPage() {
     <Page>
       <PageHeader
         title="Queries"
-        description="Payments, orders, deliveries and other requests, each with its own form and statuses. The assistant can open them in a conversation and tell customers how theirs stand."
         actions={
           writable &&
           live.length > 0 && (

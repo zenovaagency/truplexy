@@ -403,7 +403,6 @@ export function ModelTable({ s }: { s: Stats }) {
   return (
     <Card
       title="Models"
-      description="Latency and failures of each model call."
       flush={s.recording.model_attempts}
       footer={
         s.recording.model_attempts ? (
@@ -443,7 +442,6 @@ export function BusiestBusinesses({ s }: { s: Stats }) {
   return (
     <Card
       title="Busiest businesses"
-      description="Who is driving load, and who is seeing 5xx."
       flush
       footer={<p className="text-xs text-ink-faint">The 20 businesses with the most requests.</p>}
     >

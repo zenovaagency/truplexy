@@ -68,7 +68,7 @@ const splitFilter = (f: string) => {
 import { CustomerQueries } from '@/features/queries/CustomerQueries';
 
 export default function CustomersPage() {
-  const { can, bot, href } = useScopeCtx();
+  const { can, href } = useScopeCtx();
   const writable = can('customers.write');
   const [search, setSearch] = useState('');
   const q = useDebounce(search.trim(), 300);
@@ -177,7 +177,6 @@ export default function CustomersPage() {
     <Page>
       <PageHeader
         title="Customers"
-        description={`The people ${bot.name} talks to. A chat started from your website or app is linked to the customer who gave their name and email, so every ticket shows who it is from.`}
         actions={
           writable && (
             <Button variant="accent" size="sm" leading={<Plus />} onClick={() => setEdit('new')}>
@@ -431,7 +430,7 @@ function CustomerDetailSheet({
               <ul className="divide-y divide-line rounded-[12px] border border-line">
                 {c.recent_tickets.map((t) => (
                   <li key={t.id}>
-                    <Link to={href(`tickets/${t.id}`)} className="flex items-center gap-3 px-3 py-2.5 text-[0.8125rem] hover:bg-surface-2/60">
+                    <Link to={href(`tickets/${t.id}`)} className="flex items-center gap-3 px-3 py-2.5 text-[0.8125rem] hover:bg-hover">
                       <Inbox className="size-4 shrink-0 text-ink-faint" />
                       <span className="min-w-0 flex-1 truncate font-medium text-ink">{t.subject}</span>
                       <TicketStatusBadge status={t.status} />

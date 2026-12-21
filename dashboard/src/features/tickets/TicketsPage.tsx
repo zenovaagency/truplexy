@@ -225,7 +225,7 @@ export default function TicketsPage() {
                     onMouseEnter={() => void prefetch(t.id)}
                     className={cn(
                       'relative grid gap-1.5 px-4 py-3 transition-colors',
-                      active ? 'bg-accent-soft/70' : 'hover:bg-surface-2/70',
+                      active ? 'bg-accent-soft/70' : 'hover:bg-hover',
                     )}
                   >
                     {active && <span className="absolute inset-y-0 left-0 w-[3px] bg-btn" />}
@@ -472,7 +472,6 @@ function ExportDialog({ open, onOpenChange, query, viewCount, allCount }: {
       open={open}
       onOpenChange={onOpenChange}
       title="Export tickets"
-      description="Download tickets to keep, share or open in a spreadsheet."
       footer={
         running ? (
           <>
@@ -538,7 +537,7 @@ export function HandoffsPage() {
       <PageHeader
         eyebrow={<Link to={href('tickets')} className="hover:text-ink">← Tickets</Link>}
         title="Handoffs"
-        description="Conversations the assistant flagged for a person, with no ticket yet. It keeps replying until someone takes over."
+        description="The assistant keeps replying until someone takes over."
       />
       <Card flush>
         {q.isPending ? (

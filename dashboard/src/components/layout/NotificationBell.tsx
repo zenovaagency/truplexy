@@ -97,7 +97,7 @@ export function NotificationBell() {
       </span>
 
       <PopoverContent align="end" className="flex max-h-[min(560px,var(--radix-popover-content-available-height))] w-[380px] flex-col overflow-hidden">
-        <header className="flex min-h-14 items-center gap-2.5 border-b border-line py-2 pl-4 pr-2.5">
+        <header className="flex min-h-14 items-center gap-2.5 border-b border-ink/8 py-2 pl-4 pr-2.5">
           <h2 className="text-[0.9375rem] font-semibold text-ink">Notifications</h2>
           <LiveBadge status={status} />
           {unread > 0 && (
@@ -116,7 +116,7 @@ export function NotificationBell() {
                     store.update((list) => markRead(list, (x) => x.id === n.id));
                     setOpen(false);
                   }}
-                  className="flex items-center gap-3 rounded-[12px] p-2.5 transition-colors hover:bg-surface-2"
+                  className="flex items-center gap-3 rounded-[12px] p-2.5 transition-colors hover:bg-hover"
                 >
                   <span className={cn('tile size-9 [&_svg]:size-4', KIND[n.kind].tile)}>{KIND[n.kind].icon}</span>
                   <span className="grid min-w-0 flex-1">

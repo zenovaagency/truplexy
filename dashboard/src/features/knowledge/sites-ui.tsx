@@ -158,7 +158,7 @@ export function PageList({
                       />
                       <span className="grid min-w-0 flex-1">
                         <span className={cn('truncate text-[0.8125rem] font-medium', p.selected ? 'text-ink' : 'text-ink-muted')}>{p.title || pathOf(p.url)}</span>
-                        <a href={p.url} target="_blank" rel="noreferrer" className="inline-flex min-w-0 items-center gap-1 text-xs text-ink-faint hover:text-accent">
+                        <a href={p.url} target="_blank" rel="noreferrer" className="inline-flex min-w-0 items-center gap-1 text-xs text-ink-faint hover:text-violet-ink">
                           <span className="truncate">{pathOf(p.url)}</span>
                           <ExternalLink className="size-3 shrink-0" />
                         </a>

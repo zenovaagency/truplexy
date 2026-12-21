@@ -95,9 +95,9 @@ export function Select({ value, onChange, options, placeholder, size, className,
 
 function Item({ option: o }: { option: SelectOption }) {
   return (
-    <S.Item value={toItem(o.value)} disabled={o.disabled} data-value={o.value} className={cn(itemCls, 'relative pr-9 data-[state=checked]:bg-surface-2/70 data-[state=checked]:data-[highlighted]:bg-surface-2')}>
+    <S.Item value={toItem(o.value)} disabled={o.disabled} data-value={o.value} className={cn(itemCls, 'relative pr-9 data-[state=checked]:bg-selected data-[state=checked]:font-semibold')}>
       <S.ItemText>{o.label}</S.ItemText>
-      <S.ItemIndicator className="absolute right-2.5 [&_svg]:!text-accent">
+      <S.ItemIndicator className="absolute right-2.5 [&_svg]:!text-brand">
         <Check />
       </S.ItemIndicator>
     </S.Item>

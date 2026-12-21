@@ -107,7 +107,7 @@ function Picture({ img, alt, refresher }: { img: Attachment; alt: string; refres
         onClick={() => void enlarge()}
         aria-haspopup="dialog"
         aria-label={`${alt}. View larger`}
-        className="relative overflow-hidden rounded-[12px] border border-line bg-surface-2 outline-none transition-shadow focus-visible:ring-2 focus-visible:ring-accent [@media(pointer:coarse)]:min-h-0"
+        className="relative overflow-hidden rounded-[12px] border border-line bg-surface-2 outline-none transition-shadow focus-visible:ring-2 focus-visible:ring-brand [@media(pointer:coarse)]:min-h-0"
         style={{ width: thumb.width, height: thumb.height }}
       >
         {phase === 'refreshing' ? (

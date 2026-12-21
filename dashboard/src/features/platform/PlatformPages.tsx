@@ -279,7 +279,7 @@ export function PlatformOverview() {
   }, [tenants.data]);
   return (
     <Page>
-      <PageHeader eyebrow="Platform" title="Overview" description="Every business on Truplexy, this month." />
+      <PageHeader eyebrow="Platform" title="Overview" />
       {q.isError ? (
         <Card><ErrorState error={q.error} onRetry={() => q.refetch()} /></Card>
       ) : (
@@ -368,7 +368,7 @@ export function PlatformOverview() {
               { to: '/platform/models', icon: Cpu, title: 'Models', text: 'What Truplexy answers with, by routing tier.' },
               { to: '/platform/templates', icon: FileText, title: 'Prompt templates', text: 'Starting instructions per business type.' },
             ].map((l) => (
-              <Link key={l.to} to={l.to} className="panel flex items-center gap-3 p-4 transition-colors hover:border-line-strong">
+              <Link key={l.to} to={l.to} className="panel flex items-center gap-3 p-4 transition-colors hover:border-brand/40">
                 <span className="grid size-10 place-items-center rounded-[12px] bg-accent-soft text-accent"><l.icon className="size-5" /></span>
                 <span className="grid flex-1">
                   <span className="font-semibold text-ink">{l.title}</span>
@@ -448,7 +448,7 @@ export function PlatformBusinesses() {
   ];
   return (
     <Page>
-      <PageHeader eyebrow="Platform" title="Businesses" description="Change a business's plan, override its limits, top up its balance, suspend it or delete it." />
+      <PageHeader eyebrow="Platform" title="Businesses" />
       <Card flush>
         <div className="flex flex-wrap items-center gap-3 border-b border-line p-3">
           <SearchBox value={search} onChange={setSearch} placeholder="Search name, ID or owner" />
@@ -870,7 +870,7 @@ export function PlatformDeletions() {
       <PageHeader
         eyebrow="Platform"
         title="Deletions"
-        description="Owners' requests to delete their business, and deleted businesses. A deleted business can be restored for 30 days; then a daily job erases it. People's accounts are kept."
+        description="Deleted businesses can be restored for 30 days, then they are erased."
       />
       <DeletionRequestsCard />
       <DeletedBusinessesCard />
@@ -989,7 +989,7 @@ function DeletedBusinessesCard() {
   const q = useDeletedTenants();
   const restore = useRestoreConfirm();
   return (
-    <Card flush title="Deleted businesses" description="Newest first. Restored and erased ones stay listed as a record.">
+    <Card flush title="Deleted businesses">
       {q.isPending ? (
         <SkeletonRows rows={3} className="p-4" />
       ) : q.isError ? (
@@ -1105,7 +1105,6 @@ export function PlatformUsers() {
       <PageHeader
         eyebrow="Platform"
         title="Users"
-        description="Everyone with a Truplexy account, most recently seen first."
         actions={
           <Button variant="accent" leading={<UserPlus />} onClick={() => setInviting(true)}>
             Invite user
@@ -1545,7 +1544,7 @@ export function PlatformTickets() {
   const rows = useMemo(() => q.data?.pages.flatMap((p) => p.data) ?? [], [q.data]);
   return (
     <Page>
-      <PageHeader eyebrow="Platform" title="Tickets" description="Every business's tickets, read only. Open one to act on it inside its business." />
+      <PageHeader eyebrow="Platform" title="Tickets" />
       <Card flush>
         <div className="flex flex-wrap items-center gap-2 border-b border-line p-3">
           <Segmented size="xs" label="View" value={f.view ?? 'all'} onChange={(v) => setF({ ...f, view: v })} options={[{ value: 'open', label: 'Open' }, { value: 'needs_reply', label: 'Needs reply' }, { value: 'escalated', label: 'Escalated' }, { value: 'all', label: 'All' }]} />
@@ -1618,7 +1617,7 @@ export function PlatformCustomers() {
   const rows = useMemo(() => q.data?.pages.flatMap((p) => p.data) ?? [], [q.data]);
   return (
     <Page>
-      <PageHeader eyebrow="Platform" title="Customers" description="Every business's customers, most recently seen first. Open one to see or edit it inside its business." />
+      <PageHeader eyebrow="Platform" title="Customers" />
       <Card flush>
         <div className="flex flex-wrap items-center gap-2 border-b border-line p-3">
           <SearchBox value={search} onChange={setSearch} placeholder="Search name, email or phone" />
@@ -1706,7 +1705,7 @@ export function PlatformTools() {
   const toggle = useTogglePlatformTool();
   return (
     <Page>
-      <PageHeader eyebrow="Platform" title="Tools" description="Every business's tools, with the last 30 days of calls. Turn one off if it misbehaves; no bot can call it until you turn it back on." />
+      <PageHeader eyebrow="Platform" title="Tools" description="No bot can call a tool while it is turned off." />
       <Card flush>
         <div className="border-b border-line p-3">
           <Select size="sm" className="w-56" aria-label="Business" value={tenant} onChange={(e) => setTenant(e.target.value)} placeholder="All businesses" options={liveBusinesses(tenants.data).map((t) => ({ value: t.id, label: t.name }))} />
@@ -1788,7 +1787,7 @@ export function PlatformChannels() {
 
   return (
     <Page>
-      <PageHeader eyebrow="Platform" title="Channels" description="Every business's channels, newest first. Turn one off if it's abused; its keys stop working until you turn it back on." />
+      <PageHeader eyebrow="Platform" title="Channels" description="A channel's keys stop working while it is turned off." />
       <Card flush>
         <div className="flex flex-wrap items-center gap-2 border-b border-line p-3">
           <Segmented
@@ -1981,7 +1980,7 @@ export function PlatformModels() {
       <PageHeader
         eyebrow="Platform"
         title="Models"
-        description="The models Truplexy answers with. Routing gives each message to a model by its tier. Businesses pay OpenRouter's price plus each model's fee and commission. Models are never deleted: retire one and its bots move to the default."
+        description="Businesses pay OpenRouter's price plus each model's fee and commission. Retire a model and its bots move to the default."
         actions={
           <>
             <Button variant="ghost" leading={<RefreshCw />} loading={refreshAll.isPending} onClick={refresh}>Refresh all prices</Button>
@@ -2371,7 +2370,7 @@ export function PlatformTemplates() {
       <PageHeader
         eyebrow="Platform"
         title="Prompt templates"
-        description="Starting instructions businesses pick from. Truplexy's fixed instructions are always placed before them."
+        description="Truplexy's fixed instructions are always placed before these."
         actions={<Button variant="accent" leading={<Plus />} onClick={() => setEdit('new')}>New template</Button>}
       />
       {q.data && q.data.own_prompt_bots > 0 && (
@@ -2384,7 +2383,7 @@ export function PlatformTemplates() {
       ) : (
         <div className="grid gap-3 lg:grid-cols-2">
           {q.data.templates.map((t) => (
-            <button key={t.id} type="button" onClick={() => setEdit(t)} className="panel grid content-start gap-2 p-4 text-left transition-colors hover:border-line-strong">
+            <button key={t.id} type="button" onClick={() => setEdit(t)} className="panel grid content-start gap-2 p-4 text-left transition-colors hover:border-brand/40">
               <span className="flex flex-wrap items-center gap-2">
                 <span className="flex-1 font-semibold text-ink">{t.name}</span>
                 {t.is_default && <Badge tone="accent">Default</Badge>}
@@ -2547,7 +2546,7 @@ export function PlatformChannelTypes() {
       <PageHeader
         eyebrow="Platform"
         title="Channel types"
-        description="The kinds of channel businesses can add to a bot. Mark a type upcoming while it isn't available yet, or hide it to stop offering it; channels already of it keep working."
+        description="Hide a type to stop offering it. Channels already using it keep working."
         actions={<Button variant="accent" leading={<Plus />} onClick={() => setEdit('new')}>New type</Button>}
       />
       <Card flush>

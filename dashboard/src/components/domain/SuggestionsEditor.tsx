@@ -88,7 +88,7 @@ export function SuggestionsEditor({ value, onChange, disabled, describedBy }: { 
                 type="button"
                 disabled={disabled}
                 onClick={() => add(idea)}
-                className="rounded-full border border-line px-2.5 py-1 font-medium text-ink-muted transition-colors hover:border-accent hover:text-accent disabled:pointer-events-none disabled:opacity-50"
+                className="rounded-full border border-line px-2.5 py-1 font-medium text-ink-muted transition-colors hover:border-brand hover:text-violet-ink disabled:pointer-events-none disabled:opacity-50"
               >
                 {idea}
               </button>

@@ -96,7 +96,7 @@ export function AppShell({ variant }: { variant: 'business' | 'platform' }) {
               <button
                 type="button"
                 onClick={() => setPalette(true)}
-                className="hidden h-9 w-60 items-center gap-2 rounded-full border border-line bg-surface pl-3.5 pr-2 text-[0.8125rem] text-ink-faint transition-colors hover:border-line-strong lg:flex"
+                className="hidden h-9 w-60 items-center gap-2 rounded-full border border-line bg-surface pl-3.5 pr-2 text-[0.8125rem] text-ink-faint transition-colors hover:border-brand/40 lg:flex"
               >
                 <Search className="size-4" />
                 <span className="flex-1 truncate text-left">Search or jump to…</span>
@@ -187,7 +187,7 @@ function PlanUsage({ collapsed, onNavigate }: { collapsed: boolean; onNavigate?:
   const figure = off ? 'Off' : `${formatCompact(used)} / ${limit > 0 ? formatCompact(limit) : '∞'}`;
   if (collapsed) return <SidebarLink to={href('settings/plan')} onClick={onNavigate} icon={<Gauge />} label={`AI replies: ${figure}`} collapsed />;
   return (
-    <Link to={href('settings/plan')} onClick={onNavigate} className="mb-1 grid gap-2 rounded-[14px] bg-surface p-3 transition-colors hover:bg-surface-2">
+    <Link to={href('settings/plan')} onClick={onNavigate} className="mb-1 grid gap-2 rounded-[14px] bg-surface p-3 transition-colors hover:bg-hover">
       <div className="flex items-baseline justify-between gap-2 text-xs">
         <span className="font-semibold text-ink">AI replies</span>
         <span className="tabular-nums text-ink-faint">{figure}</span>

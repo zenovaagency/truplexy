@@ -86,7 +86,7 @@ export function StatusPill({
   );
   const shown = onChange ? (
     <Menu>
-      <MenuTrigger aria-label={`Status for ${name}: ${label}`} className={cn(pill, 'transition-colors duration-200 hover:bg-surface-3 data-[state=open]:bg-surface-3')}>
+      <MenuTrigger aria-label={`Status for ${name}: ${label}`} className={cn(pill, 'transition-colors duration-200 hover:bg-hover data-[state=open]:bg-hover')}>
         {body}
         <ChevronDown className="size-3.5 text-ink-faint" />
       </MenuTrigger>
@@ -183,7 +183,7 @@ export function SupportRolesPicker({
       <PopoverTrigger
         disabled={disabled}
         aria-label={`Support roles for ${name}`}
-        className="group flex min-h-8 max-w-64 items-center gap-1.5 rounded-[9px] px-1.5 py-1 text-left hover:bg-surface-2 disabled:cursor-default disabled:hover:bg-transparent"
+        className="group flex min-h-8 max-w-64 items-center gap-1.5 rounded-[9px] px-1.5 py-1 text-left hover:bg-hover disabled:cursor-default disabled:hover:bg-transparent"
       >
         <SupportRoleList roles={current} />
         {!disabled && <ChevronDown className="size-3.5 shrink-0 text-ink-faint" />}

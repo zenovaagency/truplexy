@@ -40,7 +40,7 @@ import { ProductImage, useProductProperties } from './shared';
 export { ImportReviewPage } from './ImportReviewPage';
 
 export default function ProductsPage() {
-  const { can, bot, href } = useScopeCtx();
+  const { can, href } = useScopeCtx();
   const writable = can('products.write');
   const [search, setSearch] = useState('');
   const q = useDebounce(search.trim(), 300);
@@ -90,7 +90,7 @@ export default function ProductsPage() {
     <Page>
       <PageHeader
         title="Products"
-        description={`What ${bot.name} can tell customers about: prices, stock and links. Turn on the built-in product search under Tools so the assistant can look them up.`}
+        description="The assistant can look these up once product search is on under Tools."
         actions={
           writable && (
             <>
@@ -121,7 +121,7 @@ export default function ProductsPage() {
           <ul className="grid gap-2">
             {pending.map((i) => (
               <li key={i.id}>
-                <Link to={href(`products/imports/${i.id}`)} className="flex items-center gap-3 rounded-[10px] border border-line px-3 py-2.5 text-[0.8125rem] hover:bg-surface-2/60">
+                <Link to={href(`products/imports/${i.id}`)} className="flex items-center gap-3 rounded-[10px] border border-line px-3 py-2.5 text-[0.8125rem] hover:bg-hover">
                   {i.source === 'url' ? <Globe className="size-4 shrink-0 text-ink-faint" /> : <FileUp className="size-4 shrink-0 text-ink-faint" />}
                   <span className="min-w-0 flex-1 truncate font-medium text-ink">{i.name}</span>
                   {i.status === 'ready' && <span className="text-xs text-ink-faint">{formatNumber(i.item_count)} found</span>}

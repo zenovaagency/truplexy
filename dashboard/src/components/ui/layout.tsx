@@ -131,7 +131,7 @@ export function SubNav({ items, className }: { items: TabItem[]; className?: str
                   data-on={on}
                   className={cn(
                     'inline-flex h-[34px] items-center gap-2 whitespace-nowrap rounded-full px-3.5 text-[0.8125rem] font-medium transition-colors duration-200 [&_svg]:size-4 [@media(pointer:coarse)]:h-11',
-                    on ? 'relative text-btn-ink' : 'text-ink-muted hover:bg-surface-2 hover:text-ink',
+                    on ? 'relative text-btn-ink' : 'text-ink-muted hover:bg-hover hover:text-ink',
                   )}
                 >
                   {i.icon}
@@ -183,7 +183,7 @@ export function Segmented<T extends string>({
             'min-w-fit',
             stretch && 'flex-1 justify-center',
             size === 'xs' ? 'h-[26px] px-3 text-xs' : 'h-[30px] px-3.5 text-[0.8125rem]',
-            value === o.value ? 'relative text-btn-ink' : 'text-ink-faint hover:bg-surface-2 hover:text-ink',
+            value === o.value ? 'relative text-btn-ink' : 'text-ink-faint hover:bg-hover hover:text-ink',
           )}
         >
           {o.label}

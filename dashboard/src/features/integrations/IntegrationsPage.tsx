@@ -85,13 +85,12 @@ import { WEB_SDK_DOCS, type IntegrationCode, type Lang, type LangPack } from './
 const SHOPIFY_SWITCH_NOTE = "Turning it back on doesn't restore the store's tools after an uninstall in Shopify; Reconnect does.";
 
 export default function IntegrationsPage() {
-  const { href, bot } = useScopeCtx();
+  const { href } = useScopeCtx();
   const webhook = useWebhook();
   return (
     <Page>
       <PageHeader
         title="Integrations"
-        description={`Connect ${bot.name} to the places your customers already talk to you. Every channel uses the same assistant, knowledge and ticket queue.`}
       />
       <SubNav
         items={[
@@ -188,7 +187,7 @@ export function CatalogTab() {
               aria-pressed={group === g}
               className={cn(
                 'chip h-8 border transition-colors',
-                group === g ? 'border-accent bg-accent-soft text-accent' : 'border-line bg-surface text-ink-muted hover:border-line-strong',
+                group === g ? 'border-brand bg-accent-soft text-accent' : 'border-line bg-surface text-ink-muted hover:border-brand/40',
               )}
             >
               {g === 'all' ? 'All' : g === 'connected' ? `Connected · ${connectedCount}` : GROUP_LABEL[g as IntegrationGroup]}
@@ -270,7 +269,7 @@ export function CatalogTab() {
                     </div>
                   </>
                 );
-                const cls = cn(CARD, 'transition-all hover:-translate-y-0.5 hover:border-line-strong hover:shadow-md');
+                const cls = cn(CARD, 'transition-all hover:-translate-y-0.5 hover:border-brand/40 hover:shadow-md');
                 return i.id === 'webhooks' ? (
                   <Link key={i.id} to={href('integrations/webhook')} className={cls}>
                     {card}
@@ -767,11 +766,11 @@ function GuideChannel({ integration: i, channels, value, onChange }: { integrati
               <label
                 className={cn(
                   'flex items-center gap-2.5 rounded-[10px] border px-3 py-2 text-[0.8125rem]',
-                  value === c.id ? 'border-accent bg-accent-soft/50' : 'border-line',
+                  value === c.id ? 'border-brand bg-hover' : 'border-line',
                   c.active ? 'cursor-pointer' : 'opacity-60',
                 )}
               >
-                <input type="radio" name="guide-channel" className="accent-[var(--color-accent)]" checked={value === c.id} disabled={!c.active} onChange={() => onChange(c.id)} />
+                <input type="radio" name="guide-channel" className="accent-brand" checked={value === c.id} disabled={!c.active} onChange={() => onChange(c.id)} />
                 <span className="flex-1 truncate font-medium text-ink">{c.name}</span>
                 <span className="text-xs text-ink-faint">{pluralize(c.api_keys, 'key')}</span>
                 <ChannelStatusBadge channel={c} />
@@ -1070,7 +1069,6 @@ export function ChannelsTab() {
       <Card
         flush
         title={`Channels of ${bot.name}`}
-        description="Each place customers reach the assistant, such as a Discord server or your website's chat. Tickets show which channel they came from."
         actions={
           writable && (
             <span className="flex items-center gap-2">

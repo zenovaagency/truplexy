@@ -162,7 +162,7 @@ export function Slider({
       </RSlider.Track>
       <RSlider.Thumb
         aria-label={label}
-        className="block size-[18px] rounded-full border border-line-strong bg-white shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-accent/50 [@media(pointer:coarse)]:size-6"
+        className="block size-[18px] rounded-full border border-line-strong bg-white shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-brand/50 [@media(pointer:coarse)]:size-6"
       />
     </RSlider.Root>
   );

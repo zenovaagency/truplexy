@@ -89,7 +89,7 @@ export function ImportDialog({ mode: initial, onClose }: { mode: 'file' | 'url';
               aria-label="Choose a file to import"
               className={cn(
                 'grid cursor-pointer place-items-center gap-2 rounded-[16px] border-2 border-dashed px-6 py-8 text-center transition-colors',
-                drag ? 'border-accent bg-accent-soft' : 'border-line-strong bg-surface-2/50 hover:border-accent/60',
+                drag ? 'border-brand bg-accent-soft' : 'border-line-strong bg-surface-2/50 hover:border-brand/60',
               )}
             >
               <span className="grid size-11 place-items-center rounded-2xl bg-surface text-accent shadow-sm">

@@ -70,8 +70,8 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
       {children}
       <A.Root open={open} onOpenChange={(o) => !o && !busy && close(false)}>
         <A.Portal>
-          <A.Overlay className="fixed inset-0 z-50 bg-[var(--overlay)] backdrop-blur-[2px] animate-fade-in" />
-          <A.Content className="fixed inset-x-3 bottom-3 z-50 rounded-[20px] border border-line bg-surface p-5 shadow-lg outline-none animate-pop-in sm:inset-auto sm:left-1/2 sm:top-1/2 sm:w-full sm:max-w-[440px] sm:-translate-x-1/2 sm:-translate-y-1/2">
+          <A.Overlay className="fixed inset-0 z-50 bg-[var(--overlay)] backdrop-blur-[4px] animate-fade-in" />
+          <A.Content className="fixed inset-x-3 bottom-3 z-50 rounded-[24px] frost frost-solid p-5 outline-none animate-pop-in sm:inset-auto sm:left-1/2 sm:top-1/2 sm:w-full sm:max-w-[440px] sm:-translate-x-1/2 sm:-translate-y-1/2">
             <div className="flex gap-3.5">
               {danger && (
                 <span className="grid size-10 shrink-0 place-items-center rounded-full bg-danger-soft text-danger">

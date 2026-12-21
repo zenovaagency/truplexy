@@ -55,7 +55,7 @@ export function PropertyField({
                 aria-pressed={on}
                 disabled={disabled}
                 onClick={() => toggle(o.value)}
-                className={cn('chip cursor-pointer border transition-colors', on ? 'border-accent bg-accent-soft text-accent' : 'border-line text-ink-muted hover:text-ink')}
+                className={cn('chip cursor-pointer border transition-colors', on ? 'border-brand bg-accent-soft text-accent' : 'border-line text-ink-muted hover:text-ink')}
               >
                 {o.label}
               </button>

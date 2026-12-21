@@ -138,7 +138,7 @@ export function WidgetTab() {
                 </div>
               </Card>
 
-              <Card title="Brand" description="Shown in the header and on the chat button.">
+              <Card title="Brand">
                 <div className="grid gap-5">
                   <div className="grid gap-1.5">
                     {/* The editor has its own buttons, so it is titled rather than labelled. */}

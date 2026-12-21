@@ -34,7 +34,7 @@ export default function AccountPage() {
 
   return (
     <Page>
-      <PageHeader title="Account" description="Your name, sign-in email and password. These belong to you, not to any one business." />
+      <PageHeader title="Account" />
       <div className="grid max-w-3xl gap-5">
         {recovery && (
           <Callout tone="accent" icon={<KeyRound />} title="Choose a new password">
@@ -68,7 +68,7 @@ function ProfileCard() {
   const valid = trimmed.length >= 1 && trimmed.length <= NAME_MAX;
 
   return (
-    <Card title="Profile" description="Teammates see your picture and name next to your replies and in the team list.">
+    <Card title="Profile">
       <div className="grid gap-5">
         <div className="grid gap-1.5">
           <p className="text-[0.8125rem] font-semibold text-ink">Profile picture</p>
@@ -142,7 +142,7 @@ function EmailCard() {
   const pending = sentTo ?? user?.pendingEmail;
 
   return (
-    <Card title="Email" description="The address you sign in with, and where Truplexy writes to you.">
+    <Card title="Email">
       <form
         className="grid gap-5"
         noValidate

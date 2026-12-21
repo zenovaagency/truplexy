@@ -80,7 +80,7 @@ export function AssigneePicker({
         {!disabled && <ChevronDown className="size-4 text-ink-faint" />}
       </PopoverTrigger>
       <PopoverContent className="w-64 p-0">
-        <Command className="[&_[cmdk-item]]:flex [&_[cmdk-item]]:h-9 [&_[cmdk-item]]:cursor-pointer [&_[cmdk-item]]:items-center [&_[cmdk-item]]:gap-2.5 [&_[cmdk-item]]:rounded-[9px] [&_[cmdk-item]]:px-2.5 [&_[cmdk-item]]:text-[0.8125rem] [&_[cmdk-item][data-selected=true]]:bg-surface-2">
+        <Command className="[&_[cmdk-item]]:flex [&_[cmdk-item]]:h-9 [&_[cmdk-item]]:cursor-pointer [&_[cmdk-item]]:items-center [&_[cmdk-item]]:gap-2.5 [&_[cmdk-item]]:rounded-[9px] [&_[cmdk-item]]:px-2.5 [&_[cmdk-item]]:text-[0.8125rem] [&_[cmdk-item][data-selected=true]]:bg-hover">
           <Command.Input placeholder="Assign to…" className="h-10 w-full border-b border-line bg-transparent px-3 text-[0.8125rem] outline-none placeholder:text-ink-faint" />
           <Command.List className="max-h-64 overflow-y-auto p-1.5">
             <Command.Empty className="py-6 text-center text-xs text-ink-faint">No one matches.</Command.Empty>
@@ -93,7 +93,7 @@ export function AssigneePicker({
             >
               <UserX className="size-4 text-ink-faint" />
               <span className="flex-1">Unassigned</span>
-              {!value && <Check className="size-4 text-accent" />}
+              {!value && <Check className="size-4 text-brand" />}
             </Command.Item>
             {assignees.map((m) => (
               <Command.Item
@@ -112,7 +112,7 @@ export function AssigneePicker({
                   </span>
                   <span className="truncate text-[0.7rem] text-ink-faint">{m.email}</span>
                 </span>
-                {value === m.user_id && <Check className="size-4 text-accent" />}
+                {value === m.user_id && <Check className="size-4 text-brand" />}
               </Command.Item>
             ))}
           </Command.List>

@@ -27,7 +27,7 @@ const DASH: Record<number, string | undefined> = { 1: undefined, 2: '6 4', 3: '2
 function ChartTooltip({ active, payload, label, series, format }: TooltipContentProps & { series: Series[]; format: (n: number) => string }) {
   if (!active || !payload?.length) return null;
   return (
-    <div className="min-w-[160px] rounded-[14px] bg-surface px-3.5 py-2.5 text-xs shadow-md ring-1 ring-line">
+    <div className="min-w-[160px] frost rounded-[14px] px-3.5 py-2.5 text-xs">
       <p className="mb-1.5 text-ink-faint">{typeof label === 'string' ? formatDay(label) : label}</p>
       <ul className="grid gap-1">
         {series.map((s) => {

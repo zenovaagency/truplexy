@@ -170,13 +170,13 @@ export default function PlaygroundPage() {
     <Page>
       <PageHeader
         title="Playground"
-        description={`Chat with ${bot.name} as a customer would, using the tools you've chosen, including changes you haven't saved. Real model and tool calls are made.`}
+        description="Uses your unsaved changes, and makes real model and tool calls."
       />
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_320px]">
         <Card flush className="flex h-[min(760px,calc(100dvh-220px))] min-h-[520px] flex-col overflow-hidden" bodyClassName="flex min-h-0 flex-col">
           <div className="relative flex min-h-0 flex-1 flex-col" {...pic.dropProps}>
           {pic.dragging && (
-            <div className="pointer-events-none absolute inset-0 z-10 grid place-items-center border-2 border-dashed border-accent bg-accent-soft/80 text-sm font-semibold text-accent">
+            <div className="pointer-events-none absolute inset-0 z-10 grid place-items-center border-2 border-dashed border-brand bg-accent-soft/80 text-sm font-semibold text-accent">
               <span className="inline-flex items-center gap-2">
                 <ImagePlus className="size-5" aria-hidden /> Drop pictures to attach
               </span>
@@ -213,7 +213,7 @@ export default function PlaygroundPage() {
                 action={
                   <div className="flex max-w-md flex-wrap justify-center gap-2">
                     {SUGGESTIONS.map((s) => (
-                      <button key={s} type="button" onClick={() => void send(s)} className="chip border border-line bg-surface text-ink-muted transition-colors hover:border-accent hover:text-accent">
+                      <button key={s} type="button" onClick={() => void send(s)} className="chip border border-line bg-surface text-ink-muted transition-colors hover:border-brand hover:text-violet-ink">
                         {s}
                       </button>
                     ))}
@@ -386,7 +386,7 @@ function Bubble({ m, last, onResend, busy, refresher }: { m: PlaygroundMessage; 
                 href={s.url}
                 target="_blank"
                 rel="noreferrer"
-                className="flex items-center gap-2 rounded-[10px] border border-line bg-surface px-3 py-2 text-xs hover:border-line-strong"
+                className="flex items-center gap-2 rounded-[10px] border border-line bg-surface px-3 py-2 text-xs hover:border-brand/40"
               >
                 <Globe className="size-3.5 shrink-0 text-accent" />
                 <span className="truncate font-semibold text-ink">{s.title || s.url}</span>

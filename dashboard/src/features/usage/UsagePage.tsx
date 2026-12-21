@@ -115,11 +115,6 @@ export default function UsagePage() {
     <Page>
       <PageHeader
         title="Usage"
-        description={
-          seesTokens
-            ? `What your plan allows and what ${bot.name} is using: replies, tokens, conversations and model costs.`
-            : `What your plan allows and what ${bot.name} is handling: replies, conversations and tickets.`
-        }
         actions={
           <Segmented
             label="Date range"
@@ -195,7 +190,7 @@ export default function UsagePage() {
 
             <Card
               title="Per day"
-              description={seesTokens ? "Model requests made for this bot's customers, per UTC day." : "AI requests made for this bot's customers, per UTC day."}
+              description="Per day, in UTC."
               actions={
                 seesTokens && (
                   <Segmented
@@ -216,7 +211,7 @@ export default function UsagePage() {
             </Card>
 
             {seesTokens && (
-              <Card title="By model" description="The models that answered in this period. Truplexy picks one for each message." flush>
+              <Card title="By model" flush>
                 {!u ? (
                   <div className="p-5">
                     <SkeletonRows rows={4} />

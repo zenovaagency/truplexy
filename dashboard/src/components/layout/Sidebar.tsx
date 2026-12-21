@@ -87,7 +87,7 @@ export function Sidebar({ sections, hrefFor, counts, collapsed, onToggleCollapse
         {footer}
         {onToggleCollapsed && (
           <Tip content={collapsed ? 'Expand sidebar' : 'Show icons only'} side="right">
-            <button type="button" onClick={onToggleCollapsed} className={cn(rowCls, 'text-ink-muted hover:bg-surface hover:text-ink', collapsed ? 'w-10 justify-center' : 'w-full px-3.5')} aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}>
+            <button type="button" onClick={onToggleCollapsed} className={cn(rowCls, 'text-ink-muted hover:bg-hover hover:text-ink', collapsed ? 'w-10 justify-center' : 'w-full px-3.5')} aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}>
               {collapsed ? <PanelLeftOpen /> : <PanelLeftClose />}
               {!collapsed && 'Collapse'}
             </button>
@@ -115,7 +115,7 @@ export function SidebarLink({
         {...rest}
         aria-current={active ? 'page' : undefined}
         aria-label={collapsed ? (count ? `${label}, ${count} waiting` : label) : undefined}
-        className={cn(rowCls, collapsed ? 'mx-auto w-10 justify-center' : 'px-3.5', active ? 'text-btn-ink' : 'text-ink-muted hover:bg-surface hover:text-ink')}
+        className={cn(rowCls, collapsed ? 'mx-auto w-10 justify-center' : 'px-3.5', active ? 'text-btn-ink' : 'text-ink-muted hover:bg-hover hover:text-ink')}
       >
         {icon}
         {!collapsed && <span className="flex-1 truncate">{label}</span>}

@@ -223,7 +223,7 @@ export function SubscriptionCard({ plan }: { plan: PlanId }) {
               role="radio"
               aria-checked={picked === p.id}
               onClick={() => setPicked(p.id)}
-              className={cn('panel grid content-start gap-1 p-4 text-left transition-all hover:-translate-y-0.5', picked === p.id && 'border-accent ring-2 ring-accent/25')}
+              className={cn('panel grid content-start gap-1 p-4 text-left transition-all hover:-translate-y-0.5', picked === p.id && 'border-brand ring-2 ring-brand/25')}
             >
               <span className="flex items-baseline justify-between gap-2">
                 <span className="font-bold text-ink">{p.name}</span>

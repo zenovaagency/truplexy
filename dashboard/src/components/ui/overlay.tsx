@@ -26,12 +26,12 @@ export function Dialog({ open, onOpenChange, title, description, children, foote
   return (
     <D.Root open={open} onOpenChange={onOpenChange}>
       <D.Portal>
-        <D.Overlay className="fixed inset-0 z-50 bg-[var(--overlay)] backdrop-blur-[2px] animate-fade-in" />
+        <D.Overlay className="fixed inset-0 z-50 bg-[var(--overlay)] backdrop-blur-[4px] animate-fade-in" />
         <D.Content
           className={cn(
-            'fixed z-50 flex max-h-[min(92dvh,900px)] w-full flex-col overflow-hidden border border-line bg-surface shadow-lg outline-none',
-            'inset-x-0 bottom-0 rounded-t-[20px] pb-[env(safe-area-inset-bottom)] animate-pop-in',
-            'sm:inset-auto sm:left-1/2 sm:top-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-[20px] sm:pb-0',
+            'fixed z-50 flex max-h-[min(92dvh,900px)] w-full flex-col overflow-hidden frost frost-solid outline-none',
+            'inset-x-0 bottom-0 rounded-t-[24px] pb-[env(safe-area-inset-bottom)] animate-pop-in',
+            'sm:inset-auto sm:left-1/2 sm:top-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-[24px] sm:pb-0',
             DIALOG_W[size],
             className,
           )}
@@ -84,8 +84,8 @@ export function Sheet({
             (e.currentTarget as HTMLElement | null)?.focus();
           }}
           className={cn(
-            'fixed inset-y-0 z-50 flex w-full flex-col bg-surface shadow-lg outline-none',
-            side === 'right' ? 'right-0 border-l border-line animate-slide-in-right' : 'left-0 border-r border-line animate-slide-in-left',
+            'fixed inset-y-0 z-50 flex w-full flex-col frost frost-solid outline-none',
+            side === 'right' ? 'right-0 animate-slide-in-right' : 'left-0 animate-slide-in-left',
             w,
           )}
         >
@@ -120,7 +120,7 @@ export function Sheet({
 /* ------------------------------------------------------------------ */
 
 /** The surface every menu, select and popover shares. */
-export const popCls = 'pop z-50 max-w-[calc(100vw-24px)] rounded-[16px] border border-line bg-surface shadow-lg outline-none';
+export const popCls = 'pop frost z-50 max-w-[calc(100vw-24px)] rounded-[20px] outline-none';
 
 export const Menu = M.Root;
 export const MenuTrigger = M.Trigger;
@@ -136,7 +136,7 @@ export function MenuContent({ className, align = 'end', sideOffset = 6, ...rest 
         collisionPadding={12}
         className={cn(
           popCls,
-          'max-h-[var(--radix-dropdown-menu-content-available-height)] min-w-[200px] overflow-y-auto overflow-x-hidden p-1.5',
+          'max-h-[var(--radix-dropdown-menu-content-available-height)] min-w-[200px] overflow-y-auto overflow-x-hidden p-2',
           className,
         )}
         {...rest}
@@ -146,7 +146,7 @@ export function MenuContent({ className, align = 'end', sideOffset = 6, ...rest 
 }
 
 export const itemCls =
-  'flex min-h-9 cursor-pointer select-none items-center gap-2.5 rounded-[10px] px-2.5 py-1.5 text-[0.8125rem] font-medium text-ink outline-none transition-colors data-[highlighted]:bg-surface-2 data-[disabled]:pointer-events-none data-[disabled]:opacity-45 [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-ink-faint';
+  'flex min-h-9 cursor-pointer select-none items-center gap-2.5 rounded-[12px] px-2.5 py-1.5 text-[0.8125rem] font-medium text-ink outline-none transition-colors duration-150 data-[highlighted]:bg-hover data-[disabled]:pointer-events-none data-[disabled]:opacity-45 [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-ink-faint';
 
 export function MenuItem({ className, danger, ...rest }: ComponentProps<typeof M.Item> & { danger?: boolean }) {
   return <M.Item className={cn(itemCls, danger && 'text-danger [&_svg]:text-danger data-[highlighted]:bg-danger-soft', className)} {...rest} />;
@@ -156,7 +156,7 @@ export function MenuCheckItem({ className, children, ...rest }: ComponentProps<t
   return (
     <M.CheckboxItem className={cn(itemCls, 'pr-8 relative', className)} {...rest}>
       {children}
-      <M.ItemIndicator className="absolute right-2.5 [&_svg]:!text-accent">
+      <M.ItemIndicator className="absolute right-2.5 [&_svg]:!text-brand">
         <Check />
       </M.ItemIndicator>
     </M.CheckboxItem>
@@ -171,7 +171,7 @@ export function MenuRadioItem({ className, children, ...rest }: ComponentProps<t
   return (
     <M.RadioItem className={cn(itemCls, 'relative pr-8', className)} {...rest}>
       {children}
-      <M.ItemIndicator className="absolute right-2.5 top-1/2 -translate-y-1/2 [&_svg]:!text-accent">
+      <M.ItemIndicator className="absolute right-2.5 top-1/2 -translate-y-1/2 [&_svg]:!text-brand">
         <Check />
       </M.ItemIndicator>
     </M.RadioItem>
@@ -179,15 +179,15 @@ export function MenuRadioItem({ className, children, ...rest }: ComponentProps<t
 }
 
 export function MenuLabel({ className, ...rest }: ComponentProps<typeof M.Label>) {
-  return <M.Label className={cn('mono px-2.5 pb-1 pt-2 text-ink-faint', className)} {...rest} />;
+  return <M.Label className={cn('px-2.5 pb-1.5 pt-1.5 text-xs font-medium text-ink-faint', className)} {...rest} />;
 }
 
 export function MenuSeparator() {
-  return <M.Separator className="-mx-1.5 my-1.5 h-px bg-line" />;
+  return <M.Separator className="mx-2.5 my-1.5 h-px bg-ink/8" />;
 }
 
 export function MenuSubTrigger({ className, ...rest }: ComponentProps<typeof M.SubTrigger>) {
-  return <M.SubTrigger className={cn(itemCls, 'data-[state=open]:bg-surface-2', className)} {...rest} />;
+  return <M.SubTrigger className={cn(itemCls, 'data-[state=open]:bg-hover', className)} {...rest} />;
 }
 
 export function MenuSubContent({ className, ...rest }: ComponentProps<typeof M.SubContent>) {
@@ -196,7 +196,7 @@ export function MenuSubContent({ className, ...rest }: ComponentProps<typeof M.S
       <M.SubContent
         sideOffset={6}
         collisionPadding={12}
-        className={cn(popCls, 'min-w-[180px] p-1.5', className)}
+        className={cn(popCls, 'min-w-[180px] p-2', className)}
         {...rest}
       />
     </M.Portal>

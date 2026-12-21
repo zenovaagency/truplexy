@@ -3,7 +3,7 @@ import { Input } from '@/components/ui';
 import { WIDGET_COLOURS, WIDGET_DEFAULTS, colourPreset } from '@/lib/widget';
 
 const swatch =
-  'relative grid size-8 shrink-0 place-items-center rounded-full inset-ring inset-ring-black/10 ring-offset-2 ring-offset-surface transition-shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:cursor-default disabled:opacity-60 aria-checked:ring-2 aria-checked:ring-ink dark:inset-ring-white/20 [@media(pointer:coarse)]:size-9';
+  'relative grid size-8 shrink-0 place-items-center rounded-full inset-ring inset-ring-black/10 ring-offset-2 ring-offset-surface transition-shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand disabled:cursor-default disabled:opacity-60 aria-checked:ring-2 aria-checked:ring-ink dark:inset-ring-white/20 [@media(pointer:coarse)]:size-9';
 
 /**
  * The chat widget's colour: one of the ready-made colours, or Custom with a picker and a code.
@@ -55,7 +55,7 @@ export function AccentPicker({
           aria-checked={isCustom}
           disabled={disabled}
           onClick={() => onCustomChange(true)}
-          className="inline-flex h-8 items-center gap-2 rounded-full border border-line bg-surface pl-1 pr-3 text-[0.8125rem] font-semibold text-ink transition-shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface disabled:cursor-default disabled:opacity-60 aria-checked:border-ink [@media(pointer:coarse)]:h-9"
+          className="inline-flex h-8 items-center gap-2 rounded-full border border-line bg-surface pl-1 pr-3 text-[0.8125rem] font-semibold text-ink transition-shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-surface disabled:cursor-default disabled:opacity-60 aria-checked:border-ink [@media(pointer:coarse)]:h-9"
         >
           <span
             aria-hidden

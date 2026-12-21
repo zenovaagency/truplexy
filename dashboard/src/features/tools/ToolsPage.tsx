@@ -189,7 +189,6 @@ export default function ToolsPage() {
     <Page>
       <PageHeader
         title="Tools"
-        description={`Let ${bot.name} look things up or take actions through your own HTTPS APIs, such as an order lookup or a returns endpoint.`}
         actions={
           writable && (
             <Button variant="accent" leading={<Plus />} onClick={() => setEditing('new')}>
@@ -207,7 +206,7 @@ export default function ToolsPage() {
         </Callout>
       )}
 
-      <Card flush title="Tool library" description="Shared by every bot in this business. Each bot picks the ones it may call, above. Select a tool to see its details.">
+      <Card flush title="Tool library" description="Shared by every bot in this business.">
         {tools.isPending ? (
           <SkeletonRows rows={3} className="p-4" />
         ) : tools.isError ? (

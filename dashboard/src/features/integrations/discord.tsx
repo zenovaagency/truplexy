@@ -132,7 +132,7 @@ export function DiscordCard({
   return (
     <div className={className}>
       {head}
-      <button type="button" onClick={onGuide} className="mt-2 self-start text-xs font-semibold text-ink-muted hover:text-accent hover:underline">
+      <button type="button" onClick={onGuide} className="mt-2 self-start text-xs font-semibold text-ink-muted hover:text-violet-ink hover:underline">
         Running your own bot? Use the chat API →
       </button>
       <div className="mt-auto flex items-center justify-between gap-3 pt-3">

@@ -32,7 +32,7 @@ export default function QueryTypesPage() {
   if (types.isError && isRouteMissing(types.error)) {
     return (
       <Page>
-        <PageHeader title="Queries" description="The kinds of request this business handles, with their statuses, forms and who sees them." />
+        <PageHeader title="Queries" />
         <QueriesTabs />
         <Callout tone="neutral" title="Queries aren't available on this server yet" />
       </Page>
@@ -50,12 +50,11 @@ export default function QueryTypesPage() {
 
   return (
     <Page>
-      <PageHeader title="Queries" description="The kinds of request this business handles, with their statuses, forms and who sees them." />
+      <PageHeader title="Queries" />
         <QueriesTabs />
       <Card
         flush
         title="Types"
-        description="Each kind of request gets its own form and statuses. Turn on the assistant for a type to let it open queries in conversations and tell customers how theirs stand."
         actions={
           manage && (
             <>
