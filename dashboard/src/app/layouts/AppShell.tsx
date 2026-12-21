@@ -1,7 +1,7 @@
 import { useContext, useState } from 'react';
 import { Link, Outlet, useNavigate, useNavigation } from 'react-router';
 import { Dialog as D } from 'radix-ui';
-import { ArrowLeft, ArrowRight, FlaskConical, Menu as MenuIcon, PauseCircle, PowerOff, Search, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Menu as MenuIcon, PauseCircle, PowerOff, Search, ShieldCheck } from 'lucide-react';
 import { useHealth } from '@/lib/api/endpoints/account';
 import { useSubscription, useTrialEligible } from '@/lib/api/endpoints/billing';
 import { usePresenceHeartbeat, useTenant } from '@/lib/api/endpoints/business';
@@ -23,8 +23,6 @@ import { ScopeSwitcher } from '@/components/layout/ScopeSwitcher';
 import { ThemeToggle } from '@/components/layout/ThemeToggle';
 import { UserMenu } from '@/components/layout/UserMenu';
 import { CommandPalette } from '@/components/layout/CommandPalette';
-
-const MOCKS = import.meta.env.VITE_USE_MOCKS === 'true';
 
 /**
  * The frame around every signed-in page. From 1024px: a top bar with the
@@ -88,15 +86,6 @@ export function AppShell({ variant }: { variant: 'business' | 'platform' }) {
             )}
 
             <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
-              {MOCKS && (
-                <Tip content="Sample data, stored in this browser. Use the account menu to preview other roles.">
-                  <span>
-                    <Badge tone="violet" className="hidden sm:inline-flex">
-                      <FlaskConical className="size-3" /> Demo
-                    </Badge>
-                  </span>
-                </Tip>
-              )}
               <Tip content={<span className="inline-flex items-center gap-1">Search or jump to <Kbd>{MOD}</Kbd><Kbd>K</Kbd></span>}>
                 <Button icon variant="ghost" className="size-10 rounded-full bg-surface" onClick={() => setPalette(true)} aria-label="Search">
                   <Search />
@@ -116,7 +105,6 @@ export function AppShell({ variant }: { variant: 'business' | 'platform' }) {
               <div className="ml-auto flex shrink-0 items-center gap-2">
                 {variant === 'business' ? (
                   <>
-                    <PlanPill />
                     <PlatformConsoleLink />
                     <div className="flex h-10 items-center rounded-full bg-surface px-1 shadow-[0_0_0_1px_var(--color-line)]">
                       <ScopeSwitcher />
@@ -235,29 +223,6 @@ function BusinessSidebar({ onNavigate }: { onNavigate?: () => void }) {
         </div>
       }
     />
-  );
-}
-
-/** The plan's reply allowance as a compact pill beside the scope switcher (2xl and up). */
-function PlanPill() {
-  const { can, href, membership } = useScopeCtx();
-  const t = useTenant();
-  if (!can('members.read') || !t.data) return null;
-  const used = t.data.usage.replies_this_month;
-  const limit = t.data.limits.replies_per_month;
-  const off = hasNoPlan(t.data.plan);
-  const ratio = limit && !off ? Math.min(1, used / limit) : 0;
-  const plan = membership?.plan;
-  return (
-    <Tip content="AI replies this month, against your plan">
-      <Link to={href('settings/plan')} className="pill hidden gap-2.5 shadow-[0_0_0_1px_var(--color-line)] 2xl:inline-flex">
-        {plan && <span className={cn('capitalize', hasNoPlan(plan) && 'text-warn')}>{planLabel(plan)}</span>}
-        <span className="h-1.5 w-14 overflow-hidden rounded-full bg-surface-3" aria-hidden>
-          <span className={cn('block h-full rounded-full', ratio >= 1 ? 'bg-danger' : ratio >= 0.8 ? 'bg-warn' : 'bg-btn')} style={{ width: `${Math.max(4, ratio * 100)}%` }} />
-        </span>
-        <span className="tabular-nums text-ink-faint">{off ? 'Off' : `${formatCompact(used)} / ${limit > 0 ? formatCompact(limit) : '∞'}`}</span>
-      </Link>
-    </Tip>
   );
 }
 
