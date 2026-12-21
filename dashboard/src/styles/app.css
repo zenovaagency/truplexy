@@ -7,14 +7,46 @@
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 
 /* ------------------------------------------------------------------ *
- * Dashboard-only tokens. Danger and warning are status pairs like the
- * shared ones: text colour on its tint clears 4.5:1 in both themes.
+ * Aura, the marketing site's theme, for the dashboard's light theme.
+ *
+ * The site re-skins the shared tokens in src/styles/aura.css, which is
+ * site-only (it also holds the hero and nav decoration). The palette is
+ * re-declared here, after the shared tokens, with the same values: keep
+ * the two in step. A cool lavender ground and an indigo-tinged ink.
+ * Contrast (on paper #e9e8ee): ink-muted 6.7:1, ink-faint 5.0:1; ink-faint
+ * still clears 4.5:1 on surface-3.
+ *
+ * Dashboard-only tokens follow. Danger and warning are status pairs like
+ * the shared ones: text colour on its tint clears 4.5:1 in both themes.
  * ------------------------------------------------------------------ */
 @theme {
+  --color-paper: #e9e8ee;
+  --color-surface: #ffffff;
+  --color-surface-2: #f5f4fb;
+  --color-surface-3: #e0deea;
+
+  --color-ink: #12101c;
+  --color-ink-muted: #4f4c66;
+  --color-ink-faint: #625f78;
+
+  --color-line: #dad8e6;
+  --color-line-strong: #c5c2d8;
+
+  --color-accent: #12101c;
+  --color-accent-soft: #ebe8fb;
+  --color-btn: #12101c;
+  --color-btn-hover: #2a2740;
+
+  /* Softer, cooler status tints to sit on the lavender ground. */
+  --color-live-soft: #e3f5ec;
+  --color-resolved-soft: #e3f5ec;
+  --color-ai-soft: #ece8ff;
+  --color-human-soft: #fff0dc;
+
   --color-danger: #b42318;
   --color-danger-soft: #fdeceb;
   --color-warn: #9a4b00;
-  --color-warn-soft: #fff1dd;
+  --color-warn-soft: #fff0dc;
   --color-violet-ink: #5a1fe0;
   --color-violet-soft: #f2ecff;
 
@@ -27,52 +59,57 @@
   --rail-w: 72px;
   --topbar-h: 60px;
   --page-x: clamp(16px, 3vw, 32px);
-  /* Chart slots, in fixed order: black and white shades only, like the
+  /* Cool shadows, as on the site (aura.css). */
+  --shadow-sm: 0 1px 2px rgb(40 32 100 / 0.05), 0 2px 8px rgb(40 32 100 / 0.05);
+  --shadow-md: 0 2px 4px rgb(40 32 100 / 0.05), 0 12px 32px rgb(40 32 100 / 0.1);
+  --shadow-lg: 0 4px 10px rgb(40 32 100 / 0.06), 0 28px 64px rgb(40 32 100 / 0.14);
+  /* Chart slots, in fixed order: ink and cool greys only, like the
      brand. Ink first, then greys that step apart in lightness; every slot
      clears 3:1 on the card surface. Since shade alone is a weak cue, lines
      add a dash per slot (--chart-dash-*) and every multi-series chart keeps
      its legend. Status colours (deltas, priorities, errors) stay coloured:
      they carry meaning, not identity. */
-  --chart-1: #0a0a0a;
-  --chart-2: #6f6a62;
-  --chart-3: #969087;
-  --chart-4: #4f4b45;
+  --chart-1: #12101c;
+  --chart-2: #6b6884;
+  --chart-3: #8f8ca6;
+  --chart-4: #4f4c66;
   --chart-grid: var(--color-line);
-  --overlay: rgb(10 10 10 / 0.42);
+  --overlay: rgb(18 16 28 / 0.42);
   /* Code panels stay dark in both themes, like a terminal. */
-  --code-bg: #111111;
-  --code-line: #2a2a2a;
-  --code-ink: #ececec;
+  --code-bg: #13121a;
+  --code-line: #2a2836;
+  --code-ink: #ecebf3;
 }
 
 /* ------------------------------------------------------------------ *
- * Dark theme: neutral greys with white as the accent and main action,
- * the Soft Triplex brand inverted. The same names, re-pointed:
+ * Dark theme: Aura at night. Indigo-tinged dark greys with near-white
+ * as the accent and main action. The same names, re-pointed:
  * every utility and shared component reads these variables, so nothing
  * else changes. Applied by index.html's boot script (system setting
  * unless the person picked). Unlayered, so it beats the shared tokens'
- * own unlayered :root. Text pairs clear 4.5:1 on surface-2.
+ * own unlayered :root. Text pairs clear 4.5:1 on surface-2 and
+ * surface-3.
  * ------------------------------------------------------------------ */
 :root[data-theme='dark'] {
   color-scheme: dark;
 
-  --color-paper: #0a0a0a;
-  --color-surface: #171717;
-  --color-surface-2: #262626;
-  --color-surface-3: #2e2e2e;
+  --color-paper: #0b0a10;
+  --color-surface: #16151d;
+  --color-surface-2: #25232f;
+  --color-surface-3: #2d2b38;
 
-  --color-ink: #fafafa;
-  --color-ink-muted: #a3a3a3;
-  --color-ink-faint: #8f8f8f;
+  --color-ink: #f7f6fb;
+  --color-ink-muted: #a7a4b8;
+  --color-ink-faint: #9693ab;
 
-  --color-line: #2a2a2a;
-  --color-line-strong: #3d3d3d;
+  --color-line: #2a2835;
+  --color-line-strong: #3d3a4c;
 
-  --color-accent: #fafafa;
-  --color-accent-soft: #262626;
-  --color-btn: #fafafa;
-  --color-btn-hover: #e5e5e5;
-  --color-btn-ink: #0a0a0a;
+  --color-accent: #f7f6fb;
+  --color-accent-soft: #25232f;
+  --color-btn: #f7f6fb;
+  --color-btn-hover: #e4e2ee;
+  --color-btn-ink: #12101c;
 
   --color-live: #4ade80;
   --color-live-soft: #0e2a1c;
@@ -94,14 +131,14 @@
   --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
   --shadow-md: 0 2px 4px rgb(0 0 0 / 0.3), 0 12px 32px rgb(0 0 0 / 0.35);
   --shadow-lg: 0 4px 10px rgb(0 0 0 / 0.35), 0 28px 64px rgb(0 0 0 / 0.45);
-  --overlay: rgb(0 0 0 / 0.6);
-  --code-bg: #0a0a0a;
-  --code-line: #2e2e2e;
-  --code-ink: #e5e5e5;
-  --chart-1: #fafafa;
-  --chart-2: #a3a3a3;
-  --chart-3: #6b6b6b;
-  --chart-4: #d4d4d4;
+  --overlay: rgb(4 3 10 / 0.6);
+  --code-bg: #0b0a10;
+  --code-line: #2d2b38;
+  --code-ink: #e7e5f0;
+  --chart-1: #f7f6fb;
+  --chart-2: #a7a4b8;
+  --chart-3: #6d6a80;
+  --chart-4: #d6d4e2;
 }
 
 @layer base {
@@ -200,10 +237,22 @@
     --btn-lift: 0px;
     height: 30px;
     padding-inline: 10px;
-    border-radius: 8px;
     font-size: 0.8125rem;
     line-height: 1;
     white-space: nowrap;
+  }
+
+  /* As on the site: pill buttons with a calm hover (no rise). Only the
+     shape changes here; the dashboard keeps its own, denser sizes. Icon
+     buttons become circles. A rounded-* utility at the call site still
+     wins. */
+  .btn {
+    --btn-lift: 0px;
+  }
+  .btn-xs,
+  .btn-sm,
+  .btn-md {
+    border-radius: 999px;
   }
 
   /* Two classes, so these beat the sizes' own padding. */
@@ -234,6 +283,103 @@
     .btn-accent:hover { background-color: var(--color-btn-hover); border-color: var(--color-btn-hover); }
     .btn-danger:hover { background-color: #a5280a; }
     .btn-danger-ghost:hover { background-color: var(--color-danger-soft); }
+  }
+
+  /* Light theme: the site's two CTA styles (aura.css), look only.
+     These come after the flat rules above, and are one class stronger, so
+     the flat border can't cover the rim. The dark theme keeps the flat
+     near-white action and the surface ghost.
+
+     Main action: a slim black capsule lit from above. A 1px gradient rim,
+     bright at the top and pink at the bottom. No glow. A background-color
+     would sit under the gradients, so hover lightens the face instead. */
+  [data-theme='light'] :is(.btn-accent, .btn-primary) {
+    --cap-face: radial-gradient(120% 150% at 50% 0%, #34313f 0%, #16141d 55%, #0b0a10 100%);
+    --cap-rim: linear-gradient(180deg, rgb(255 255 255 / 0.34), rgb(255 255 255 / 0.06) 45%, rgb(255 255 255 / 0.04) 70%, rgb(255 120 180 / 0.55));
+    border-color: transparent;
+    background: var(--cap-face) padding-box, var(--cap-rim) border-box;
+    color: #fff;
+    font-weight: 500;
+    box-shadow:
+      0 1px 2px rgb(0 0 0 / 0.28),
+      0 8px 20px -10px rgb(18 16 28 / 0.55);
+    transition:
+      transform var(--btn-t-dur, 420ms) var(--btn-t-ease, var(--ease-spring)),
+      box-shadow 300ms var(--ease-out-expo);
+  }
+
+  /* Secondary: frosted white with a hairline indigo ring. No backdrop blur:
+     there are many of these, and most sit on white cards anyway. */
+  [data-theme='light'] .btn-ghost {
+    border-color: rgb(255 255 255 / 0.95);
+    background: linear-gradient(180deg, rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.6));
+    color: var(--color-ink);
+    font-weight: 500;
+    box-shadow:
+      0 0 0 1px rgb(40 32 100 / 0.1),
+      0 1px 2px rgb(40 32 100 / 0.06),
+      0 8px 20px -12px rgb(40 32 100 / 0.22);
+    transition:
+      transform var(--btn-t-dur, 420ms) var(--btn-t-ease, var(--ease-spring)),
+      box-shadow 300ms var(--ease-out-expo),
+      color 250ms var(--ease-out-expo);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    [data-theme='light'] :is(.btn-accent, .btn-primary):hover {
+      --cap-face: radial-gradient(120% 150% at 50% 0%, #46425a 0%, #211e2c 55%, #13111b 100%);
+      border-color: transparent;
+    }
+    [data-theme='light'] .btn-ghost:hover {
+      border-color: rgb(255 255 255 / 0.95);
+      background: linear-gradient(180deg, #fff, rgb(255 255 255 / 0.8));
+      box-shadow:
+        0 0 0 1px rgb(40 32 100 / 0.14),
+        0 1px 2px rgb(40 32 100 / 0.06),
+        0 14px 28px -14px rgb(40 32 100 / 0.3);
+    }
+  }
+
+  /* The top bar: frosted, like the site's nav. Light: white glass over the
+     lavender ground. Dark: the paper, a little see-through. Menus are
+     portalled, so the blur never sits behind a dropdown. */
+  .topbar {
+    background: color-mix(in oklab, var(--color-paper) 85%, transparent);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+  }
+  [data-theme='light'] .topbar {
+    background: rgb(255 255 255 / 0.55);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9);
+    -webkit-backdrop-filter: blur(18px) saturate(1.5);
+    backdrop-filter: blur(18px) saturate(1.5);
+  }
+
+  /* The sign-in panel's ground: the site hero's faint three-way tint across
+     the top (blue left, lavender middle, pink right), fading to the plain
+     paper. Light theme only. Decoration; never carries text. */
+  .auth-aura {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(62% 560px at 0% 0, #c4dafb 0%, rgb(196 218 251 / 0.55) 45%, transparent 100%),
+      radial-gradient(52% 500px at 50% -6%, #d6cdf6 0%, rgb(214 205 246 / 0.55) 45%, transparent 100%),
+      radial-gradient(62% 560px at 100% 0, #f7d3ea 0%, rgb(247 211 234 / 0.55) 45%, transparent 100%),
+      radial-gradient(34% 120px at 50% 0, rgb(200 140 255 / 0.4), transparent 100%);
+  }
+  [data-theme='dark'] .auth-aura {
+    display: none;
+  }
+
+  /* The second tone of a two-line headline, as on the site: cool
+     grey-violet, 3.4:1 on paper. Large type only. */
+  .tone-2 {
+    color: #7d7a99;
+  }
+  [data-theme='dark'] .tone-2 {
+    color: var(--color-ink-faint);
   }
 
   /* Form controls --------------------------------------------------- */

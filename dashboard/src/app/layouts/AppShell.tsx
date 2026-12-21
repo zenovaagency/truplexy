@@ -85,7 +85,7 @@ export function AppShell({ variant }: { variant: 'business' | 'platform' }) {
       )}
 
       <div className="flex min-h-dvh flex-col transition-[padding] duration-300 ease-[var(--ease-out-expo)]" style={{ paddingLeft: 'var(--shell-sidebar)' }}>
-        <header className="sticky top-0 z-20 flex h-[var(--topbar-h)] shrink-0 items-center gap-2 border-b border-line bg-paper/85 px-3 backdrop-blur-md sm:px-5">
+        <header className="sticky top-0 z-20 flex h-[var(--topbar-h)] shrink-0 items-center gap-2 topbar border-b border-line px-3 sm:px-5">
           {!isTablet && (
             <Button icon variant="quiet" onClick={() => setDrawer(true)} aria-label="Open navigation">
               <MenuIcon />
