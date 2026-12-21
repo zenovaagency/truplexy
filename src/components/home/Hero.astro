@@ -1,6 +1,7 @@
 ---
 import Button from '../ui/Button.astro';
 import UnifiedInbox from '../../islands/UnifiedInbox';
+import HeroAurora from './HeroAurora.astro';
 import { SITE } from '../../data/site';
 
 // Five channel chips, grouped the way a visitor thinks of them. "Meta" is
@@ -72,6 +73,7 @@ const chips: { name: string; icon: Icon; title?: string }[] = [
     <div class="mt-14 w-full sm:mt-16">
       <!-- text-left: the hero is centred, and the app UI inside must not inherit that. -->
       <div class="relative isolate text-left">
+        <HeroAurora />
         <div class="hero-fade"><UnifiedInbox client:load markSrc="/brand/mark.svg" /></div>
       </div>
       <p class="mt-8 text-[0.85rem] text-ink-faint">This is the Tickets page of the Truplexy dashboard, with sample data. Pick a view or a ticket to look around.</p>

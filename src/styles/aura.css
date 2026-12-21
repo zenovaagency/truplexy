@@ -232,4 +232,55 @@
   @media print, (forced-colors: active) {
     .hero-fade { -webkit-mask-image: none; mask-image: none; }
   }
+
+  /* The aurora beam behind the hero card (HeroAurora.astro). A line of light
+     crosses the hero at --aurora-y of the card's height: off each side of
+     the card it blooms wide and white, then runs out to the browser's edge
+     as a thin line, through soft bands of colour (left: lavender and blue
+     above, peach below; right: pink above, lavender and blue below) with
+     motes of light drifting out along it. The box is as wide as the
+     viewport and as tall as the card, centred on the line; the hero
+     <section> clips it. The shader draws the light on the canvas;
+     .hero-aurora-still is the fallback without script or WebGL.
+     Decoration; never carries text. */
+  .hero-aurora {
+    --aurora-y: 36%;
+    position: absolute;
+    top: calc(var(--aurora-y) - 50%);
+    left: 50%;
+    width: 100vw;
+    height: 100%;
+    transform: translateX(-50%);
+    z-index: -1;
+    pointer-events: none;
+  }
+  .hero-aurora > * {
+    position: absolute;
+    inset: 0;
+  }
+  .hero-aurora canvas {
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition: opacity 900ms var(--ease-out-expo);
+  }
+  .hero-aurora[data-live] canvas { opacity: 1; }
+
+  /* The still: white blooms at the card's edges (the card is as wide as the
+     container), the line, and the colour bands. */
+  .hero-aurora-still {
+    --card-w: calc(min(100vw, var(--container) + 2 * var(--gutter)) - 2 * var(--gutter));
+    background:
+      radial-gradient(calc(var(--card-w) * 0.08) calc(var(--card-w) * 0.07) at calc(50% - var(--card-w) / 2) 50%, #fff 15%, transparent),
+      radial-gradient(calc(var(--card-w) * 0.08) calc(var(--card-w) * 0.07) at calc(50% + var(--card-w) / 2) 50%, #fff 15%, transparent),
+      linear-gradient(transparent calc(50% - 6px), rgb(255 255 255 / 0.95) 50%, transparent calc(50% + 6px)),
+      linear-gradient(transparent 26%, rgb(160 195 255 / 0.4) 38%, rgb(185 175 255 / 0.5) 48%, rgb(255 225 216 / 0.45) 52%, transparent 72%) left / 50% 100% no-repeat,
+      linear-gradient(transparent 26%, rgb(230 185 225 / 0.4) 38%, rgb(242 153 199 / 0.45) 48%, rgb(180 170 255 / 0.5) 52%, rgb(165 200 255 / 0.4) 62%, transparent 74%) right / 50% 100% no-repeat;
+    transition: opacity 900ms var(--ease-out-expo);
+  }
+  .hero-aurora[data-live] .hero-aurora-still { opacity: 0; }
+
+  @media print, (forced-colors: active) {
+    .hero-aurora { display: none; }
+  }
 }

@@ -1,0 +1,274 @@
+---
+/**
+ * The aurora beam behind the hero card. A WebGL fragment shader draws the
+ * light: off each side of the card a white line blooms wide where it leaves
+ * the card and runs out to the browser's edge as a thin line, through soft
+ * bands of colour (left: lavender and blue above, peach below; right: pink
+ * above, lavender and blue below). Slow waves run outward through the
+ * colour, the bloom breathes, now and then a pulse of light travels out
+ * along the line, and small motes of light drift outward and twinkle.
+ *
+ * Mount it inside the card's wrapper (positioned, `isolate`): the wrapper's
+ * box is read as the card's rect. Sizes scale with the card's width.
+ *
+ * Progressive: with `prefers-reduced-motion` the shader draws one still
+ * frame; without the script, without WebGL or on a lost context the CSS
+ * still (`.hero-aurora-still`) shows instead. `data-live` marks the canvas
+ * as drawn.
+ */
+---
+
+<div class="hero-aurora" data-hero-aurora aria-hidden="true">
+  <span class="hero-aurora-still"></span>
+  <canvas></canvas>
+</div>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-hero-aurora]');
+  const canvas = root?.querySelector('canvas');
+  const card = root?.parentElement;
+
+  // Canvas pixels per CSS pixel. The light is soft; half size keeps the thin
+  // line clean and the browser's smooth upscaling does the rest.
+  const SCALE = 0.5;
+  const MAX_W = 1400;
+  // The reference design's card width: every size in the shader is written
+  // at that scale and multiplied by (card width / REF).
+  const REF = 640;
+
+  const VERT = `attribute vec2 p; void main(){ gl_Position = vec4(p, 0.0, 1.0); }`;
+
+  const FRAG = `
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+uniform vec2 uRes;      // canvas size, canvas px
+uniform float uScale;   // canvas px per CSS px
+uniform vec2 uCard;     // the card's left and right edges, CSS px from the canvas's left
+uniform float uS;       // size: card width / reference card width
+uniform float uT;       // seconds
+uniform float uMotion;  // 1 animates; 0 holds a still frame (reduced motion)
+
+float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float noise(vec2 p){
+  vec2 i = floor(p), f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x),
+             mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
+}
+
+// Motes of light: at most one per cell of a grid that slides outward (q.x is
+// distance from the card, minus time), each a soft dot that twinkles.
+float motes(vec2 q, float cell, float seed, float rad, float T){
+  vec2 id = floor(q / cell);
+  vec2 c = (0.2 + 0.6 * vec2(hash(id + seed + 1.7), hash(id + seed + 9.2))) * cell;
+  vec2 dd = q - id * cell - c;
+  float on = step(0.5, hash(id + seed));
+  float h = hash(id + seed + 4.1);
+  float r = rad * (0.6 + 0.8 * h);
+  float tw = 0.5 + 0.5 * sin(T * (1.2 + 2.2 * h) + h * 40.0);
+  return on * (0.25 + 0.75 * tw * tw * tw) * exp(-dot(dd, dd) / (r * r));
+}
+
+// Paints colour c at alpha a over the premultiplied colour o.
+vec4 over(vec4 o, vec3 c, float a){ return vec4(c * a + o.rgb * (1.0 - a), a + o.a * (1.0 - a)); }
+
+void main(){
+  vec2 size = uRes / uScale;
+  vec2 p = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y) / uScale; // CSS px, y down
+  float S = uS;
+  float T = uT * uMotion;
+
+  // Which side, how far out from the card's edge, how far the browser's edge is.
+  float right = step(0.5 * (uCard.x + uCard.y), p.x);
+  float d = mix(uCard.x - p.x, p.x - uCard.y, right);
+  float de = max(d, 0.0);
+  float room = max(mix(uCard.x, size.x - uCard.y, right), 1.0);
+  float dy = p.y - 0.5 * size.y;   // the line runs through the middle; + is below it
+  float ady = abs(dy);
+  float below = step(0.0, dy);
+
+  // Now and then a soft pulse of light runs out along the line, one side
+  // after the other.
+  float ph = fract(uT / 7.0 + right * 0.5);
+  float pq = (de - (ph * 1.5 - 0.25) * room) / (0.1 * room + 24.0 * S);
+  float pulse = exp(-pq * pq) * smoothstep(0.0, 0.2, ph) * (1.0 - smoothstep(0.7, 1.0, ph)) * uMotion;
+
+  // The colour: tall bands above and below the line, as tall at the browser's
+  // edge as at the card. Slow waves run outward through them; the hues drift.
+  float flow = noise(vec2(de / (150.0 * S) - T * 0.16, below * 5.3 + right * 11.7 + T * 0.03));
+  float H = 80.0 * S * (0.82 + 0.36 * flow) * (1.0 + 0.07 * sin(de / (70.0 * S) - T * 0.55));
+  float r = ady / H;
+  float far = smoothstep(0.1, 1.1, r + (flow - 0.5) * 0.35);
+  float drift = 0.5 + 0.5 * sin(T * 0.21 + right * 2.1);
+
+  // Left: lavender then blue above, peach below.
+  // Right: pink then mauve above, lavender then blue below.
+  vec3 upNear = mix(mix(vec3(0.71, 0.68, 1.00), vec3(0.64, 0.72, 1.00), drift * 0.6),
+                    mix(vec3(0.95, 0.60, 0.78), vec3(1.00, 0.66, 0.74), drift * 0.6), right);
+  vec3 upFar  = mix(vec3(0.62, 0.78, 1.00), vec3(0.90, 0.72, 0.88), right);
+  vec3 dnNear = mix(vec3(1.00, 0.86, 0.84),
+                    mix(vec3(0.70, 0.66, 1.00), vec3(0.78, 0.66, 1.00), drift * 0.6), right);
+  vec3 dnFar  = mix(vec3(1.00, 0.90, 0.86), vec3(0.64, 0.78, 1.00), right);
+  vec3 cHaze = mix(mix(upNear, upFar, far), mix(dnNear, dnFar, far), below);
+  float aHaze = exp(-r * r) * mix(0.5, mix(0.36, 0.5, right), below) * (1.0 + 0.3 * pulse);
+
+  // Off the card's edge the light blooms white and breathes. Where the side
+  // room is short (laptops), bloom and taper shrink to fit, so the line still
+  // ends thin at the browser's edge.
+  float breathe = sin(T * 0.8 + right * 1.9);
+  float bq = dy / (115.0 * S);
+  float aBloom = 0.55 * exp(-de / min(48.0 * S, 0.5 * room)) * exp(-bq * bq) * (1.0 + 0.12 * breathe);
+
+  // The core: wide where it leaves the card, a thin line by the browser's edge.
+  float taper = min(24.0 * S, 0.28 * room);
+  float w = (2.6 + 1.9 * S + 28.0 * S * exp(-de / taper)) * (1.0 + 0.04 * breathe) * (1.0 + 0.5 * pulse);
+  float cq = dy / w;
+  float aCore = min(exp(-cq * cq) + 0.42 * exp(-ady / (2.6 * w)) * (1.0 + 1.2 * pulse), 1.0) * 0.96;
+
+  // Fade out under the card's edge (no seam) and before the canvas's top and
+  // bottom (no cut).
+  float k = smoothstep(-36.0 * S, 0.0, d)
+          * smoothstep(0.0, 0.1 * size.y, p.y) * smoothstep(0.0, 0.1 * size.y, size.y - p.y);
+
+  // Motes drift outward through the colour, two layers at two speeds, most
+  // of them close to the line.
+  float sd = max(S, 0.6);
+  float m = motes(vec2(d - T * 14.0 * sd, dy), 26.0 * sd, 3.0 + right * 17.0, 1.7 * sd, T)
+          + motes(vec2(d - T * 24.0 * sd, dy), 41.0 * sd, 31.0 + right * 17.0, 2.3 * sd, T) * 0.8;
+  float aMote = min(m, 1.0) * exp(-r * r * 0.7) * smoothstep(0.0, 12.0 * sd, d) * 0.85;
+
+  vec4 o = vec4(cHaze * aHaze * k, aHaze * k);
+  o = over(o, vec3(1.0), aMote * k);
+  o = over(o, vec3(1.0), aBloom * k);
+  o = over(o, vec3(1.0), aCore * k);
+
+  // Breaks up banding in the soft ramps; keeps the colour premultiplied.
+  o = clamp(o + (hash(gl_FragCoord.xy) - 0.5) / 255.0, 0.0, 1.0);
+  o.rgb = min(o.rgb, vec3(o.a));
+  gl_FragColor = o;
+}`;
+
+  function start(root: HTMLElement, canvas: HTMLCanvasElement, card: HTMLElement) {
+    const gl = canvas.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false, powerPreference: 'low-power' });
+    if (!gl) return;
+
+    const compile = (type: number, src: string) => {
+      const s = gl.createShader(type)!;
+      gl.shaderSource(s, src);
+      gl.compileShader(s);
+      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
+        console.warn('hero aurora shader:', gl.getShaderInfoLog(s));
+        return null;
+      }
+      return s;
+    };
+    const vs = compile(gl.VERTEX_SHADER, VERT);
+    const fs = compile(gl.FRAGMENT_SHADER, FRAG);
+    if (!vs || !fs) return;
+
+    const prog = gl.createProgram()!;
+    gl.attachShader(prog, vs);
+    gl.attachShader(prog, fs);
+    gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return;
+    gl.useProgram(prog);
+
+    // One triangle that covers the whole canvas.
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    const loc = gl.getAttribLocation(prog, 'p');
+    gl.enableVertexAttribArray(loc);
+    gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+
+    const u = (name: string) => gl.getUniformLocation(prog, name);
+    const uRes = u('uRes');
+    const uScale = u('uScale');
+    const uCard = u('uCard');
+    const uS = u('uS');
+    const uT = u('uT');
+    const uMotion = u('uMotion');
+
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let visible = true;
+    let raf = 0;
+    let last = 0;
+    const t0 = performance.now();
+
+    const frame = () => gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+    // Canvas size, and the card's edges and size in CSS pixels.
+    const resize = () => {
+      const c = canvas.getBoundingClientRect();
+      if (!c.width || !c.height) return;
+      const w = Math.max(64, Math.min(MAX_W, Math.round(c.width * SCALE)));
+      const k = w / c.width;
+      const h = Math.max(16, Math.round(c.height * k));
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w;
+        canvas.height = h;
+        gl.viewport(0, 0, w, h);
+        gl.uniform2f(uRes, w, h);
+      }
+      gl.uniform1f(uScale, k);
+      const r = card.getBoundingClientRect();
+      gl.uniform2f(uCard, r.left - c.left, r.right - c.left);
+      gl.uniform1f(uS, Math.max(0.35, r.width / REF));
+      if (root.hasAttribute('data-live') && !raf) frame(); // paused or still: redraw now
+    };
+
+    const draw = (now: number) => {
+      raf = requestAnimationFrame(draw);
+      if (now - last < 15) return; // at most about 60fps, also on faster screens
+      last = now;
+      gl.uniform1f(uT, ((now - t0) / 1000) % 1400);
+      frame();
+    };
+
+    const shouldRun = () => visible && !document.hidden && !reduce.matches;
+    const sync = () => {
+      const run = shouldRun();
+      if (run && !raf) raf = requestAnimationFrame(draw);
+      if (!run && raf) {
+        cancelAnimationFrame(raf);
+        raf = 0;
+      }
+    };
+    // Reduced motion: one still frame, nothing moves. Back on: the loop resumes.
+    const onMotionPref = () => {
+      gl.uniform1f(uMotion, reduce.matches ? 0 : 1);
+      if (reduce.matches) {
+        gl.uniform1f(uT, 0);
+        frame();
+      }
+      sync();
+    };
+
+    resize();
+    const ro = new ResizeObserver(resize);
+    ro.observe(canvas);
+    ro.observe(card);
+    new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting;
+      sync();
+    }).observe(root);
+    document.addEventListener('visibilitychange', sync);
+    reduce.addEventListener('change', onMotionPref);
+    canvas.addEventListener('webglcontextlost', (e) => {
+      e.preventDefault();
+      cancelAnimationFrame(raf);
+      raf = 0;
+      root.removeAttribute('data-live'); // the CSS still shows
+    });
+
+    gl.uniform1f(uT, 0);
+    gl.uniform1f(uMotion, reduce.matches ? 0 : 1);
+    frame(); // a first frame before the canvas fades in
+    root.setAttribute('data-live', '');
+    sync();
+  }
+
+  if (root && canvas && card) start(root, canvas, card);
+</script>
