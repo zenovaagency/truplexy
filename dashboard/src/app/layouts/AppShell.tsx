@@ -25,9 +25,9 @@ import { UserMenu } from '@/components/layout/UserMenu';
 import { CommandPalette } from '@/components/layout/CommandPalette';
 
 /**
- * The frame around every signed-in page. From 1024px: a top bar with the
- * menu's sections in a dark pill, and a row of pill tabs for the current
- * section's pages. Below that, the same menu opens as a drawer.
+ * The frame around every signed-in page: a top bar, then a row of pill tabs
+ * for the current section's pages. From 1024px the menu's sections sit in a
+ * dark pill in the top bar; below that they open as a drawer.
  */
 export function AppShell({ variant }: { variant: 'business' | 'platform' }) {
   const isLarge = useIsLarge();
@@ -99,9 +99,9 @@ export function AppShell({ variant }: { variant: 'business' | 'platform' }) {
             </div>
           </div>
 
-          {isLarge && (
-            <div className="mx-auto flex h-[60px] w-full max-w-[1360px] items-center gap-3 px-[var(--page-x)]">
-              {variant === 'business' ? <BusinessPageTabs /> : <PlatformPageTabs />}
+          <div className="mx-auto flex h-[60px] w-full max-w-[1360px] items-center gap-3 px-[var(--page-x)]">
+            {variant === 'business' ? <BusinessPageTabs /> : <PlatformPageTabs />}
+            {isLarge && (
               <div className="ml-auto flex shrink-0 items-center gap-2">
                 {variant === 'business' ? (
                   <>
@@ -117,8 +117,8 @@ export function AppShell({ variant }: { variant: 'business' | 'platform' }) {
                   </Link>
                 )}
               </div>
-            </div>
-          )}
+            )}
+          </div>
         </header>
 
         {variant === 'business' && <SuspendedBanner />}
@@ -167,7 +167,7 @@ function usePlatformNav() {
 }
 
 function BusinessSectionNav() {
-  return <SectionNav {...useBusinessNav()} />;
+  return <SectionNav {...useBusinessNav()} memoryKey="business" />;
 }
 
 function BusinessPageTabs() {
@@ -175,7 +175,7 @@ function BusinessPageTabs() {
 }
 
 function PlatformSectionNav() {
-  return <SectionNav {...usePlatformNav()} />;
+  return <SectionNav {...usePlatformNav()} memoryKey="platform" />;
 }
 
 function PlatformPageTabs() {

@@ -24,8 +24,8 @@
 
 :root {
   --sidebar-w: 264px;
-  /* Height of the sticky top chrome: one row below lg, the nav row and the page-tab row from lg. */
-  --topbar-h: 64px;
+  /* Height of the sticky top chrome: the top bar (64px) and the page-tab row (60px). */
+  --topbar-h: 124px;
   --page-x: clamp(16px, 3vw, 32px);
   /* Chart slots, in fixed order: black and white shades only, like the
      brand. Ink first, then greys that step apart in lightness; every slot
@@ -77,11 +77,6 @@
   --tile-ink: #0a0a0a;
 }
 
-@media (min-width: 1024px) {
-  :root {
-    --topbar-h: 124px;
-  }
-}
 
 /* ------------------------------------------------------------------ *
  * Dark theme: neutral greys with white as the accent and main action,
