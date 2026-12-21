@@ -1,7 +1,6 @@
 ---
 import Button from '../ui/Button.astro';
 import UnifiedInbox from '../../islands/UnifiedInbox';
-import HeroBeam from './HeroBeam.astro';
 import { SITE } from '../../data/site';
 
 // Five channel chips, grouped the way a visitor thinks of them. "Meta" is
@@ -25,8 +24,8 @@ const chips: { name: string; icon: Icon; title?: string }[] = [
 ---
 
 <!-- First screen: the headline, one call to action, the
-     channels as a row of logo tiles, then the product card with a beam of
-     light running behind it (.aura and .hero-beam in aura.css). Centred. -->
+     channels as a row of logo tiles, then the product card (.aura and
+     .hero-fade in aura.css). Centred. -->
 <section class="hero relative isolate overflow-hidden bg-paper">
   <div class="aura" aria-hidden="true"></div>
 
@@ -71,10 +70,8 @@ const chips: { name: string; icon: Icon; title?: string }[] = [
     </div>
 
     <div class="mt-14 w-full sm:mt-16">
-      <!-- The hero's beam of light (aura.css) runs behind the inbox, edge to edge.
-           text-left: the hero is centred, and the app UI inside must not inherit that. -->
+      <!-- text-left: the hero is centred, and the app UI inside must not inherit that. -->
       <div class="relative isolate text-left">
-        <HeroBeam />
         <div class="hero-fade"><UnifiedInbox client:load markSrc="/brand/mark.svg" /></div>
       </div>
       <p class="mt-8 text-[0.85rem] text-ink-faint">This is the Tickets page of the Truplexy dashboard, with sample data. Pick a view or a ticket to look around.</p>

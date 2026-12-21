@@ -223,110 +223,13 @@
       var(--color-paper);
   }
 
-  /* The light beam behind the product card: a crisp white line through a
-     wide band of colour (peach and pink on the left, lilac and blue on the
-     right), over a fine grid that only shows where the light falls.
-     Spans the full viewport; sits behind the card. */
-  .hero-beam {
-    position: absolute;
-    left: 50%;
-    top: 50%; /* centred on the card, whatever its height */
-    z-index: -1;
-    width: 100vw;
-    height: 300px;
-    translate: -50% -50%;
-    pointer-events: none;
-  }
-  .hero-beam::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background:
-      linear-gradient(90deg,
-        rgb(255 186 150 / 0.75) 0%,
-        rgb(255 150 200 / 0.7) 14%,
-        rgb(214 168 255 / 0.55) 30%,
-        rgb(214 168 255 / 0.25) 50%,
-        rgb(176 176 255 / 0.55) 70%,
-        rgb(140 186 255 / 0.7) 86%,
-        rgb(150 210 255 / 0.75) 100%);
-    -webkit-mask-image: radial-gradient(80% 50% at 50% 50%, #000 0%, rgb(0 0 0 / 0.75) 45%, transparent 100%);
-    mask-image: radial-gradient(80% 50% at 50% 50%, #000 0%, rgb(0 0 0 / 0.75) 45%, transparent 100%);
-    filter: blur(22px);
-    transition: opacity 900ms var(--ease-out-expo);
-  }
-  /* HeroBeam.astro swaps this static band for a WebGL shader once it runs
-     (data-live); without WebGL, JS or with reduced motion this band stays. The
-     canvas is taller than the band so its soft edges never meet its border. */
-  .hero-beam canvas {
-    position: absolute;
-    left: 0;
-    top: -60px;
-    width: 100%;
-    height: calc(100% + 120px);
-    opacity: 0;
-    transition: opacity 900ms var(--ease-out-expo);
-  }
-  .hero-beam[data-live] canvas { opacity: 1; }
-  .hero-beam[data-live]::before { opacity: 0; }
-  @media print, (forced-colors: active) {
-    .hero-beam { display: none; }
-  }
-  /* The grid, lit by the beam. */
-  .hero-beam::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background-image:
-      linear-gradient(rgb(90 80 150 / 0.13) 1px, transparent 1px),
-      linear-gradient(90deg, rgb(90 80 150 / 0.13) 1px, transparent 1px);
-    background-size: 7px 7px;
-    -webkit-mask-image: radial-gradient(70% 40% at 50% 50%, #000, transparent 100%);
-    mask-image: radial-gradient(70% 40% at 50% 50%, #000, transparent 100%);
-  }
-  /* The bright core line. */
-  .hero-beam-line {
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: 50%;
-    height: 2px;
-    margin-top: -1px;
-    background: linear-gradient(90deg, rgb(255 255 255 / 0.4), #fff 10%, #fff 90%, rgb(255 255 255 / 0.4));
-    box-shadow:
-      0 0 8px 1px rgb(255 255 255 / 0.9),
-      0 0 24px 4px rgb(230 190 255 / 0.55);
-  }
   /* The product card melts into the hero ground: solid across the top, fading
-     towards the bottom and the lower sides (an ellipse centred on the top edge).
-     Only the card is masked, not the beam behind it. */
+     towards the bottom and the lower sides (an ellipse centred on the top edge). */
   .hero-fade {
     -webkit-mask-image: radial-gradient(ellipse 110% 100% at 50% 0%, #000 60%, transparent 100%);
     mask-image: radial-gradient(ellipse 110% 100% at 50% 0%, #000 60%, transparent 100%);
   }
   @media print, (forced-colors: active) {
     .hero-fade { -webkit-mask-image: none; mask-image: none; }
-  }
-
-  /* A soft highlight that slides along the line now and then. */
-  @media (prefers-reduced-motion: no-preference) {
-    .hero-beam-line::after {
-      content: '';
-      position: absolute;
-      top: -1px;
-      left: 0;
-      width: 16%;
-      height: 4px;
-      background: linear-gradient(90deg, transparent, #fff, transparent);
-      filter: blur(2px);
-      opacity: 0;
-      animation: beam-sweep 8s ease-in-out infinite;
-    }
-    @keyframes beam-sweep {
-      0% { translate: -120% 0; opacity: 0; }
-      15% { opacity: 1; }
-      85% { opacity: 1; }
-      100% { translate: 620% 0; opacity: 0; }
-    }
   }
 }
