@@ -8,10 +8,12 @@
  * or percentages, and the card says "Sample data" on its face.
  *
  * The card is decorative (hidden from assistive tech, with a one-line
- * summary instead); the "Watch product demo" pill sits outside it so the
- * link stays reachable.
+ * summary instead).
+ *
+ * A "Watch product demo" pill (linking to #watch) used to straddle the card's
+ * bottom edge; it left with the promo video section, until the new film.
  */
-import { BookOpen, Inbox, LayoutDashboard, Play, Plug, Sparkles, UserRound, Wrench, FlaskConical } from 'lucide-react';
+import { BookOpen, Inbox, LayoutDashboard, Plug, Sparkles, UserRound, Wrench, FlaskConical } from 'lucide-react';
 import Mark from '../brand/Mark.astro';
 import ChannelIcon from '../ui/ChannelIcon';
 import { channel } from '../../data/channels';
@@ -124,18 +126,4 @@ const tiles = [
       </div>
     </div>
   </div>
-
-  <!-- Over the conversation list, like a play button on a screenshot. -->
-  <a
-    href="#watch"
-    class="group absolute bottom-0 left-1/2 w-max whitespace-nowrap z-10 inline-flex -translate-x-1/2 translate-y-1/2 items-center gap-3 rounded-full bg-ink py-2 pl-2 pr-6 text-white shadow-[0_14px_40px_-10px_rgb(18_16_28/0.55)] transition-transform duration-300 hover:translate-y-[calc(50%-2px)] focus-visible:translate-y-[calc(50%-2px)]"
-  >
-    <span class="grid h-10 w-10 place-items-center rounded-full bg-white text-ink">
-      <Play size={15} strokeWidth={0} fill="currentColor" className="ml-0.5" aria-hidden="true" />
-    </span>
-    <span class="text-left leading-tight">
-      <span class="block text-[0.9rem] font-semibold">Watch product demo</span>
-      <span class="block text-[0.75rem] text-white/70">See Truplexy at work</span>
-    </span>
-  </a>
 </div>

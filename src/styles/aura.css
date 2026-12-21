@@ -230,7 +230,7 @@
   .hero-beam {
     position: absolute;
     left: 50%;
-    top: 34%;
+    top: 50%; /* centred on the card, whatever its height */
     z-index: -1;
     width: 100vw;
     height: 300px;
@@ -253,6 +253,24 @@
     -webkit-mask-image: radial-gradient(80% 50% at 50% 50%, #000 0%, rgb(0 0 0 / 0.75) 45%, transparent 100%);
     mask-image: radial-gradient(80% 50% at 50% 50%, #000 0%, rgb(0 0 0 / 0.75) 45%, transparent 100%);
     filter: blur(22px);
+    transition: opacity 900ms var(--ease-out-expo);
+  }
+  /* HeroBeam.astro swaps this static band for a WebGL shader once it runs
+     (data-live); without WebGL, JS or with reduced motion this band stays. The
+     canvas is taller than the band so its soft edges never meet its border. */
+  .hero-beam canvas {
+    position: absolute;
+    left: 0;
+    top: -60px;
+    width: 100%;
+    height: calc(100% + 120px);
+    opacity: 0;
+    transition: opacity 900ms var(--ease-out-expo);
+  }
+  .hero-beam[data-live] canvas { opacity: 1; }
+  .hero-beam[data-live]::before { opacity: 0; }
+  @media print, (forced-colors: active) {
+    .hero-beam { display: none; }
   }
   /* The grid, lit by the beam. */
   .hero-beam::after {
@@ -278,5 +296,37 @@
     box-shadow:
       0 0 8px 1px rgb(255 255 255 / 0.9),
       0 0 24px 4px rgb(230 190 255 / 0.55);
+  }
+  /* The product card melts into the hero ground: solid across the top, fading
+     towards the bottom and the lower sides (an ellipse centred on the top edge).
+     Only the card is masked, not the beam behind it. */
+  .hero-fade {
+    -webkit-mask-image: radial-gradient(ellipse 110% 100% at 50% 0%, #000 60%, transparent 100%);
+    mask-image: radial-gradient(ellipse 110% 100% at 50% 0%, #000 60%, transparent 100%);
+  }
+  @media print, (forced-colors: active) {
+    .hero-fade { -webkit-mask-image: none; mask-image: none; }
+  }
+
+  /* A soft highlight that slides along the line now and then. */
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-beam-line::after {
+      content: '';
+      position: absolute;
+      top: -1px;
+      left: 0;
+      width: 16%;
+      height: 4px;
+      background: linear-gradient(90deg, transparent, #fff, transparent);
+      filter: blur(2px);
+      opacity: 0;
+      animation: beam-sweep 8s ease-in-out infinite;
+    }
+    @keyframes beam-sweep {
+      0% { translate: -120% 0; opacity: 0; }
+      15% { opacity: 1; }
+      85% { opacity: 1; }
+      100% { translate: 620% 0; opacity: 0; }
+    }
   }
 }

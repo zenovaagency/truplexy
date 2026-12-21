@@ -1,0 +1,37 @@
+---
+import Base from '../layouts/Base.astro';
+import Nav from '../components/chrome/Nav.astro';
+import Footer from '../components/chrome/Footer.astro';
+import WhatIs from '../components/home/WhatIs.astro';
+import About from '../components/home/About.astro';
+import FinalCta from '../components/home/FinalCta.astro';
+import { SITE } from '../data/site';
+---
+
+<Base
+  title="About Truplexy — AI customer support on every channel"
+  breadcrumbs={[{ name: 'About', path: '/about' }]}
+  description="What Truplexy is, who it's for and what it does: an AI assistant on every channel your customers use, and one platform for your team to manage every conversation."
+>
+  <Nav />
+  <main id="main" class="relative overflow-x-clip">
+    <section class="relative bg-ground-cream pb-[calc(var(--section-y)*0.4)] pt-[calc(var(--nav-h)+clamp(3rem,6vw,5.5rem))]" aria-labelledby="about-page-title">
+      <div class="container-t relative">
+        <div class="mx-auto max-w-[760px] text-center">
+          <p class="eyebrow">About</p>
+          <h1 id="about-page-title" class="display mt-5 text-balance text-[clamp(2.3rem,1.5rem+3vw,3.75rem)]">
+            AI customer support, on every channel.
+          </h1>
+          <p class="lede mx-auto mt-6 max-w-[600px] text-pretty">
+            What {SITE.name} is, what it does, and who’s behind it.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <WhatIs />
+    <About />
+    <FinalCta />
+  </main>
+  <Footer />
+</Base>
