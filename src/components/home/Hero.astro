@@ -1,51 +1,77 @@
 ---
 import Button from '../ui/Button.astro';
-import HeroStage from './HeroStage.astro';
-import { channel, channelsIn } from '../../data/channels';
+import HeroInbox from './HeroInbox.astro';
 import { SITE } from '../../data/site';
 
-// Live customer-messaging channels are named as-is; any flagship messaging
-// app not yet live is named as coming soon. Both read the registry.
-const heroLive = channelsIn('messaging').filter((c) => c.status === 'live');
-const upcoming = (['whatsapp', 'messenger', 'instagram'] as const).map(channel).filter((c) => c.status === 'soon');
-const list = (names: string[]) => new Intl.ListFormat('en', { type: 'conjunction' }).format(names);
+// Five channel chips, grouped the way a visitor thinks of them. "Meta" is
+// WhatsApp, Messenger and Instagram, all live today (see data/channels.ts), with
+// Meta's own mark (public/brands/meta.svg, from theSVG like the other brand icons);
+// "Others" stands for the rest (Telegram and more) so no channel is left out
+// or over-claimed. verify-claims.mjs guards any channel that is not live.
+//
+// One icon style: every chip carries a full-colour mark. Website chat, Meta and
+// Discord use brand files (public/brands, from theSVG); Email gets a coloured
+// tile drawn below (the registry's glyph for it is an outline icon), and Others
+// is three dots in the hero's colours.
+type Icon = 'email' | 'dots' | { src: string; w: number; h: number };
+const chips: { name: string; icon: Icon; title?: string }[] = [
+  { name: 'Website chat', icon: { src: '/brands/chatbot.svg', w: 17, h: 17 } },
+  { name: 'Meta', icon: { src: '/brands/meta.svg', w: 20, h: 14 }, title: 'WhatsApp, Messenger and Instagram' },
+  { name: 'Discord', icon: { src: '/brands/discord.svg', w: 16, h: 16 } },
+  { name: 'Email', icon: 'email' },
+  { name: 'Others', icon: 'dots' },
+];
 ---
 
-<!-- Fills the first screen (capped on tall monitors). Copy on the left; on
-     the right, the stage shows the tagline happening: questions from every
-     channel reach the assistant and land in one inbox. Plain stone ground. -->
-<section class="hero relative bg-ground-cream">
-  <div class="container-t grid min-h-[min(100svh,960px)] items-center gap-14 pb-16 pt-[calc(var(--nav-h)+40px)] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-10 lg:pb-14">
-    <div class="flex flex-col items-center text-center lg:items-start lg:text-left">
-      <h1 class="display text-[clamp(2.9rem,1.4rem+4.6vw,5.4rem)] !font-bold !leading-[0.98] !tracking-[-0.05em]">
-        Every channel.
-        <span class="tone-2 block">One platform.</span>
-      </h1>
+<!-- First screen: the headline, one call to action, the
+     channels as a row of logo tiles, then the product card with a beam of
+     light running behind it (.aura and .hero-beam in aura.css). Centred. -->
+<section class="hero relative isolate overflow-hidden bg-paper">
+  <div class="aura" aria-hidden="true"></div>
 
-      <p class="lede mt-7 max-w-[540px] !text-[clamp(1rem,0.95rem+0.25vw,1.125rem)]">
-        Truplexy puts a human-like AI assistant on every channel you already use, and gives your team
-        one platform to manage every conversation.
-      </p>
+  <div class="container-t relative z-[1] flex flex-col items-center pb-16 pt-[calc(var(--nav-h)+52px)] text-center sm:pb-24 sm:pt-[calc(var(--nav-h)+80px)]">
+    <h1 class="max-w-[820px] bg-[linear-gradient(180deg,#1b1926_0%,#2c2a38_55%,#4a4760_100%)] bg-clip-text text-[clamp(2.5rem,1.2rem+4.6vw,4.6rem)] font-medium leading-[1.02] tracking-[-0.055em] text-transparent forced-colors:bg-none forced-colors:text-[CanvasText]">
+      Every channel.<br />One platform.
+    </h1>
 
-      <div class="mt-9 flex w-full max-w-[340px] flex-col items-stretch gap-3 sm:w-auto sm:max-w-none sm:flex-row sm:items-center">
-        <Button href={SITE.signupUrl}>Start free trial</Button>
-      </div>
+    <p class="mt-6 max-w-[520px] text-[clamp(0.95rem,0.9rem+0.2vw,1.0625rem)] leading-relaxed text-ink-muted">
+      Truplexy puts a human-like AI assistant on every channel you already use, and gives your team
+      one platform to manage every conversation.
+    </p>
 
-      <!-- Where Truplexy runs today, in words. Stands in for a customer-logo strip. -->
-      <p class="mt-12 max-w-[480px] text-[0.9rem] leading-relaxed text-ink-faint">
-        Live today on <span class="text-ink">{list(heroLive.map((c) => c.name))}</span>.
-        {upcoming.length > 0 && <> {list(upcoming.map((c) => c.name))} coming soon.</>}
-      </p>
+    <div class="mt-9 flex flex-wrap items-center justify-center gap-3">
+      <Button href={SITE.signupUrl} arrow={false} class="btn-glow">Start free trial</Button>
+      <Button href="/pricing" variant="ghost" arrow={false} class="btn-hero-2">Pricing</Button>
     </div>
 
-    <div>
-      <HeroStage />
-      <p class="mt-5 text-center text-[0.85rem] text-ink-faint">
-        Sample conversations.{' '}
-        <button type="button" class="font-semibold text-ink underline decoration-line-strong underline-offset-4 hover:decoration-ink" data-open-chat>
-          Ask the assistant yourself →
-        </button>
-      </p>
+    <div class="mt-16 flex flex-col items-center gap-5 sm:mt-20">
+      <p class="text-[0.78rem] text-ink-faint">Works with the channels your customers already use. Nothing new for them to install.</p>
+      <ul class="flex max-w-[760px] flex-wrap items-center justify-center gap-2.5 sm:gap-3">
+        {chips.map((c) => (
+          <li title={c.title} class="logo-chip">
+            {c.icon === 'email' ? (
+              <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+                <defs><linearGradient id="chip-mail" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5db2ff" /><stop offset="1" stop-color="#2f6df0" /></linearGradient></defs>
+                <rect width="16" height="16" rx="4.5" fill="url(#chip-mail)" />
+                <rect x="3" y="4.6" width="10" height="6.8" rx="1.5" fill="#fff" />
+                <path d="M3.9 6.1 8 9l4.1-2.9" fill="none" stroke="#3b7df5" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            ) : c.icon === 'dots' ? (
+              <svg width="18" height="6" viewBox="0 0 18 6" aria-hidden="true">
+                <circle cx="3" cy="3" r="2.2" fill="#ff7ab8" /><circle cx="9" cy="3" r="2.2" fill="#a46bff" /><circle cx="15" cy="3" r="2.2" fill="#5aa8ff" />
+              </svg>
+            ) : (
+              <img src={c.icon.src} width={c.icon.w} height={c.icon.h} alt="" decoding="async" style={`width:${c.icon.w}px;height:auto`} />
+            )}
+            <span class:list={[c.icon === 'dots' && 'text-ink-muted']}>{c.name}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+
+    <div class="mt-14 w-full sm:mt-16">
+      <HeroInbox />
+      <p class="mt-12 text-[0.85rem] text-ink-faint">Sample conversations and data, shown as the dashboard presents them.</p>
     </div>
   </div>
 </section>

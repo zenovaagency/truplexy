@@ -3,17 +3,19 @@
 /* Shared with the dashboard (dashboard/src/styles/app.css). */
 @import './tokens.css';
 @import './buttons.css';
+/* The site's pastel theme: re-skins the shared tokens for the marketing site only. */
+@import './aura.css';
 
 /* The dashboard is a separate app with its own Tailwind build. */
 @source not '../../dashboard';
 
 /* Section grounds: the site's pages alternate cream and white, so each
    section reads as its own chapter without borders, and close on ink (the
-   final call to action and the footer). Cream is the logo's stone. The
+   final call to action and the footer). Cream is a pale lavender. The
    brand palette itself lives in tokens.css, shared with the dashboard. */
 @theme {
-  --color-ground-cream: #f6f3ee;
-  --color-ground-white: #ffffff;
+  --color-ground-cream: #ebeaf1;
+  --color-ground-white: #f5f4f9;
 }
 
 @layer base {
@@ -96,7 +98,7 @@
   }
 
   /* Small uppercase label. Set in the UI sans (semibold, tracked, tabular
-     figures); monospace is kept for real code. The class name is historic. */
+     figures); no monospace fonts anywhere. The class name is historic. */
   .mono {
     font-family: var(--font-sans);
     font-size: 0.72rem;
@@ -134,19 +136,20 @@
   }
 
   /* The second tone of a two-line headline ("Every channel. / One platform."):
-     warm grey, 3.6:1 on white, for large type only. */
+     cool grey-violet, for large type only (see aura.css, which sets it). */
   .tone-2 {
-    color: #857f76;
+    color: #7d7a99;
   }
 
   /* Historic name: the highlight in a heading. Now the flat second tone. */
   .gradient-text {
-    color: #857f76;
+    color: #7d7a99;
   }
 
+  /* Near-opaque white on a cool edge. No backdrop blur (see .glass in aura.css). */
   .card {
-    background: var(--color-surface);
-    border: 1px solid var(--color-line);
+    background: rgb(255 255 255 / 0.94);
+    border: 1px solid rgb(205 202 224 / 0.55);
     border-radius: var(--radius-lg);
     box-shadow: var(--shadow-sm);
   }

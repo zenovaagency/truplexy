@@ -1,0 +1,310 @@
+/* ------------------------------------------------------------------ *
+ * Aura: the marketing site's pastel theme.
+ *
+ * SITE ONLY. tokens.css and buttons.css are shared with the dashboard
+ * (dashboard/src/styles/app.css), which never imports global.css, so
+ * everything that re-skins them lives here, loaded after them. Do not
+ * move any of this into the shared files.
+ *
+ * A cool lavender ground, an indigo-tinged ink, and soft cyan / blue /
+ * violet / lilac light (Bubbly's ramp) behind the hero. The light is
+ * decoration only: text always sits on paper, white or a glass panel.
+ * Ground is #e9e8ee, sampled from the reference (grayscale 233); its top-of-page
+ * gradient moves only between grayscale 227 and 238, so the glow stays faint.
+ * Contrast (on paper #e9e8ee): ink-muted 6.7:1, ink-faint 5.0:1.
+ * ------------------------------------------------------------------ */
+@theme {
+  --color-paper: #e9e8ee;
+  --color-surface: #ffffff;
+  --color-surface-2: #f5f4fb;
+  --color-surface-3: #e0deea;
+
+  --color-ink: #12101c;
+  --color-ink-muted: #4f4c66;
+  --color-ink-faint: #625f78;
+
+  --color-line: #dad8e6;
+  --color-line-strong: #c5c2d8;
+
+  --color-accent: #12101c;
+  --color-accent-soft: #ebe8fb;
+  --color-btn: #12101c;
+  --color-btn-hover: #2a2740;
+
+  /* Softer, cooler status tints to sit on the lavender ground. */
+  --color-live-soft: #e3f5ec;
+  --color-ai-soft: #ece8ff;
+  --color-human-soft: #fff0dc;
+}
+
+:root {
+  --gradient-brand: linear-gradient(var(--color-ink), var(--color-ink));
+
+  --shadow-sm: 0 1px 2px rgb(40 32 100 / 0.05), 0 2px 8px rgb(40 32 100 / 0.05);
+  --shadow-md: 0 2px 4px rgb(40 32 100 / 0.05), 0 12px 32px rgb(40 32 100 / 0.1);
+  --shadow-lg: 0 4px 10px rgb(40 32 100 / 0.06), 0 28px 64px rgb(40 32 100 / 0.14);
+  --glass-fill: rgb(255 255 255 / 0.58);
+  --glass-edge: rgb(255 255 255 / 0.85);
+}
+
+@layer components {
+  /* Frosted panel. For the nav and the hero card only: backdrop blur is
+     costly and nests badly, so it is not on .card. */
+  .glass {
+    background: var(--glass-fill);
+    border: 1px solid var(--glass-edge);
+    box-shadow: var(--shadow-md), inset 0 1px 0 rgb(255 255 255 / 0.9);
+    -webkit-backdrop-filter: blur(18px) saturate(1.5);
+    backdrop-filter: blur(18px) saturate(1.5);
+  }
+
+  /* The floating nav. The frosted layer is a ::before, not the <nav>
+     itself: a backdrop-filter on the nav would make it the backdrop root,
+     and the dropdown panels inside it would blur nothing. */
+  .nav-pill {
+    position: relative;
+    isolation: isolate;
+  }
+  .nav-pill::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: rgb(255 255 255 / 0.62);
+    border: 1px solid var(--glass-edge);
+    box-shadow: var(--shadow-sm), inset 0 1px 0 rgb(255 255 255 / 0.9);
+    -webkit-backdrop-filter: blur(18px) saturate(1.5);
+    backdrop-filter: blur(18px) saturate(1.5);
+    transition: box-shadow 300ms var(--ease-out-expo), background-color 300ms var(--ease-out-expo);
+  }
+  [data-scrolled] .nav-pill::before {
+    background: rgb(255 255 255 / 0.78);
+    box-shadow: var(--shadow-md), inset 0 1px 0 rgb(255 255 255 / 0.9);
+  }
+
+  /* Pill buttons. buttons.css is shared, so the shape is set here. */
+  .btn-md,
+  .btn-sm {
+    border-radius: 999px;
+  }
+  .btn-md { padding-inline: 26px; }
+
+  .btn-primary {
+    --btn-glow: 0 8px 26px -6px rgb(124 86 240 / 0.55);
+    background-image: linear-gradient(180deg, rgb(255 255 255 / 0.14), rgb(255 255 255 / 0) 55%);
+    box-shadow: 0 1px 2px rgb(18 16 28 / 0.3), 0 6px 18px -8px rgb(124 86 240 / 0.5);
+  }
+
+  .btn-ghost {
+    background-color: rgb(255 255 255 / 0.7);
+    border-color: rgb(255 255 255 / 0.9);
+    box-shadow: var(--shadow-sm);
+  }
+
+  /* The second tone of a two-line headline. Cool grey-violet, 3.5:1 on
+     paper: large type only. */
+  .tone-2,
+  .gradient-text {
+    color: #7d7a99;
+  }
+
+  /* The hero CTA: a slim black capsule, lit from above, with a band of
+     warm-to-cool light (peach, pink, violet, blue) pooled under it.
+     - Rim: a 1px gradient border (bright at the top, fading, a touch of
+       pink at the bottom), drawn with background-clip, not a flat colour.
+     - Hover: calm, no label roll and no spring. A soft sheen fades in
+       (.btn's ::after, repurposed), the button rises 1px on an ease-out,
+       and the light underneath widens and brightens.
+     .btn's isolation keeps both pseudo-elements behind the label. */
+  .btn-glow {
+    --btn-lift: -1px;
+    --glow-face: radial-gradient(120% 150% at 50% 0%, #34313f 0%, #16141d 55%, #0b0a10 100%);
+    --glow-rim: linear-gradient(180deg, rgb(255 255 255 / 0.34), rgb(255 255 255 / 0.06) 45%, rgb(255 255 255 / 0.04) 70%, rgb(255 120 180 / 0.45));
+    height: 40px;
+    padding-inline: 22px;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    letter-spacing: -0.005em;
+    color: #fff;
+    border: 1px solid transparent;
+    background: var(--glow-face) padding-box, var(--glow-rim) border-box;
+    box-shadow:
+      0 1px 2px rgb(0 0 0 / 0.28),
+      0 8px 20px -10px rgb(18 16 28 / 0.55);
+    transition:
+      transform var(--btn-t-dur, 600ms) var(--btn-t-ease, var(--ease-out-expo)),
+      box-shadow 600ms var(--ease-out-expo);
+  }
+  .btn-glow::after {
+    inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(120% 140% at 50% 0%, rgb(255 255 255 / 0.16), rgb(255 255 255 / 0.03) 60%, transparent);
+    box-shadow: none;
+    transition: opacity 600ms var(--ease-out-expo);
+  }
+  .btn-glow::before {
+    content: '';
+    position: absolute;
+    left: 14%;
+    right: 14%;
+    bottom: -12px;
+    z-index: -1;
+    height: 16px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #ff8a5c, #ff4fa3 35%, #a46bff 68%, #5aa8ff);
+    filter: blur(11px);
+    opacity: 0.75;
+    pointer-events: none;
+    transform: scaleX(1);
+    transition: opacity 700ms var(--ease-out-expo), transform 700ms var(--ease-out-expo);
+  }
+  /* No label roll here: the label stays put. */
+  .btn-glow .btn-text { transition: none; }
+
+  @media (hover: hover) and (pointer: fine) {
+    .btn-glow:hover {
+      background: var(--glow-face) padding-box, var(--glow-rim) border-box;
+      box-shadow:
+        0 1px 2px rgb(0 0 0 / 0.28),
+        0 14px 30px -12px rgb(18 16 28 / 0.6);
+    }
+    .btn-glow:hover .btn-text { transform: none; }
+    .btn-glow:hover::before { opacity: 1; transform: scaleX(1.22); }
+  }
+  .btn-glow:focus-visible .btn-text { transform: none; }
+  .btn-glow:focus-visible::before { opacity: 1; transform: scaleX(1.22); }
+  .btn-glow:active { transform: translateY(0) scale(0.985); }
+
+  /* The hero's secondary CTA: the same size as the primary, in frosted
+     white with a hairline rim. Same calm hover: no label roll, no spring. */
+  .btn-hero-2 {
+    --btn-lift: -1px;
+    height: 40px;
+    padding-inline: 22px;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    letter-spacing: -0.005em;
+    color: var(--color-ink);
+    border: 1px solid rgb(255 255 255 / 0.95);
+    background: linear-gradient(180deg, rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.6));
+    box-shadow: 0 0 0 1px rgb(40 32 100 / 0.07), 0 1px 2px rgb(40 32 100 / 0.06), 0 8px 20px -12px rgb(40 32 100 / 0.22);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    transition:
+      transform var(--btn-t-dur, 600ms) var(--btn-t-ease, var(--ease-out-expo)),
+      box-shadow 600ms var(--ease-out-expo),
+      background-color 600ms var(--ease-out-expo);
+  }
+  .btn-hero-2 .btn-text { transition: none; }
+  @media (hover: hover) and (pointer: fine) {
+    .btn-hero-2:hover {
+      background: linear-gradient(180deg, #fff, rgb(255 255 255 / 0.8));
+      box-shadow: 0 0 0 1px rgb(40 32 100 / 0.1), 0 1px 2px rgb(40 32 100 / 0.06), 0 14px 28px -14px rgb(40 32 100 / 0.3);
+    }
+    .btn-hero-2:hover .btn-text { transform: none; }
+  }
+  .btn-hero-2:focus-visible .btn-text { transform: none; }
+  .btn-hero-2:active { transform: translateY(0) scale(0.985); }
+
+  /* Channel chips under the CTA: small white tiles of equal width, like a
+     row of logos, each with a hairline edge and a soft drop. */
+  .logo-chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    min-width: 116px;
+    height: 38px;
+    padding-inline: 0.9rem;
+    border: 1px solid rgb(255 255 255 / 0.95);
+    border-radius: 11px;
+    background: linear-gradient(180deg, #ffffff, #f6f5fa);
+    box-shadow:
+      0 0 0 1px rgb(40 32 100 / 0.05),
+      0 1px 2px rgb(40 32 100 / 0.06),
+      0 4px 12px -4px rgb(40 32 100 / 0.1);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--color-ink);
+    white-space: nowrap;
+  }
+
+  /* The ground behind the hero: the page ground (#e9e8ee) with a faint
+     three-way tint across the top, as in the reference: blue on the left
+     (#c4dafb), lavender in the middle (#d6cdf6), pink on the right
+     (#f7d3ea): about twice the reference's strength, still no white wash,
+     and it fades to the plain ground by the card.
+     Decoration; never carries text. */
+  .aura {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+    background:
+      radial-gradient(62% 560px at 0% 0, #c4dafb 0%, rgb(196 218 251 / 0.55) 45%, transparent 100%),
+      radial-gradient(52% 500px at 50% -6%, #d6cdf6 0%, rgb(214 205 246 / 0.55) 45%, transparent 100%),
+      radial-gradient(62% 560px at 100% 0, #f7d3ea 0%, rgb(247 211 234 / 0.55) 45%, transparent 100%),
+      radial-gradient(34% 120px at 50% 0, rgb(200 140 255 / 0.4), transparent 100%),
+      var(--color-paper);
+  }
+
+  /* The light beam behind the product card: a crisp white line through a
+     wide band of colour (peach and pink on the left, lilac and blue on the
+     right), over a fine grid that only shows where the light falls.
+     Spans the full viewport; sits behind the card. */
+  .hero-beam {
+    position: absolute;
+    left: 50%;
+    top: 34%;
+    z-index: -1;
+    width: 100vw;
+    height: 300px;
+    translate: -50% -50%;
+    pointer-events: none;
+  }
+  .hero-beam::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(90deg,
+        rgb(255 186 150 / 0.75) 0%,
+        rgb(255 150 200 / 0.7) 14%,
+        rgb(214 168 255 / 0.55) 30%,
+        rgb(214 168 255 / 0.25) 50%,
+        rgb(176 176 255 / 0.55) 70%,
+        rgb(140 186 255 / 0.7) 86%,
+        rgb(150 210 255 / 0.75) 100%);
+    -webkit-mask-image: radial-gradient(80% 50% at 50% 50%, #000 0%, rgb(0 0 0 / 0.75) 45%, transparent 100%);
+    mask-image: radial-gradient(80% 50% at 50% 50%, #000 0%, rgb(0 0 0 / 0.75) 45%, transparent 100%);
+    filter: blur(22px);
+  }
+  /* The grid, lit by the beam. */
+  .hero-beam::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgb(90 80 150 / 0.13) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(90 80 150 / 0.13) 1px, transparent 1px);
+    background-size: 7px 7px;
+    -webkit-mask-image: radial-gradient(70% 40% at 50% 50%, #000, transparent 100%);
+    mask-image: radial-gradient(70% 40% at 50% 50%, #000, transparent 100%);
+  }
+  /* The bright core line. */
+  .hero-beam-line {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    height: 2px;
+    margin-top: -1px;
+    background: linear-gradient(90deg, rgb(255 255 255 / 0.4), #fff 10%, #fff 90%, rgb(255 255 255 / 0.4));
+    box-shadow:
+      0 0 8px 1px rgb(255 255 255 / 0.9),
+      0 0 24px 4px rgb(230 190 255 / 0.55);
+  }
+}

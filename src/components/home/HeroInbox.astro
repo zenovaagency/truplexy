@@ -1,0 +1,141 @@
+---
+/**
+ * The hero's product card: a still of the dashboard's Tickets page, drawn
+ * from the same sample conversations as everything else on the home page
+ * (data/hero-stage.ts). Static HTML: no script, no hydration.
+ *
+ * The numbers are plain counts of those sample items. There are no rates
+ * or percentages, and the card says "Sample data" on its face.
+ *
+ * The card is decorative (hidden from assistive tech, with a one-line
+ * summary instead); the "Watch product demo" pill sits outside it so the
+ * link stays reachable.
+ */
+import { BookOpen, Inbox, LayoutDashboard, Play, Plug, Sparkles, UserRound, Wrench, FlaskConical } from 'lucide-react';
+import Mark from '../brand/Mark.astro';
+import ChannelIcon from '../ui/ChannelIcon';
+import { channel } from '../../data/channels';
+import { STAGE_ITEMS, STAGE_STORE, outcomeLabel } from '../../data/hero-stage';
+
+const total = STAGE_ITEMS.length;
+const byAi = STAGE_ITEMS.filter((s) => s.outcome === 'resolved').length;
+const byPerson = total - byAi;
+const nChannels = new Set(STAGE_ITEMS.map((s) => s.channel)).size;
+
+const NAV = [
+  { label: 'Overview', Icon: LayoutDashboard },
+  { label: 'Tickets', Icon: Inbox, active: true },
+  { label: 'Customers', Icon: UserRound },
+  { label: 'Knowledge base', Icon: BookOpen },
+  { label: 'Tools', Icon: Wrench },
+  { label: 'Playground', Icon: FlaskConical },
+  { label: 'Integrations', Icon: Plug },
+];
+
+const tiles = [
+  { label: 'Conversations', value: total, note: `across ${nChannels} channels` },
+  { label: 'Answered by AI', value: byAi, note: 'resolved without a handoff' },
+  { label: 'Handed to a person', value: byPerson, note: 'passed to a teammate' },
+];
+---
+
+<div class="relative isolate mx-auto w-full max-w-[1040px]">
+  <!-- A beam of light behind the card, edge to edge (aura.css). -->
+  <div class="hero-beam" aria-hidden="true"><span class="hero-beam-line"></span></div>
+
+  <p class="sr-only">
+    A sample of the Truplexy dashboard: {total} conversations from {nChannels} channels, {byAi} answered by the AI and
+    {byPerson} handed to a person.
+  </p>
+
+  <div class="glass rounded-[28px] p-2 sm:p-3" aria-hidden="true">
+    <div class="grid overflow-hidden rounded-[20px] border border-line bg-surface md:grid-cols-[184px_minmax(0,1fr)]">
+      <!-- Sidebar -->
+      <div class="hidden flex-col border-r border-line bg-surface-2/60 p-4 md:flex">
+        <div class="flex items-center gap-2 px-1.5 text-[0.9rem] font-semibold">
+          <Mark size={18} /> Truplexy
+        </div>
+        <ul class="mt-5 grid gap-0.5">
+          {NAV.map(({ label, Icon, active }) => (
+            <li
+              class:list={[
+                'flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[0.8rem] font-medium',
+                active ? 'bg-surface text-ink shadow-[var(--shadow-sm)]' : 'text-ink-faint',
+              ]}
+            >
+              <Icon size={15} strokeWidth={1.9} />{label}
+            </li>
+          ))}
+        </ul>
+        <div class="mt-auto flex items-center gap-2 rounded-xl border border-line bg-surface px-3 py-2.5 text-[0.75rem] font-medium text-ink-muted">
+          <Sparkles size={14} strokeWidth={1.9} className="text-ai" />Truplexy AI is on
+        </div>
+      </div>
+
+      <!-- Main -->
+      <div class="min-w-0 p-4 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="text-left">
+            <p class="text-[1.05rem] font-semibold tracking-tight">Tickets</p>
+            <p class="text-[0.78rem] text-ink-faint">{STAGE_STORE}</p>
+          </div>
+          <span class="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface-2 px-2.5 py-1 text-[0.72rem] font-semibold text-ink-muted">
+            <span class="live-dot"></span>Sample data
+          </span>
+        </div>
+
+        <div class="mt-5 grid grid-cols-3 gap-2.5 sm:gap-4">
+          {tiles.map((t) => (
+            <div class="rounded-2xl border border-line bg-surface p-3 text-left shadow-[var(--shadow-sm)] sm:p-4">
+              <p class="text-[0.7rem] font-medium text-ink-faint sm:text-[0.78rem]">{t.label}</p>
+              <p class="mt-1 text-[1.9rem] font-semibold leading-none tracking-[-0.04em] sm:mt-2 sm:text-[2.6rem]">{t.value}</p>
+              <p class="mt-1.5 hidden text-[0.72rem] text-ink-faint sm:block">{t.note}</p>
+            </div>
+          ))}
+        </div>
+
+        <div class="mt-5 overflow-hidden rounded-2xl border border-line">
+          <div class="flex items-center justify-between border-b border-line bg-surface-2/60 px-4 py-2.5 text-[0.72rem] font-semibold uppercase tracking-[0.08em] text-ink-faint">
+            <span>Latest conversations</span>
+            <span class="hidden sm:inline">Status</span>
+          </div>
+          <ul>
+            {[...STAGE_ITEMS].reverse().map((s) => (
+              <li class="flex items-center gap-3 border-b border-line px-4 py-2.5 text-left last:border-b-0">
+                <span class="grid h-8 w-8 flex-none place-items-center rounded-[10px] bg-surface-2">
+                  <ChannelIcon id={s.channel} size={16} />
+                </span>
+                <span class="min-w-0 flex-1">
+                  <span class="block truncate text-[0.82rem] font-semibold">{s.customer}<span class="font-normal text-ink-faint"> · {channel(s.channel).name}</span></span>
+                  <span class="block truncate text-[0.8rem] text-ink-muted">{s.ask}</span>
+                </span>
+                <span
+                  class:list={[
+                    'flex-none rounded-full px-2.5 py-1 text-[0.7rem] font-semibold whitespace-nowrap',
+                    s.outcome === 'resolved' ? 'bg-resolved-soft text-resolved' : 'bg-human-soft text-human',
+                  ]}
+                >
+                  {outcomeLabel(s)}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Over the conversation list, like a play button on a screenshot. -->
+  <a
+    href="#watch"
+    class="group absolute bottom-0 left-1/2 w-max whitespace-nowrap z-10 inline-flex -translate-x-1/2 translate-y-1/2 items-center gap-3 rounded-full bg-ink py-2 pl-2 pr-6 text-white shadow-[0_14px_40px_-10px_rgb(18_16_28/0.55)] transition-transform duration-300 hover:translate-y-[calc(50%-2px)] focus-visible:translate-y-[calc(50%-2px)]"
+  >
+    <span class="grid h-10 w-10 place-items-center rounded-full bg-white text-ink">
+      <Play size={15} strokeWidth={0} fill="currentColor" className="ml-0.5" aria-hidden="true" />
+    </span>
+    <span class="text-left leading-tight">
+      <span class="block text-[0.9rem] font-semibold">Watch product demo</span>
+      <span class="block text-[0.75rem] text-white/70">See Truplexy at work</span>
+    </span>
+  </a>
+</div>

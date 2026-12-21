@@ -53,7 +53,7 @@ const live = Boolean(process.env.TRUPLEXY_CHAT_KEY ?? import.meta.env.TRUPLEXY_C
     border-radius: 50%;
     background: var(--color-ink);
     color: #fff;
-    box-shadow: 0 18px 40px -14px rgb(30 24 16 / 0.55), 0 4px 12px rgb(30 24 16 / 0.18);
+    box-shadow: 0 18px 40px -14px rgb(40 32 100 / 0.55), 0 4px 12px rgb(40 32 100 / 0.18);
     transition: transform 420ms var(--ease-spring), box-shadow 300ms var(--ease-out-expo), opacity 260ms, visibility 0s;
     animation: bc-pop 600ms var(--ease-spring) 400ms backwards;
     -webkit-tap-highlight-color: transparent;
@@ -147,12 +147,12 @@ const live = Boolean(process.env.TRUPLEXY_CHAT_KEY ?? import.meta.env.TRUPLEXY_C
      site's palette; a live widget (it has an endpoint) wears the look set in the dashboard.
      Custom properties pass into its shadow root. */
   :global(truplexy-chat[data-site-chat]:not([endpoint])) {
-    --truplexy-accent: #0a0a0a;
+    --truplexy-accent: #12101c;
     --truplexy-background: #ffffff;
-    --truplexy-surface: #f3efe8;
-    --truplexy-ink: #0a0a0a;
-    --truplexy-muted: #55514b;
-    --truplexy-line: #e7e2d9;
+    --truplexy-surface: #f5f4fb;
+    --truplexy-ink: #12101c;
+    --truplexy-muted: #4f4c66;
+    --truplexy-line: #e2e0ee;
     --truplexy-font: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
   }
   :global(truplexy-chat[data-site-chat]) {
