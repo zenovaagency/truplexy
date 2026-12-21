@@ -88,19 +88,6 @@
   .btn-sm {
     border-radius: 999px;
   }
-  .btn-md { padding-inline: 26px; }
-
-  .btn-primary {
-    --btn-glow: 0 8px 26px -6px rgb(124 86 240 / 0.55);
-    background-image: linear-gradient(180deg, rgb(255 255 255 / 0.14), rgb(255 255 255 / 0) 55%);
-    box-shadow: 0 1px 2px rgb(18 16 28 / 0.3), 0 6px 18px -8px rgb(124 86 240 / 0.5);
-  }
-
-  .btn-ghost {
-    background-color: rgb(255 255 255 / 0.7);
-    border-color: rgb(255 255 255 / 0.9);
-    box-shadow: var(--shadow-sm);
-  }
 
   /* The second tone of a two-line headline. Cool grey-violet, 3.5:1 on
      paper: large type only. */
@@ -109,24 +96,15 @@
     color: #7d7a99;
   }
 
-  /* The hero CTA: a slim black capsule, lit from above, floating on light.
+  /* The hero CTA: a slim black capsule, lit from above. No glow.
      - Rim: a 1px gradient border (bright top, fading, pink at the bottom).
-     - Glow, three layers, all in peach / pink / violet / blue:
-         ::before  a wide soft halo under the button (blurred band);
-         ::after   a tighter, brighter core band hugging the bottom edge
-                   (it replaces .btn's hover glow, and sits behind the face);
-         box-shadow the same colours as a faint spill around the button, plus
-                   an inner glow along the bottom edge.
-     - Resting: the light drifts slowly (a gradient pan), so it feels alive.
-     - Hover: the light swells and brightens, rises a little toward the
-       button, and the colours slide. Eased, never springy; the button itself
-       only rises 1px. Reduced motion: no drift, no slide.
-     .btn's isolation keeps both pseudo-elements behind the label. */
-  .btn-glow {
-    --btn-lift: -1px;
+     - Hover: calm. No label roll, no spring, no rise. */
+  .btn-glow,
+  .btn-primary {
+    --btn-lift: 0px;
+    --btn-glow: none;
     --glow-face: radial-gradient(120% 150% at 50% 0%, #34313f 0%, #16141d 55%, #0b0a10 100%);
     --glow-rim: linear-gradient(180deg, rgb(255 255 255 / 0.34), rgb(255 255 255 / 0.06) 45%, rgb(255 255 255 / 0.04) 70%, rgb(255 120 180 / 0.55));
-    --glow-colors: #ff9a6a, #ff4fa3 28%, #a46bff 58%, #4da3ff 82%, #ff9a6a;
     height: 40px;
     padding-inline: 22px;
     font-size: 0.8125rem;
@@ -136,76 +114,23 @@
     border: 1px solid transparent;
     background: var(--glow-face) padding-box, var(--glow-rim) border-box;
     box-shadow:
-      inset 0 -5px 10px -6px rgb(255 100 170 / 0.4),
       0 1px 2px rgb(0 0 0 / 0.28),
-      0 10px 22px -10px rgb(255 79 163 / 0.45),
-      0 14px 30px -14px rgb(124 86 240 / 0.5);
-    transition:
-      transform var(--btn-t-dur, 600ms) var(--btn-t-ease, var(--ease-out-expo)),
-      box-shadow 700ms var(--ease-out-expo);
-  }
-  /* The tight core: bright, close to the edge. */
-  .btn-glow::after {
-    inset: auto 12% -3px 12%;
-    height: 8px;
-    border-radius: 999px;
-    z-index: -1;
-    background: linear-gradient(90deg, var(--glow-colors));
-    background-size: 200% 100%;
-    box-shadow: none;
-    filter: blur(5px);
-    opacity: 0.85;
-    transition: opacity 700ms var(--ease-out-expo), inset 700ms var(--ease-out-expo), background-position 1200ms var(--ease-out-expo);
-  }
-  /* The halo: wide, soft, further out. */
-  .btn-glow::before {
-    content: '';
-    position: absolute;
-    left: 6%;
-    right: 6%;
-    bottom: -18px;
-    z-index: -1;
-    height: 26px;
-    border-radius: 999px;
-    background: linear-gradient(90deg, var(--glow-colors));
-    background-size: 200% 100%;
-    filter: blur(15px);
-    opacity: 0.7;
-    pointer-events: none;
-    transform: translateY(0) scaleX(1);
-    transition: opacity 700ms var(--ease-out-expo), transform 700ms var(--ease-out-expo), background-position 1200ms var(--ease-out-expo);
-    animation: glow-drift 7s ease-in-out infinite alternate;
-  }
-  @keyframes glow-drift {
-    from { background-position: 0% 0; }
-    to { background-position: 100% 0; }
+      0 8px 20px -10px rgb(18 16 28 / 0.55);
   }
   /* No label roll here: the label stays put. */
-  .btn-glow .btn-text { transition: none; }
-
-  @media (hover: hover) and (pointer: fine) {
-    .btn-glow:hover {
-      box-shadow:
-        inset 0 -6px 12px -6px rgb(255 100 170 / 0.6),
-        0 1px 2px rgb(0 0 0 / 0.28),
-        0 14px 28px -10px rgb(255 79 163 / 0.6),
-        0 20px 38px -14px rgb(124 86 240 / 0.65);
-    }
-    .btn-glow:hover .btn-text { transform: none; }
-    .btn-glow:hover::before { opacity: 0.95; transform: translateY(-3px) scaleX(1.18); animation-play-state: paused; background-position: 100% 0; }
-    .btn-glow:hover::after { opacity: 1; inset: auto 6% -3px 6%; background-position: 100% 0; }
-  }
-  .btn-glow:focus-visible .btn-text { transform: none; }
-  .btn-glow:focus-visible::before { opacity: 0.95; transform: translateY(-3px) scaleX(1.18); animation-play-state: paused; }
-  .btn-glow:focus-visible::after { opacity: 1; inset: auto 6% -3px 6%; }
-  .btn-glow:active { transform: translateY(0) scale(0.985); }
-  @media (prefers-reduced-motion: reduce) {
-    .btn-glow::before { animation: none; }
-  }
+  .btn-glow .btn-text,
+  .btn-primary .btn-text { transition: none; transform: none; }
+  .btn-glow:hover .btn-text,
+  .btn-glow:focus-visible .btn-text,
+  .btn-primary:hover .btn-text,
+  .btn-primary:focus-visible .btn-text { transform: none; }
+  .btn-glow:active,
+  .btn-primary:active { transform: translateY(0) scale(0.985); }
 
   /* The hero's secondary CTA: the same size as the primary, in frosted
      white with a hairline rim. Same calm hover, minus the lift: no label roll, no spring, no rise. */
-  .btn-hero-2 {
+  .btn-hero-2,
+  .btn-ghost {
     --btn-lift: 0px;
     height: 40px;
     padding-inline: 22px;
@@ -223,16 +148,36 @@
       box-shadow 600ms var(--ease-out-expo),
       background-color 600ms var(--ease-out-expo);
   }
-  .btn-hero-2 .btn-text { transition: none; }
+  .btn-hero-2 .btn-text,
+  .btn-ghost .btn-text { transition: none; }
   @media (hover: hover) and (pointer: fine) {
-    .btn-hero-2:hover {
+    .btn-hero-2:hover,
+    .btn-ghost:hover {
+      border-color: rgb(255 255 255 / 0.95);
       background: linear-gradient(180deg, #fff, rgb(255 255 255 / 0.8));
       box-shadow: 0 0 0 1px rgb(40 32 100 / 0.1), 0 1px 2px rgb(40 32 100 / 0.06), 0 14px 28px -14px rgb(40 32 100 / 0.3);
     }
-    .btn-hero-2:hover .btn-text { transform: none; }
+    .btn-hero-2:hover .btn-text,
+    .btn-ghost:hover .btn-text { transform: none; }
   }
-  .btn-hero-2:focus-visible .btn-text { transform: none; }
-  .btn-hero-2:active { transform: translateY(0) scale(0.985); }
+  .btn-hero-2:focus-visible .btn-text,
+  .btn-ghost:focus-visible .btn-text { transform: none; }
+  .btn-hero-2:active,
+  .btn-ghost:active { transform: translateY(0) scale(0.985); }
+
+  /* The two CTA styles above are the site's buttons. Small ones keep the
+     compact size. */
+  .btn-sm.btn-primary,
+  .btn-sm.btn-ghost {
+    height: 36px;
+    padding-inline: 16px;
+  }
+  /* Square icon buttons keep their utility size. */
+  .btn-icon.btn-primary,
+  .btn-icon.btn-ghost {
+    height: auto;
+    padding-inline: 0;
+  }
 
   /* Channel chips under the CTA: small white tiles of equal width, like a
      row of logos, each with a hairline edge and a soft drop. */
