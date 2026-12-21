@@ -21,7 +21,7 @@ export interface SidebarProps {
 export function Sidebar({ sections, hrefFor, counts, collapsed, onToggleCollapsed, onNavigate, footer, homeHref, badge }: SidebarProps) {
   return (
     <div className="flex h-full flex-col">
-      <div className={cn('flex h-[var(--topbar-h)] shrink-0 items-center gap-2', collapsed ? 'justify-center px-2' : 'px-5')}>
+      <div className={cn('flex h-16 shrink-0 items-center gap-2', collapsed ? 'justify-center px-2' : 'px-5')}>
         <NavLink to={homeHref} onClick={onNavigate} className="flex items-center gap-2 rounded-lg" aria-label="Truplexy home">
           {collapsed ? <LogoMark className="h-7" /> : <BrandMark className="h-[26px]" />}
         </NavLink>
@@ -70,7 +70,7 @@ export function Sidebar({ sections, hrefFor, counts, collapsed, onToggleCollapse
         )}
       </nav>
 
-      {footer && <div className={cn('shrink-0 border-t border-line', collapsed ? 'p-2' : 'p-3')}>{footer}</div>}
+      {footer && <div className={cn('shrink-0', collapsed ? 'p-2' : 'p-3')}>{footer}</div>}
       {onToggleCollapsed && (
         <div className={cn('shrink-0 border-t border-line p-2', collapsed ? 'flex justify-center' : '')}>
           <Tip content={collapsed ? 'Expand sidebar' : 'Collapse sidebar'} side="right">
@@ -128,15 +128,14 @@ function NavItemLink({
       aria-current={active ? 'page' : undefined}
       aria-label={collapsed ? label : undefined}
       className={cn(
-        'group relative flex h-9 items-center gap-3 rounded-[10px] text-[0.8125rem] font-semibold transition-colors [@media(pointer:coarse)]:h-11',
-        collapsed ? 'justify-center px-0' : 'px-3',
-        active ? 'bg-surface text-ink shadow-sm ring-1 ring-line [&>svg]:text-accent' : 'text-ink-muted hover:bg-surface-2 hover:text-ink [&>svg]:text-ink-faint',
+        'group relative flex h-10 items-center gap-3 rounded-full text-[0.8125rem] font-medium transition-colors [@media(pointer:coarse)]:h-11',
+        collapsed ? 'justify-center px-0' : 'px-3.5',
+        active ? 'bg-btn text-btn-ink' : 'text-ink-muted hover:bg-surface hover:text-ink [&>svg]:text-ink-faint',
       )}
     >
-      {active && <span className="absolute inset-y-2 left-0 w-[3px] rounded-r-full bg-ink" aria-hidden />}
       {icon}
       {!collapsed && <span className="flex-1 truncate">{label}</span>}
-      {!collapsed && <Count n={count} tone="accent" />}
+      {!collapsed && <Count n={count} tone="accent" className={active ? 'bg-btn-ink/20 text-btn-ink' : undefined} />}
       {collapsed && count ? <span className="absolute right-1.5 top-1.5 size-2 rounded-full bg-btn ring-2 ring-paper" /> : null}
     </Link>
   );

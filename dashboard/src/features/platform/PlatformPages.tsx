@@ -327,7 +327,6 @@ export function PlatformOverview() {
               loading={!last30}
               value={formatCompact(last30?.tokens)}
               sub={last30 && `${formatCompact(last30.requests)} model requests`}
-              trend={o?.by_day.map((d) => d.total_tokens)}
             />
             <StatCard
               label="New this month"

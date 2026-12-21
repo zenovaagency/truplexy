@@ -26,6 +26,8 @@ export function useMediaQuery(query: string) {
 /** Breakpoints matching the layout: full sidebar ≥ 1280, rail ≥ 768, drawer below. */
 export const useIsDesktop = () => useMediaQuery('(min-width: 1280px)');
 export const useIsTablet = () => useMediaQuery('(min-width: 768px)');
+/** The width the top navigation fits in (matches --topbar-h's breakpoint in app.css). */
+export const useIsLarge = () => useMediaQuery('(min-width: 1024px)');
 
 export function useCopy(timeout = 1600) {
   const [copied, setCopied] = useState(false);

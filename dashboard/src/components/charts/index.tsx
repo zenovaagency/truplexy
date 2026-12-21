@@ -35,7 +35,7 @@ export function Legend({ series, values, className }: { series: Series[]; values
     <ul className={cn('flex flex-wrap gap-x-4 gap-y-1.5 text-xs', className)}>
       {series.map((s) => (
         <li key={s.key} className="flex items-center gap-1.5 text-ink-muted">
-          <span className="size-2.5 rounded-[3px]" style={{ background: `var(--chart-${s.slot})` }} />
+          <span className="size-2.5 rounded-full" style={{ background: `var(--chart-${s.slot})` }} />
           {s.label}
           {values?.[s.key] != null && <span className="tabular-nums text-ink">{values[s.key]}</span>}
         </li>
@@ -72,7 +72,7 @@ export function BarList({
               {i.hint && <span className="ml-2 text-ink-faint">{i.hint}</span>}
             </span>
           </div>
-          <div className="h-1.5 overflow-hidden rounded-full bg-surface-3">
+          <div className="h-2 overflow-hidden rounded-full bg-surface">
             <div className="h-full rounded-full bg-[var(--chart-1)]" style={{ width: `${Math.max(2, (i.value / top) * 100)}%` }} />
           </div>
         </li>
@@ -81,30 +81,12 @@ export function BarList({
   );
 }
 
-/** A tiny trend line for stat cards. Pure SVG, no library. */
-export function Sparkline({ values, className }: { values: number[]; className?: string }) {
-  if (values.length < 2) return null;
-  const w = 100;
-  const h = 28;
-  const max = Math.max(...values);
-  const min = Math.min(...values);
-  const span = max - min || 1;
-  const pts = values.map((v, i) => [(i / (values.length - 1)) * w, h - 2 - ((v - min) / span) * (h - 4)] as const);
-  const d = pts.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(1)},${y.toFixed(1)}`).join(' ');
-  return (
-    <svg viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none" className={cn('h-7 w-full overflow-visible', className)} aria-hidden>
-      <path d={`${d} L${w},${h} L0,${h} Z`} fill="var(--chart-1)" opacity={0.08} />
-      <path d={d} fill="none" stroke="var(--chart-1)" strokeWidth={1.5} vectorEffect="non-scaling-stroke" strokeLinejoin="round" strokeLinecap="round" />
-    </svg>
-  );
-}
-
 /** A proportion split into segments (e.g. backlog by status), with a legend below. */
 export function SplitBar({ parts, format = (n) => n.toLocaleString() }: { parts: { key: string; label: string; value: number; slot: 1 | 2 | 3 | 4 }[]; format?: (n: number) => string }) {
   const total = parts.reduce((a, p) => a + p.value, 0);
   return (
     <div className="grid gap-3">
-      <div className="flex h-2.5 gap-[2px] overflow-hidden rounded-full bg-surface-3">
+      <div className="flex h-2.5 gap-[3px] overflow-hidden rounded-full bg-surface">
         {total > 0 &&
           parts
             .filter((p) => p.value > 0)

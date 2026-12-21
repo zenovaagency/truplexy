@@ -17,7 +17,7 @@ function useCurrentTab() {
 }
 
 const triggerCls =
-  'flex h-9 min-w-0 items-center gap-2 rounded-[10px] px-2 text-[0.8125rem] font-semibold text-ink transition-colors hover:bg-surface-2 data-[state=open]:bg-surface-2 [@media(pointer:coarse)]:h-11';
+  'flex h-9 min-w-0 items-center gap-2 rounded-full px-2.5 text-[0.8125rem] font-semibold text-ink transition-colors hover:bg-surface-2 data-[state=open]:bg-surface-2 [@media(pointer:coarse)]:h-11';
 
 export function ScopeSwitcher() {
   const { scope, businessName, bot, bots, can, membership, isPlatformAdmin } = useScopeCtx();
