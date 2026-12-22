@@ -1,0 +1,108 @@
+---
+import FeatureCard, { type Props } from '../FeatureCard.astro';
+import ChannelIcon from '../../ui/ChannelIcon';
+import Mark from '../../brand/Mark.astro';
+import { LIVE_CHANNELS } from '../../../data/channels';
+
+/**
+ * Every channel: two rows of the live channels glide past the Truplexy mark in
+ * opposite directions. Each track holds its row twice and moves by exactly
+ * half its width; the gap is part of each tile, so the seam doesn't show.
+ * Narrow cards put the mark between the rows. Wide ones put it in the middle,
+ * and the tiles fade out before they reach it.
+ */
+const half = Math.ceil(LIVE_CHANNELS.length / 2);
+const lanes = [LIVE_CHANNELS.slice(0, half), LIVE_CHANNELS.slice(half)];
+---
+
+<FeatureCard layout="side" {...Astro.props as Props}>
+  <Fragment slot="backdrop">
+    <div class="ground"></div>
+    <div class="glow"></div>
+    <div class="veil"></div>
+  </Fragment>
+
+  <div class="scene">
+    {lanes.map((lane, i) => (
+      <div class="lane">
+        <ul class={`track track-${i}`}>
+          {[...lane, ...lane].map((c) => (
+            <li><span class="tile"><ChannelIcon id={c.id} size={22} />{c.name}</span></li>
+          ))}
+        </ul>
+      </div>
+    ))}
+    <span class="hub"><Mark size={46} class="text-ink" /></span>
+  </div>
+</FeatureCard>
+
+<style>
+  .ground, .veil { position: absolute; inset: 0; }
+  .ground { background: linear-gradient(100deg, #d9ccff 0%, #cfc9ff 45%, #c3d4ff 100%); }
+  .glow {
+    position: absolute;
+    right: -10%;
+    top: -60%;
+    width: 60%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgb(246 200 255 / 0.9), transparent);
+  }
+  .veil { background: linear-gradient(0deg, #f3f1fe 30%, transparent 62%); }
+  @container fx (min-width: 544px) {
+    .veil { background: linear-gradient(90deg, #f3f1fe 22%, transparent 58%); }
+  }
+
+  .scene { position: relative; display: grid; gap: 16px; width: calc(100% + 40px); margin-inline: -20px; }
+  .lane { overflow: hidden; padding-block: 10px; margin-block: -10px; mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); }
+  .track { display: flex; width: max-content; }
+  .track-1 { transform: translateX(-50%); }
+  .track li { flex: none; padding-right: 14px; }
+  .tile {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 56px;
+    padding-inline: 16px 18px;
+    border-radius: 17px;
+    background: rgb(255 255 255 / 0.95);
+    box-shadow: 0 1px 2px rgb(60 40 140 / 0.06), 0 6px 16px rgb(60 40 140 / 0.09);
+    font-size: 0.88rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+  }
+  .hub {
+    display: grid;
+    justify-self: center;
+    order: 1;
+    width: 88px;
+    height: 88px;
+    place-items: center;
+    border-radius: 26px;
+    background: #fff;
+    box-shadow: 0 0 0 8px rgb(255 255 255 / 0.45), var(--shadow-lg);
+  }
+  .lane:nth-child(2) { order: 2; }
+
+  @container fx (min-width: 544px) {
+    .hub { position: absolute; left: 50%; top: 50%; translate: -50% -50%; }
+    .lane {
+      mask-image: linear-gradient(
+        90deg,
+        transparent, #000 12%,
+        #000 calc(50% - 104px), transparent calc(50% - 56px),
+        transparent calc(50% + 56px), #000 calc(50% + 104px),
+        #000 88%, transparent
+      );
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .track { animation: fx-channels-glide 46s linear infinite; animation-play-state: var(--play, running); }
+    .track-1 { animation-direction: reverse; }
+    .glow { animation: fx-channels-glow 15s ease-in-out infinite alternate; animation-play-state: var(--play, running); }
+  }
+  @keyframes fx-channels-glide { from { transform: none; } to { transform: translateX(-50%); } }
+  @keyframes fx-channels-glow { to { transform: translate(-45%, 25%); } }
+</style>

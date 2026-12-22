@@ -112,6 +112,7 @@ content. Empty blocks don't render in production; `npm run dev` shows them as da
   fails if a demo uses a channel that isn't live.
 - `src/data/site.ts` — name, domain, email and CTA links.
 - `src/components/home/*` — one file per homepage section, in page order in `src/pages/index.astro`.
+- `src/components/home/features/*` — the Features cards: each file is one scene (background and looping illustration) inside the `FeatureCard.astro` shell, whose header explains the animation rules.
 - `src/islands/*` — the interactive parts: the hero card stack (sample conversation playback) and the unified inbox.
 
 ## Website SDK

@@ -1,0 +1,178 @@
+---
+import { Image } from 'astro:assets';
+import { Check, Headset } from 'lucide-react';
+import FeatureCard, { type Props } from '../FeatureCard.astro';
+import bubbly from '../../../assets/brand/bubbly-avatar.png';
+import { DAY, INBOX } from '../../../data/demo';
+import { avatarBackground, avatarSeed, AVATAR_INK } from '../../../islands/dashboard-demo/avatar';
+
+/**
+ * Smart human handoff: Bubbly passes what it knows to Priya, one piece at a
+ * time, then she joins. One 14s loop that wraps on the finished
+ * handoff. The path is part of a circle, so each spark's trip is a rotation.
+ */
+const handoff = DAY.find((d) => d.id === 'handoff')!;
+const packet = ['Intent', 'Previous actions', 'Suggested next step'].map((label) => handoff.packet!.find((p) => p.label === label)!);
+const agent = INBOX.find((t) => t.id === 'daniel')!.assignee!;
+const initials = agent.split(' ').map((w) => w[0]).join('');
+const author = handoff.messages.find((m) => m.from === 'agent')!.author!;
+---
+
+<FeatureCard {...Astro.props as Props}>
+  <Fragment slot="backdrop">
+    <div class="ground"></div>
+    <div class="rings"><i></i><i></i><i></i></div>
+  </Fragment>
+
+  <div class="scene">
+    <div class="pair">
+      <span class="who"><Image src={bubbly} alt="" width={52} height={52} densities={[1, 2]} class="h-[52px] w-[52px] rounded-full" /></span>
+      <svg viewBox="0 0 160 40" fill="none">
+        <path d="M4 34 A124.1 124.1 0 0 1 156 34" stroke="#b4582a" stroke-opacity="0.45" stroke-width="1.5" stroke-dasharray="3 5" stroke-linecap="round" />
+        {packet.map((_, i) => <circle class={`spark spark-${i}`} cx="80" cy="8" r="4.5" fill="#e8743b" stroke="#fff" stroke-width="2" />)}
+      </svg>
+      <span class="who">
+        <span class="agent" style={`background: ${avatarBackground(avatarSeed(agent))}; color: ${AVATAR_INK}`}>{initials}</span>
+        <span class="badge"><Headset size={11} strokeWidth={2.4} aria-hidden="true" /></span>
+      </span>
+    </div>
+
+    <dl class="brief">
+      {packet.map((p, i) => (
+        <div class="fact">
+          <dt>{p.label}</dt>
+          <dd class={`value value-${i}`}>{p.value}</dd>
+        </div>
+      ))}
+    </dl>
+
+    <span class="joined chip"><span class="tick"><Check size={9} strokeWidth={4} aria-hidden="true" /></span>{author} joined</span>
+  </div>
+</FeatureCard>
+
+<style>
+  .ground {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(70% 45% at 100% 0%, #ffc3b0, transparent),
+      linear-gradient(180deg, #ffd9ba 0%, #ffe8d6 48%, #fdf5ef 82%);
+  }
+  .rings i {
+    position: absolute;
+    left: 50%;
+    top: 34%;
+    width: 480px;
+    height: 480px;
+    margin: -240px 0 0 -240px;
+    border-radius: 50%;
+    border: 1.5px solid rgb(255 255 255 / 0.95);
+    background: radial-gradient(closest-side, transparent 55%, rgb(255 255 255 / 0.3));
+    transform: scale(0.45);
+  }
+  .rings i:nth-child(2) { transform: scale(0.72); opacity: 0.7; }
+  .rings i:nth-child(3) { transform: scale(1); opacity: 0.4; }
+
+  .scene { display: flex; flex-direction: column; align-items: center; width: min(100%, 320px); padding-top: 10px; }
+  .pair { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; }
+  .pair > svg { flex: 0 1 150px; height: auto; margin-top: -14px; overflow: visible; }
+  .who { position: relative; flex: none; border-radius: 50%; box-shadow: 0 0 0 4px rgb(255 255 255 / 0.9), var(--shadow-md); }
+  .agent { display: grid; width: 52px; height: 52px; place-items: center; border-radius: 50%; font-size: 1rem; font-weight: 600; }
+  .badge {
+    position: absolute;
+    right: -5px;
+    bottom: -3px;
+    display: grid;
+    width: 22px;
+    height: 22px;
+    place-items: center;
+    border: 2px solid #fff;
+    border-radius: 50%;
+    background: var(--color-btn);
+    color: #fff;
+  }
+  .spark { transform-origin: 80px 132.1px; opacity: 0; }
+
+  .brief { width: 100%; margin-top: 16px; padding: 4px 14px; border-radius: 16px; background: rgb(255 255 255 / 0.94); box-shadow: var(--shadow-md); }
+  .fact { padding: 7px 0; }
+  .fact + .fact { border-top: 1px solid rgb(120 60 20 / 0.09); }
+  .fact dt { font-size: 0.66rem; line-height: 1.3; color: var(--color-ink-faint); }
+  .fact dd { overflow: hidden; font-size: 0.78rem; font-weight: 500; line-height: 1.4; text-overflow: ellipsis; white-space: nowrap; }
+
+  .joined { margin-top: 12px; background: var(--color-btn); color: #fff; font-size: 0.72rem; }
+  .tick { display: grid; width: 15px; height: 15px; place-items: center; border-radius: 50%; background: #fff; color: var(--color-btn); }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .rings i {
+      animation: fx-hand-ring 12s linear infinite;
+      animation-play-state: var(--play, running);
+    }
+    .rings i:nth-child(2) { animation-delay: -4s; }
+    .rings i:nth-child(3) { animation-delay: -8s; }
+
+    .spark, .value, .joined {
+      animation-duration: 14s;
+      animation-delay: -1.12s; /* the first pass starts at 8%, just after the clear */
+      animation-timing-function: var(--ease-out-expo);
+      animation-iteration-count: infinite;
+      animation-play-state: var(--play, running);
+    }
+    .spark { animation-timing-function: ease-in-out; }
+    .spark-0 { animation-name: fx-hand-spark-0; }
+    .spark-1 { animation-name: fx-hand-spark-1; }
+    .spark-2 { animation-name: fx-hand-spark-2; }
+    .value-0 { animation-name: fx-hand-value-0; }
+    .value-1 { animation-name: fx-hand-value-1; }
+    .value-2 { animation-name: fx-hand-value-2; }
+    .joined { animation-name: fx-hand-joined; }
+  }
+
+  @keyframes fx-hand-ring {
+    0% { transform: scale(0.15); opacity: 0; }
+    25% { opacity: 1; }
+    100% { transform: scale(1.25); opacity: 0; }
+  }
+  @keyframes fx-hand-spark-0 {
+    0%, 10% { transform: rotate(-37.7deg); opacity: 0; }
+    12% { opacity: 1; }
+    20% { opacity: 1; }
+    22%, 100% { transform: rotate(37.7deg); opacity: 0; }
+  }
+  @keyframes fx-hand-spark-1 {
+    0%, 22% { transform: rotate(-37.7deg); opacity: 0; }
+    24% { opacity: 1; }
+    32% { opacity: 1; }
+    34%, 100% { transform: rotate(37.7deg); opacity: 0; }
+  }
+  @keyframes fx-hand-spark-2 {
+    0%, 34% { transform: rotate(-37.7deg); opacity: 0; }
+    36% { opacity: 1; }
+    44% { opacity: 1; }
+    46%, 100% { transform: rotate(37.7deg); opacity: 0; }
+  }
+  /* 0–5% finished · 5–8% clear · each value lands with its spark · then holds. */
+  @keyframes fx-hand-value-0 {
+    0%, 5% { opacity: 1; transform: none; }
+    8% { opacity: 0; transform: none; }
+    8.01%, 20% { opacity: 0; transform: translateY(8px); }
+    25%, 100% { opacity: 1; transform: none; }
+  }
+  @keyframes fx-hand-value-1 {
+    0%, 5% { opacity: 1; transform: none; }
+    8% { opacity: 0; transform: none; }
+    8.01%, 32% { opacity: 0; transform: translateY(8px); }
+    37%, 100% { opacity: 1; transform: none; }
+  }
+  @keyframes fx-hand-value-2 {
+    0%, 5% { opacity: 1; transform: none; }
+    8% { opacity: 0; transform: none; }
+    8.01%, 44% { opacity: 0; transform: translateY(8px); }
+    49%, 100% { opacity: 1; transform: none; }
+  }
+  @keyframes fx-hand-joined {
+    0%, 5% { opacity: 1; transform: none; }
+    8% { opacity: 0; transform: none; }
+    8.01%, 50% { opacity: 0; transform: translateY(8px) scale(0.94); }
+    55%, 100% { opacity: 1; transform: none; }
+  }
+</style>

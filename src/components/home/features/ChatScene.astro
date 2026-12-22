@@ -1,0 +1,205 @@
+---
+import { Image } from 'astro:assets';
+import { ArrowUp, Check } from 'lucide-react';
+import FeatureCard, { type Props } from '../FeatureCard.astro';
+import bubbly from '../../../assets/brand/bubbly-avatar.png';
+import { HERO, STORE_CHAT } from '../../../data/demo';
+
+/**
+ * Human-like conversations: the hero's website chat plays out, message by
+ * message. One 16s loop. It wraps on the finished thread; every
+ * line has its own keyframes (fx-chat-0 … 3) on that one timeline.
+ */
+const lines = HERO.first.messages;
+---
+
+<FeatureCard {...Astro.props as Props}>
+  <Fragment slot="backdrop">
+    <div class="ground"></div>
+    <div class="glow glow-a"></div>
+    <div class="glow glow-b"></div>
+    <div class="dots"></div>
+  </Fragment>
+
+  <div class="window">
+    <div class="bar">
+      <Image src={bubbly} alt="" width={32} height={32} densities={[1, 2]} class="h-8 w-8 flex-none rounded-full" />
+      <span class="leading-tight">
+        <span class="block text-[0.82rem] font-semibold text-ink">{STORE_CHAT.store}</span>
+        <span class="mt-0.5 flex items-center gap-1.5 text-[0.7rem] text-ink-faint"><span class="online"></span>Online now</span>
+      </span>
+    </div>
+
+    <div class="lines">
+      {lines.map((m, i) =>
+        m.from === 'customer' ? (
+          <p class={`ask in-${i}`} data-demo>{m.text}</p>
+        ) : (
+          <div class="reply">
+            <span class={`face face-${i}`}>
+              <Image src={bubbly} alt="" width={24} height={24} densities={[1, 2]} class="h-6 w-6 rounded-full" />
+            </span>
+            <div class="cell">
+              <span class={`wait wait-${i}`}><i></i><i></i><i></i></span>
+              <p class={`say in-${i}`} data-demo>{m.text}</p>
+            </div>
+          </div>
+        ),
+      )}
+      <span class="tone chip"><Check size={12} strokeWidth={3} aria-hidden="true" /> Sounds like your team</span>
+    </div>
+
+    <div class="composer">
+      <span>Write a message…</span>
+      <span class="send"><ArrowUp size={13} strokeWidth={2.6} aria-hidden="true" /></span>
+    </div>
+  </div>
+</FeatureCard>
+
+<style>
+  .ground {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, #c6deff 0%, #d9d8ff 46%, #f1effd 80%, #f6f5fd 100%);
+  }
+  .glow { position: absolute; width: 90%; aspect-ratio: 1; border-radius: 50%; }
+  .glow-a { left: -35%; top: -12%; background: radial-gradient(closest-side, rgb(148 214 255 / 0.85), transparent); }
+  .glow-b { right: -38%; top: 22%; background: radial-gradient(closest-side, rgb(233 190 255 / 0.8), transparent); }
+  .dots {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle, rgb(70 60 160 / 0.2) 1px, transparent 1.4px) 0 0 / 18px 18px;
+    mask-image: linear-gradient(#000, transparent 62%);
+  }
+
+  .window {
+    display: flex;
+    flex-direction: column;
+    width: min(100%, 340px);
+    border-radius: 20px;
+    background: rgb(255 255 255 / 0.9);
+    box-shadow: 0 0 0 1px rgb(255 255 255 / 0.9), var(--shadow-md);
+  }
+  .bar { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-bottom: 1px solid rgb(40 32 100 / 0.07); }
+  .online { width: 6px; height: 6px; border-radius: 50%; background: var(--color-live); }
+
+  .lines { display: flex; flex-direction: column; gap: 10px; padding: 16px 14px 14px; font-size: 0.8125rem; line-height: 1.45; }
+  .ask {
+    align-self: flex-end;
+    max-width: 84%;
+    padding: 8px 12px;
+    border-radius: 15px 15px 5px 15px;
+    background: var(--color-btn);
+    color: #fff;
+  }
+  .reply { display: flex; align-items: flex-end; gap: 8px; max-width: 94%; }
+  .face { flex: none; }
+  /* The typing dots and the reply share a cell, so nothing moves around them. */
+  .cell { display: grid; align-items: end; }
+  .cell > * { grid-area: 1 / 1; }
+  .say { padding: 8px 12px; border-radius: 15px 15px 15px 5px; background: #ecebfb; color: var(--color-ink); }
+  .wait {
+    display: inline-flex;
+    justify-self: start;
+    gap: 4px;
+    padding: 12px;
+    border-radius: 15px 15px 15px 5px;
+    background: #ecebfb;
+    opacity: 0;
+  }
+  .wait i { width: 5px; height: 5px; border-radius: 50%; background: var(--color-ink-faint); }
+  .tone { align-self: flex-start; margin-left: 32px; background: var(--color-live-soft); color: var(--color-live); font-size: 0.7rem; }
+
+  .composer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 0 12px 12px;
+    padding: 5px 5px 5px 14px;
+    border-radius: 999px;
+    background: var(--color-surface-2);
+    font-size: 0.75rem;
+    color: var(--color-ink-faint);
+  }
+  .send { display: grid; width: 26px; height: 26px; place-items: center; border-radius: 50%; background: var(--color-btn); color: #fff; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .in-0, .in-1, .in-2, .in-3, .face, .wait, .tone {
+      animation-duration: 16s;
+      animation-delay: -1.44s; /* the first pass starts at 9%, just after the clear */
+      animation-timing-function: var(--ease-out-expo);
+      animation-iteration-count: infinite;
+      animation-play-state: var(--play, running);
+    }
+    .glow-a { animation: fx-chat-glow-a 13s ease-in-out infinite alternate; animation-play-state: var(--play, running); }
+    .glow-b { animation: fx-chat-glow-b 17s ease-in-out infinite alternate; animation-play-state: var(--play, running); }
+    .in-0 { animation-name: fx-chat-0; }
+    .wait-1 { animation-name: fx-chat-wait-1; }
+    .face-1 { animation-name: fx-chat-face-1; }
+    .in-1 { animation-name: fx-chat-1; }
+    .in-2 { animation-name: fx-chat-2; }
+    .wait-3 { animation-name: fx-chat-wait-3; }
+    .face-3 { animation-name: fx-chat-face-3; }
+    .in-3 { animation-name: fx-chat-3; }
+    .tone { animation-name: fx-chat-tone; }
+    .wait i { animation: fx-chat-dot 1.1s ease-in-out infinite; animation-play-state: var(--play, running); }
+    .wait i:nth-child(2) { animation-delay: 0.15s; }
+    .wait i:nth-child(3) { animation-delay: 0.3s; }
+  }
+
+  @keyframes fx-chat-glow-a { to { transform: translate(38%, 16%) scale(1.15); } }
+  @keyframes fx-chat-glow-b { to { transform: translate(-34%, -18%) scale(1.1); } }
+  @keyframes fx-chat-dot { 0%, 70%, 100% { opacity: 0.35; transform: none; } 35% { opacity: 1; transform: translateY(-3px); } }
+
+  /* 0–6% finished · 6–9% clear · 10–56% plays · then holds. */
+  @keyframes fx-chat-0 {
+    0%, 6% { opacity: 1; transform: none; }
+    9% { opacity: 0; transform: translateY(-6px); }
+    9.01%, 10% { opacity: 0; transform: translateY(12px); }
+    15%, 100% { opacity: 1; transform: none; }
+  }
+  @keyframes fx-chat-face-1 {
+    0%, 6% { opacity: 1; }
+    9%, 16% { opacity: 0; }
+    19%, 100% { opacity: 1; }
+  }
+  @keyframes fx-chat-wait-1 {
+    0%, 16% { opacity: 0; transform: translateY(8px); }
+    19%, 25% { opacity: 1; transform: none; }
+    26.5%, 100% { opacity: 0; transform: none; }
+  }
+  @keyframes fx-chat-1 {
+    0%, 6% { opacity: 1; transform: none; }
+    9% { opacity: 0; transform: translateY(-6px); }
+    9.01%, 25% { opacity: 0; transform: translateY(8px); }
+    30%, 100% { opacity: 1; transform: none; }
+  }
+  @keyframes fx-chat-2 {
+    0%, 6% { opacity: 1; transform: none; }
+    9% { opacity: 0; transform: translateY(-6px); }
+    9.01%, 35% { opacity: 0; transform: translateY(12px); }
+    40%, 100% { opacity: 1; transform: none; }
+  }
+  @keyframes fx-chat-face-3 {
+    0%, 6% { opacity: 1; }
+    9%, 41% { opacity: 0; }
+    44%, 100% { opacity: 1; }
+  }
+  @keyframes fx-chat-wait-3 {
+    0%, 41% { opacity: 0; transform: translateY(8px); }
+    44%, 50% { opacity: 1; transform: none; }
+    51.5%, 100% { opacity: 0; transform: none; }
+  }
+  @keyframes fx-chat-3 {
+    0%, 6% { opacity: 1; transform: none; }
+    9% { opacity: 0; transform: translateY(-6px); }
+    9.01%, 50% { opacity: 0; transform: translateY(8px); }
+    55%, 100% { opacity: 1; transform: none; }
+  }
+  @keyframes fx-chat-tone {
+    0%, 6% { opacity: 1; transform: none; }
+    9% { opacity: 0; transform: none; }
+    9.01%, 57% { opacity: 0; transform: scale(0.9); }
+    61%, 100% { opacity: 1; transform: none; }
+  }
+</style>
