@@ -21,7 +21,8 @@ describe('<truplexy-chat>', () => {
     const body = root.querySelector('.launcher .bubbly image')!.getAttribute('href')!;
     expect(body).toMatch(/^data:image\/webp;base64,/);
     expect(root.querySelectorAll('.launcher .bubbly .eye')).toHaveLength(2);
-    expect(root.querySelector('.launcher .i-close')).not.toBeNull();
+    // No cross: the window has its own close button, and takes the launcher's place.
+    expect(root.querySelectorAll('.launcher svg')).toHaveLength(root.querySelectorAll('.launcher .bubbly svg').length);
     // A picture that fails to load falls back to Bubbly.
     root.querySelector<HTMLImageElement>('.avatar img')!.dispatchEvent(new Event('error'));
     expect(root.querySelector('.avatar .bubbly image')!.getAttribute('href')).toBe(body);
@@ -57,7 +58,28 @@ describe('<truplexy-chat>', () => {
     el.remove();
   });
 
-  it('lets the window fade out before hiding it, and a quick reopen keeps it', () => {
+  it('writes out a reply as it arrives, with the whole text there from the start', async () => {
+    const el = mount({ demo: true, details: 'off' });
+    el.open();
+    const root = el.shadowRoot!;
+    const sent = el.send('where is order 12345');
+    expect((root.querySelector('.typing') as HTMLElement).hidden).toBe(false);
+    await sent;
+    await tick();
+    expect((root.querySelector('.typing') as HTMLElement).hidden).toBe(true);
+    const reply = root.querySelector('.msg.assistant.grow .bubble') as HTMLElement;
+    expect(reply.querySelectorAll('span.w').length).toBeGreaterThan(5);
+    expect(reply.textContent).toContain('Order #12345 shipped yesterday');
+    expect(reply.querySelector('a')!.getAttribute('href')).toMatch(/^https?:/);
+    // The visitor's own message moves in, but isn't typed.
+    expect(root.querySelector('.msg.user .w')).toBeNull();
+    // Nothing is left to replay when the window is reopened.
+    await tick(2300);
+    expect(root.querySelector('.in, .grow')).toBeNull();
+    el.remove();
+  });
+
+  it('lets the window shrink back before hiding it, and a quick reopen keeps it', () => {
     vi.useFakeTimers();
     const el = mount({ demo: true });
     const panel = el.shadowRoot!.querySelector('.panel') as HTMLElement;
@@ -67,14 +89,14 @@ describe('<truplexy-chat>', () => {
     el.close();
     expect(panel.hidden).toBe(false);
     expect(panel.dataset.state).toBeUndefined();
-    vi.advanceTimersByTime(250);
+    vi.advanceTimersByTime(350);
     expect(panel.hidden).toBe(true);
 
     el.open();
     el.close();
     vi.advanceTimersByTime(100);
     el.open();
-    vi.advanceTimersByTime(250);
+    vi.advanceTimersByTime(400);
     expect(panel.hidden).toBe(false);
     expect(panel.dataset.state).toBe('open');
     vi.useRealTimers();
@@ -246,20 +268,28 @@ describe('<truplexy-chat>', () => {
     }
   });
 
+  it('writes dark on a white accent', () => {
+    const el = mount({ demo: true, accent: '#FFFFFF' });
+    expect(el.hasAttribute('data-tx-light')).toBe(true);
+    el.setAttribute('accent', '#0a0a0a');
+    expect(el.hasAttribute('data-tx-light')).toBe(false);
+    el.remove();
+  });
+
   it('links to Truplexy under the message box, in any language', () => {
     const el = mount({ demo: true });
     const brand = el.shadowRoot!.querySelector<HTMLAnchorElement>('.brand')!;
     expect(brand.textContent!.trim()).toBe('Powered by');
     expect(brand.getAttribute('aria-label')).toBeNull();
     const logos = brand.querySelectorAll('img');
-    expect([...logos].map((i) => i.className)).toEqual(['wordmark-on-light', 'wordmark-on-dark']);
-    expect([...logos].every((i) => i.alt === 'Truplexy' && i.src.startsWith('data:image/png;base64,'))).toBe(true);
+    expect([...logos].map((i) => i.className)).toEqual(['wordmark']);
+    expect([...logos].every((i) => i.alt === 'Truplexy' && i.src.startsWith('data:image/webp;base64,'))).toBe(true);
     expect(brand.href).toMatch(/^https:\/\/truplexy\.com\/\?utm_source=chat-widget/);
     expect(brand.target).toBe('_blank');
     expect(brand.rel).toContain('noopener');
     el.labels = { poweredBy: 'Desarrollado por Truplexy' };
     expect(brand.textContent!.trim()).toBe('Desarrollado por');
-    expect(brand.querySelectorAll('img')).toHaveLength(2);
+    expect(brand.querySelectorAll('img')).toHaveLength(1);
     el.remove();
   });
 

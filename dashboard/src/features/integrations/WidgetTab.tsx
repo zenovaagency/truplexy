@@ -11,7 +11,7 @@ import { useRemoveWidgetPicture, useSaveWidget, useSetWidgetPicture, useWidget }
 import type { WidgetSettings } from '@/lib/api/types';
 import { useScopeCtx } from '@/lib/session/scope-context';
 import { isShopifyChannel } from '@/lib/shopify';
-import { WIDGET_DEFAULTS, WIDGET_LIMITS, cleanWidget, lowContrast, previewable, sameWidget, widgetErrors } from '@/lib/widget';
+import { WIDGET_DEFAULTS, WIDGET_LIMITS, cleanWidget, colourPreset, previewable, sameWidget, widgetErrors } from '@/lib/widget';
 import { ShopifyStoreStatus } from './ShopifyChatSetup';
 import { WidgetPreview } from './WidgetPreview';
 
@@ -39,7 +39,6 @@ export function WidgetTab() {
   const [touched, setTouched] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   // Custom stays open on a ready-made colour typed or picked there, until a swatch is chosen.
-  const [customColour, setCustomColour] = useState(false);
   const colourNote = useId();
   const suggestionsNote = useId();
 
@@ -154,19 +153,19 @@ export function WidgetTab() {
                   </div>
                   <div className="grid gap-1.5">
                     {/* A row of choices, so it is titled rather than labelled, like the picture above. */}
-                    <p className="text-[0.8125rem] font-semibold text-ink">Colour</p>
-                    <AccentPicker value={draft.accent} onChange={(hex) => set('accent', hex)} custom={customColour} onCustomChange={setCustomColour} disabled={!writable} describedBy={colourNote} />
+                    <p className="text-[0.8125rem] font-semibold text-ink">Bubble colour</p>
+                    <AccentPicker value={draft.accent} onChange={(hex) => set('accent', hex)} disabled={!writable} describedBy={colourNote} />
                     {errors.accent ? (
                       <p id={colourNote} className="text-xs font-medium text-danger">
                         {errors.accent}
                       </p>
-                    ) : lowContrast(draft.accent) ? (
-                      <p id={colourNote} className="text-xs font-medium text-warn">
-                        White text is hard to read on this colour. Try a darker shade.
+                    ) : !colourPreset(draft.accent) ? (
+                      <p id={colourNote} className="text-xs text-ink-faint">
+                        Your chat still uses {draft.accent}, a colour you picked before. Choosing Dark or Light replaces it.
                       </p>
                     ) : (
                       <p id={colourNote} className="text-xs text-ink-faint">
-                        The header, the chat button and the send button.
+                        The chat button, your customers’ messages and the send button.
                       </p>
                     )}
                   </div>
@@ -225,7 +224,7 @@ export function WidgetTab() {
                   </>
                 )}
               </span>
-              <Button type="button" variant="quiet" className="shrink-0" leading={<RotateCcw />} disabled={!writable || save.isPending} onClick={() => (setDraft(WIDGET_DEFAULTS), setCustomColour(false), setFormError(null))}>
+              <Button type="button" variant="quiet" className="shrink-0" leading={<RotateCcw />} disabled={!writable || save.isPending} onClick={() => (setDraft(WIDGET_DEFAULTS), setFormError(null))}>
                 Reset to defaults
               </Button>
               <Button type="submit" variant="accent" className="shrink-0" loading={save.isPending} disabled={!writable || !dirty || (touched && invalid)}>

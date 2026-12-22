@@ -4,7 +4,7 @@ Tags: chat, live chat, support, ai, chatbot
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.7
+Stable tag: 1.0.8
 License: MIT
 
 AI customer support that keeps one conversation going, with handoff to your team. Your chat key stays on your server.
@@ -87,6 +87,13 @@ If your site is behind Cloudflare or another proxy, every visitor may seem to co
 
 == Changelog ==
 
+= 1.0.8 =
+* A new look: the chat window is frosted glass with a soft blue, violet and pink glow, in light and dark. On phones it is solid.
+* The chat button grows into the window when the chat opens, and the window shrinks back into it when it closes. The button is hidden while the chat is open; the window has its own close button.
+* The typing dots grow into the reply, and its words fade in. A long reply stays at its first line, ready to read.
+* The chat button can be dark or light. White gets dark text and icons. Your colour now marks the button, your customers' messages and the send button, not the window's header.
+* Visitors who turn off motion in their system settings see no animation.
+
 = 1.0.7 =
 * Spam protection. Every request to the chat route is limited per visitor, not just messages, and so are new chats. Truplexy also gets the visitor's address and refuses floods, repeated messages and link spam before they cost any replies.
 * Visitors who are refused see how long to wait, and the send button counts down.
@@ -139,6 +146,9 @@ If your site is behind Cloudflare or another proxy, every visitor may seem to co
 * First release.
 
 == Upgrade Notice ==
+
+= 1.0.8 =
+A new frosted-glass chat window that grows out of the chat button. Your colour no longer fills the window's header.
 
 = 1.0.7 =
 Spam protection: limits per visitor on every request, with Truplexy refusing floods and repeated messages before they cost any replies.

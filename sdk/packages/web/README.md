@@ -41,7 +41,7 @@ React and Vue have wrappers: [`@truplexy/react`](https://www.npmjs.com/package/@
 | `heading`, `subtitle` | Header text | your business name (read from Truplexy), "Ask us anything…" |
 | `greeting` | First message (Markdown); empty hides it | "Hi there! How can we help you today?" |
 | `placeholder` | Message box hint | "Write a message…" |
-| `accent` | Any CSS colour | `#0a0a0a` |
+| `accent` | Any CSS colour. White (`#ffffff`) gets dark text and icons | `#0a0a0a` |
 | `avatar` | Header image URL | your business logo (read from Truplexy), else Bubbly, the Truplexy assistant |
 | `theme` | `light`, `dark`, `auto` | `light` |
 | `position` | `right`, `left` | `right` |
@@ -58,6 +58,7 @@ The `labels` property replaces any string, for translations (see `DEFAULT_LABELS
 **Styling.** CSS variables on the element:
 
 - `--truplexy-accent`, `--truplexy-accent-ink`, `--truplexy-background`, `--truplexy-surface`, `--truplexy-ink`, `--truplexy-muted`, `--truplexy-line`
+- `--truplexy-glow`: the soft light behind the glass, as a CSS background image; `none` turns it off
 - `--truplexy-radius`, `--truplexy-font`, `--truplexy-width`, `--truplexy-height`
 - `--truplexy-offset-x`, `--truplexy-offset-y`, `--truplexy-z-index`
 

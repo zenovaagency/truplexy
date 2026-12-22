@@ -1,6 +1,6 @@
 import { TruplexyClient } from './client';
 import { demoTransport } from './demo';
-import { BUBBLY_BODY, WORDMARK_ON_DARK, WORDMARK_ON_LIGHT } from './brand';
+import { BUBBLY_BODY, WORDMARK } from './brand';
 import { DEFAULT_LABELS, type Labels } from './labels';
 import { renderMarkdown } from './markdown';
 import { STYLES } from './styles';
@@ -12,7 +12,7 @@ export const TAG = 'truplexy-chat';
 export const BRAND_URL = 'https://truplexy.com/?utm_source=chat-widget&utm_medium=referral';
 
 /** How long the window takes to fade out (its closing transition in styles.ts) before it is hidden. */
-const CLOSE_MS = 200;
+const CLOSE_MS = 340;
 
 const ICONS = {
   close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
@@ -265,7 +265,7 @@ export class TruplexyChatElement extends Base {
     );
     this._client = client;
     this.nodes.clear();
-    this.$.log.replaceChildren(this.$.greeting);
+    this.$.log.replaceChildren(this.$.greeting, this.$.typing);
     this.unsubscribe = [
       client.subscribe((s) => {
         // The profile arrives after the first render: redraw the header with it.
@@ -317,7 +317,7 @@ export class TruplexyChatElement extends Base {
   private build() {
     const root = this.attachShadow({ mode: 'open' });
     root.innerHTML = `<style>${STYLES}</style>
-<button class="launcher" part="launcher" type="button" aria-expanded="false" aria-controls="panel">${BUBBLY}${ICONS.close.replace('<svg', '<svg class="i-close"')}<span class="badge" hidden></span></button>
+<button class="launcher" part="launcher" type="button" aria-expanded="false" aria-controls="panel">${BUBBLY}<span class="badge" hidden></span></button>
 <section class="panel" id="panel" part="panel" role="dialog" aria-labelledby="title" hidden>
   <header part="header">
     <div class="avatar" aria-hidden="true"></div>
@@ -476,6 +476,7 @@ export class TruplexyChatElement extends Base {
   }
 
   private closeTimer?: ReturnType<typeof setTimeout>;
+  private morph?: Animation;
 
   /** Reflects the `open` attribute onto the panel, the client and events. Only a change after the first render animates. */
   private syncOpen(announce: boolean) {
@@ -483,18 +484,29 @@ export class TruplexyChatElement extends Base {
     const panel = this.$.panel;
     clearTimeout(this.closeTimer);
     if (open) {
-      if (panel.hidden && announce) {
-        panel.hidden = false;
-        // Lay out the closed state first, so the window has something to grow from.
-        void panel.offsetWidth;
-      }
       panel.hidden = false;
+      // Lay out the closed state first, so its contents have something to fade in from.
+      if (announce) void panel.offsetWidth;
       panel.dataset.state = 'open';
     } else {
       delete panel.dataset.state;
-      // The window stays while it fades out; reopening before then cancels this.
+      // The window stays while it shrinks back into the launcher; reopening before then cancels this.
       if (announce) this.closeTimer = setTimeout(() => (panel.hidden = true), CLOSE_MS);
       else panel.hidden = true;
+    }
+    if (announce && panel.animate && this.getAttribute('mode') !== 'inline') {
+      // The launcher's circle grows into the window, which takes its place, and back: one animation, so it can turn round halfway.
+      // The shadow lies outside the window, so it comes last. The sizes are in the styles.
+      this.morph ??= panel.animate(
+        {
+          clipPath: ['var(--from)', 'inset(0 round var(--tx-radius))', 'inset(-120px round 144px)'],
+          offset: [0, 0.85, 1],
+          easing: ['cubic-bezier(0.5, 0, 0.15, 1)', 'ease'],
+        },
+        { duration: 560, fill: 'both' },
+      );
+      this.morph.playbackRate = open ? 1 : -1.7;
+      this.morph.play();
     }
     this.$.launcher.setAttribute('aria-expanded', String(open));
     this.$.launcher.setAttribute('aria-label', this.label(open ? 'close' : 'open'));
@@ -567,21 +579,20 @@ export class TruplexyChatElement extends Base {
     $.detailsCancel.textContent = this.label('cancel');
     // The wordmark takes the place of the name in any language: "Powered by [Truplexy]".
     const [before, ...after] = this.label('poweredBy').split('Truplexy');
-    const logo = (variant: 'light' | 'dark', { src, width, height }: typeof WORDMARK_ON_LIGHT) => {
-      const img = document.createElement('img');
-      img.className = `wordmark-on-${variant}`;
-      img.src = src;
-      img.width = width / 2;
-      img.height = height / 2;
-      img.alt = 'Truplexy';
-      return img;
-    };
-    $.brand.replaceChildren(before, ...(after.length ? [logo('light', WORDMARK_ON_LIGHT), logo('dark', WORDMARK_ON_DARK), after.join('Truplexy')] : []));
+    const logo = document.createElement('img');
+    logo.className = 'wordmark';
+    logo.src = WORDMARK.src;
+    logo.width = WORDMARK.width / 2;
+    logo.height = WORDMARK.height / 2;
+    logo.alt = 'Truplexy';
+    $.brand.replaceChildren(before, ...(after.length ? [logo, after.join('Truplexy')] : []));
     $.launcher.setAttribute('aria-label', this.label(this.isOpen ? 'close' : 'open'));
     const look = this.look();
     const accent = this.getAttribute('accent') || look.accent;
     if (accent) this.style.setProperty('--truplexy-accent', accent);
     else this.style.removeProperty('--truplexy-accent');
+    // White needs dark text and icons on it.
+    this.toggleAttribute('data-tx-light', /^#(fff){1,2}$/i.test(accent ?? ''));
     // The styles read these two, which are the attribute's value, else the dashboard's, else the default.
     this.dataset.txTheme = this.getAttribute('theme') || look.theme || 'light';
     this.dataset.txPosition = this.getAttribute('position') || look.position || 'right';
@@ -592,6 +603,10 @@ export class TruplexyChatElement extends Base {
     const $ = this.$;
     const nearEnd = $.log.scrollHeight - $.log.scrollTop - $.log.clientHeight < 80;
     const lastCount = this.nodes.size;
+    // The typing bubble's size: the reply grows out of it.
+    const bubble = $.typing.firstElementChild as HTMLElement;
+    const dots = $.typing.hidden ? null : [bubble.offsetWidth, bubble.offsetHeight];
+    let reply: HTMLElement | undefined;
 
     // Keyed by content, so a message keeps its node when its local ID becomes the server's.
     const seen = new Map<string, number>();
@@ -602,7 +617,15 @@ export class TruplexyChatElement extends Base {
       const n = (seen.get(base) ?? 0) + 1;
       seen.set(base, n);
       const key = `${base}|${n}`;
-      const node = this.nodes.get(key) ?? this.createMessage(m);
+      let node = this.nodes.get(key);
+      if (!node) {
+        node = this.createMessage(m);
+        // Only what arrives while the visitor is here moves; a restored conversation is just there.
+        if (m.pending || lastCount) {
+          if (dots && m.role === 'assistant' && !m.notice) reply = node;
+          else settle(node, 'in');
+        }
+      }
       this.updateMessage(node, m);
       next.set(key, node);
       if (anchor.nextElementSibling !== node) anchor.after(node);
@@ -610,7 +633,6 @@ export class TruplexyChatElement extends Base {
     }
     for (const [key, node] of this.nodes) if (!next.has(key)) node.remove();
     this.nodes = next;
-    $.log.append($.typing);
 
     $.typing.hidden = !state.sending || state.escalated;
     $.restart.hidden = state.messages.length === 0;
@@ -639,6 +661,7 @@ export class TruplexyChatElement extends Base {
 
     const last = state.messages[state.messages.length - 1];
     if (nearEnd || state.sending || (next.size > lastCount && last?.role === 'user')) this.scrollToEnd();
+    if (reply && dots) grow(reply, dots, nearEnd ? $.log : undefined);
   }
 
   private createMessage(m: ChatMessage): HTMLElement {
@@ -706,6 +729,69 @@ export class TruplexyChatElement extends Base {
     const log = this.$.log;
     requestAnimationFrame(() => (log.scrollTop = log.scrollHeight));
   }
+}
+
+/** Plays a message's entrance. The class then goes, so nothing replays when the window is closed and opened again. */
+function settle(node: HTMLElement, name: 'in' | 'grow') {
+  node.classList.add(name);
+  setTimeout(() => node.classList.remove(name), 2200);
+}
+
+/**
+ * The reply the visitor was waiting for: the typing bubble grows into it where it stands, and the words fade in, in
+ * order, as it opens (a character at a time in Chinese and Japanese). The whole text is there from the start, so screen
+ * readers and copying get all of it.
+ */
+function grow(node: HTMLElement, from: number[], log?: HTMLElement) {
+  const bubble = node.querySelector<HTMLElement>('.bubble')!;
+  let n = 0;
+  const at = (el: HTMLElement) => {
+    el.classList.add('w');
+    el.style.setProperty('--w', `${n}`);
+    return el;
+  };
+  const split = (parent: Element) => {
+    for (const child of [...parent.childNodes]) {
+      if (child instanceof HTMLElement) {
+        // Bullets and code boxes wait for their first word.
+        if (child.matches('li, pre, code')) at(child);
+        split(child);
+      } else {
+        const words = child.textContent!.match(/[\u3040-\u9fff]|[^\s\u3040-\u9fff]+\s*|\s+/g) ?? [];
+        child.replaceWith(
+          ...words.map((word) => {
+            const span = at(document.createElement('span'));
+            span.textContent = word;
+            n++;
+            return span;
+          }),
+        );
+      }
+    }
+  };
+  split(bubble);
+  // However long the reply, it is all there within two seconds.
+  const step = Math.min(45, 1600 / n);
+  node.style.setProperty('--step', `${step}ms`);
+  settle(node, 'grow');
+
+  // The lines keep their final width while the bubble opens, so no word moves once it shows.
+  const { width, height } = bubble.getBoundingClientRect();
+  // No size: the window is closed.
+  if (!height || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  node.style.setProperty('--full', `${width - 28}px`);
+  bubble.animate({ width: [`${from[0]}px`, `${width}px`] }, { duration: 450, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' });
+  const opening = bubble.animate({ height: [`${from[1]}px`, `${height}px`] }, { duration: Math.max(450, n * step), easing: 'ease-out' });
+  if (!log) return;
+  // The log follows, but never pushes the start of the reply out of view, and stops if the visitor scrolls up.
+  let top = 0;
+  const follow = () => {
+    if (log.scrollTop < top - 2) return;
+    log.scrollTop += node.getBoundingClientRect().top - log.getBoundingClientRect().top - 14;
+    top = log.scrollTop;
+    if (opening.playState === 'running') requestAnimationFrame(follow);
+  };
+  follow();
 }
 
 /** Registers `<truplexy-chat>`. Runs on import; safe to call again and on the server. */
