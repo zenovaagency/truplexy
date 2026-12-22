@@ -33,9 +33,9 @@ const api: FakeApi = (call) => {
   return undefined;
 };
 
-/** A radio by its text, or by its name when it is a colour swatch. */
-const radio = (name: string) => [...document.querySelectorAll<HTMLButtonElement>('[role="radio"]')].find((r) => r.textContent === name || r.getAttribute('aria-label') === name);
-const colourCode = () => document.querySelector('input[aria-label="Colour code"]');
+const radio = (name: string) => [...document.querySelectorAll<HTMLButtonElement>('[role="radio"]')].find((r) => r.textContent === name);
+/** The window's theme has a Light and a Dark too. */
+const bubble = (name: string) => [...document.querySelectorAll<HTMLButtonElement>('[aria-label="Bubble colour"] [role="radio"]')].find((r) => r.textContent === name);
 
 const mount = (permissions?: Parameters<typeof renderPage>[3]) => renderPage([{ path: '/', element: <WidgetTab /> }], '/', api, permissions);
 
@@ -59,24 +59,17 @@ describe('Integrations → Chat widget', () => {
     const { calls } = await mount();
     await type(field('Title'), '  Acme help ');
     await type(field('Greeting'), 'Welcome in!');
-    await click(radio('Custom'));
-    await type(colourCode(), '#AA3366');
+    await click(bubble('Light'));
     await click(radio('Left'));
     expect(text()).toContain('Unsaved changes');
     await click(button('Save'));
     const put = calls.find((c) => c.method === 'PUT' && c.path === '/widget');
-    expect(put?.body).toEqual({ settings: { ...WIDGET_DEFAULTS, heading: 'Acme help', greeting: 'Welcome in!', accent: '#aa3366', position: 'left' } });
+    expect(put?.body).toEqual({ settings: { ...WIDGET_DEFAULTS, heading: 'Acme help', greeting: 'Welcome in!', accent: '#ffffff', position: 'left' } });
     expect(text()).toContain('All changes saved');
   });
 
-  it('holds back what breaks a rule, and shows what the API refuses', async () => {
-    const { calls } = await mount();
-    await click(radio('Custom'));
-    await type(colourCode(), 'red');
-    await click(button('Save'));
-    expect(text()).toContain('Pick a colour, such as #0a0a0a.');
-    expect(calls.some((c) => c.method === 'PUT')).toBe(false);
-    await type(colourCode(), '#112233');
+  it('shows what the API refuses', async () => {
+    await mount();
     await type(field('Title'), 'refused');
     await click(button('Save'));
     expect(text()).toContain("That couldn't be saved");
@@ -84,35 +77,34 @@ describe('Integrations → Chat widget', () => {
     expect(text()).toContain('Unsaved changes');
   });
 
-  it('picks a ready-made colour, with the code box only for Custom', async () => {
+  it('offers two bubble colours, dark first', async () => {
     const { calls } = await mount();
-    expect(radio('Black')?.getAttribute('aria-checked')).toBe('true');
-    expect(colourCode()).toBeNull();
-    await click(radio('Teal'));
-    expect(radio('Teal')?.getAttribute('aria-checked')).toBe('true');
-    expect(document.querySelector('[data-testid="preview"]')?.textContent).toBe('|#0f766e|');
+    expect(document.querySelectorAll('[aria-label="Bubble colour"] [role="radio"]')).toHaveLength(2);
+    expect(bubble('Dark')?.getAttribute('aria-checked')).toBe('true');
+    await click(bubble('Light'));
+    expect(bubble('Light')?.getAttribute('aria-checked')).toBe('true');
+    expect(document.querySelector('[data-testid="preview"]')?.textContent).toBe('|#ffffff|');
     await click(button('Save'));
-    expect(calls.find((c) => c.method === 'PUT')?.body).toEqual({ settings: { ...WIDGET_DEFAULTS, accent: '#0f766e' } });
+    expect(calls.find((c) => c.method === 'PUT')?.body).toEqual({ settings: { ...WIDGET_DEFAULTS, accent: '#ffffff' } });
   });
 
-  it('shows a saved colour that is not ready-made as Custom, and warns when white text is hard to read', async () => {
+  it('keeps a colour picked before there were two until another is chosen', async () => {
     saved = { ...saved, settings: { ...WIDGET_DEFAULTS, accent: '#c2410c' } };
     await mount();
-    expect(radio('Custom')?.getAttribute('aria-checked')).toBe('true');
-    expect((colourCode() as HTMLInputElement).value).toBe('#c2410c');
-    expect(text()).not.toContain('hard to read');
-    await type(colourCode(), '#ffee88');
-    expect(text()).toContain('White text is hard to read on this colour');
+    expect(bubble('Dark')?.getAttribute('aria-checked')).toBe('false');
+    expect(bubble('Light')?.getAttribute('aria-checked')).toBe('false');
+    expect(text()).toContain('Your chat still uses #c2410c');
+    await click(bubble('Dark'));
+    expect(text()).not.toContain('still uses');
   });
 
   it('resets the form to the defaults without saving', async () => {
     saved = { ...saved, settings: { ...WIDGET_DEFAULTS, heading: 'Acme help', position: 'left' } };
     const { calls } = await mount();
-    await click(radio('Custom'));
+    await click(bubble('Light'));
     await click(button('Reset to defaults'));
     expect((field('Title') as HTMLInputElement).value).toBe('');
-    expect(radio('Black')?.getAttribute('aria-checked')).toBe('true');
-    expect(colourCode()).toBeNull();
+    expect(bubble('Dark')?.getAttribute('aria-checked')).toBe('true');
     expect(calls.some((c) => c.method === 'PUT')).toBe(false);
     expect(text()).toContain('Unsaved changes');
   });
@@ -121,7 +113,7 @@ describe('Integrations → Chat widget', () => {
     const { calls } = await mount(['bot.read', 'integrations.read']);
     expect(text()).toContain('Only editors and above can change this');
     expect(field('Title')?.closest('fieldset')?.disabled).toBe(true);
-    expect(radio('Teal')?.disabled).toBe(true);
+    expect(bubble('Light')?.disabled).toBe(true);
     expect(button('Save')?.disabled).toBe(true);
     expect(calls.some((c) => c.method === 'PUT')).toBe(false);
   });

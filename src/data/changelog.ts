@@ -14,6 +14,18 @@ export interface ChangeEntry {
 
 export const CHANGELOG: ChangeEntry[] = [
   {
+    date: '2026-12-23',
+    title: 'A new look for the chat window',
+    tag: 'Channels',
+    items: [
+      'The chat window is now frosted glass with a soft glow, in light and dark. The chat button grows into the window when it opens, and the window shrinks back into it when it closes.',
+      'The typing dots grow into the reply and its words fade in. A long reply stays at its first line, so visitors start reading at the top.',
+      'The chat button comes in two colours, Dark and Light, under Integrations → Chat widget. If you already picked another colour, your chat keeps it until you choose one of the two.',
+      'Your colour marks the chat button, your customers’ messages and the send button. It no longer fills the window’s header.',
+      'WordPress: update the Truplexy Chat plugin to 1.0.8 to get it.',
+    ],
+  },
+  {
     date: '2026-11-22',
     title: 'Spam protection for the chat',
     tag: 'Channels',
