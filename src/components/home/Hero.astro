@@ -2,7 +2,7 @@
 import { ArrowRight } from 'lucide-react';
 import Button from '../ui/Button.astro';
 import ChannelIcon from '../ui/ChannelIcon';
-import UnifiedInbox from '../../islands/UnifiedInbox';
+import DashboardDemo from '../../islands/dashboard-demo/DashboardDemo';
 import HeroAurora from './HeroAurora.astro';
 import { SITE } from '../../data/site';
 import { channel, isLive, type ChannelId } from '../../data/channels';
@@ -37,7 +37,7 @@ const pills = PILLS.filter((p) => isLive(p.id));
       Every channel.<br />One platform.
     </h1>
 
-    <p class="hero-in mt-5 max-w-[600px] text-[clamp(1rem,0.95rem+0.25vw,1.125rem)] leading-[1.55] text-[#3f3c54]" style="--d:70ms">
+    <p class="hero-in mt-5 max-w-[600px] text-balance text-[clamp(1rem,0.95rem+0.25vw,1.125rem)] leading-[1.55] text-[#3f3c54]" style="--d:70ms">
       Truplexy puts a human-like AI assistant on every channel you already use, and gives your team
       one platform to manage every conversation.
     </p>
@@ -47,9 +47,9 @@ const pills = PILLS.filter((p) => isLive(p.id));
       <Button href="/pricing" variant="ghost" arrow={false} class="btn-hero-2">Pricing</Button>
     </div>
 
-    <div class="hero-in mt-10 flex flex-col items-center gap-4" style="--d:210ms">
-      <p class="text-[0.8125rem] text-ink-muted">Works with the channels your customers already use. Nothing new for them to install.</p>
-      <ul class="flex max-w-[920px] flex-wrap items-center justify-center gap-2">
+    <div class="hero-in mt-8 flex flex-col items-center gap-4 sm:mt-10" style="--d:210ms">
+      <p class="text-balance text-[0.8125rem] text-ink-muted">Works with the channels your customers already use. Nothing new for them to install.</p>
+      <ul class="flex max-w-[920px] flex-wrap items-center justify-center gap-1.5 sm:gap-2">
         {pills.map(({ id, tint }) => (
           <li>
             <a href={channelHref(id)} class="logo-chip" style={`--tint:${tint}`}>
@@ -75,13 +75,10 @@ const pills = PILLS.filter((p) => isLive(p.id));
       </ul>
     </div>
 
-    <div class="mt-10 w-full">
-      <!-- text-left: the hero is centred, and the app UI inside must not inherit that. -->
-      <div class="relative isolate text-left">
-        <HeroAurora />
-        <div class="hero-fade"><UnifiedInbox client:load markSrc="/brand/mark.svg" /></div>
-      </div>
-      <p class="mt-8 text-[0.85rem] text-ink-faint">This is the Tickets page of the Truplexy dashboard, with sample data. Pick a view or a ticket to look around.</p>
+    <!-- The island draws the window and the caption; the aurora is passed in
+         because it lies behind the window alone. -->
+    <div class="mt-8 w-full sm:mt-10">
+      <DashboardDemo client:load fade><HeroAurora /></DashboardDemo>
     </div>
   </div>
 </section>

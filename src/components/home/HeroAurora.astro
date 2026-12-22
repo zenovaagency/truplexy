@@ -8,8 +8,9 @@
  * colour, the bloom breathes, now and then a pulse of light travels out
  * along the line, and small motes of light drift outward and twinkle.
  *
- * Mount it inside the card's wrapper (positioned, `isolate`): the wrapper's
- * box is read as the card's rect. Sizes scale with the card's width.
+ * Mount it inside the card's wrapper (positioned, `isolate`), marked
+ * `data-demo-window`: the wrapper's box is read as the card's rect. The mark is
+ * there because the island puts its own `display: contents` element in between. Sizes scale with the card's width.
  *
  * Progressive: with `prefers-reduced-motion` the shader draws one still
  * frame; without the script, without WebGL or on a lost context the CSS
@@ -26,7 +27,7 @@
 <script>
   const root = document.querySelector<HTMLElement>('[data-hero-aurora]');
   const canvas = root?.querySelector('canvas');
-  const card = root?.parentElement;
+  const card = root?.closest<HTMLElement>('[data-demo-window]');
 
   // Canvas pixels per CSS pixel. The light is soft; half size keeps the thin
   // line clean and the browser's smooth upscaling does the rest.

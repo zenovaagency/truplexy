@@ -230,6 +230,13 @@
     }
     .logo-chip-all:hover svg { transform: translateX(3px); }
   }
+  /* Phones: small enough for three in a row. */
+  @media (max-width: 639px) {
+    .logo-chip { height: 36px; gap: 0.375rem; padding-inline: 0.65rem 0.75rem; font-size: 0.75rem; }
+  }
+  @media (max-width: 389px) {
+    .logo-chip { padding-inline: 0.5rem; }
+  }
   .logo-chip:active { transform: scale(0.97); transition-duration: 100ms; }
 
   /* The ground behind the hero: the page ground (#e9e8ee) with a faint
@@ -255,8 +262,16 @@
   /* The product card melts into the hero ground: solid across the top, fading
      towards the bottom and the lower sides (an ellipse centred on the top edge). */
   .hero-fade {
-    -webkit-mask-image: radial-gradient(ellipse 110% 100% at 50% 0%, #000 60%, transparent 100%);
-    mask-image: radial-gradient(ellipse 110% 100% at 50% 0%, #000 60%, transparent 100%);
+    -webkit-mask-image: radial-gradient(ellipse 120% 100% at 50% 0%, #000 74%, transparent 100%);
+    mask-image: radial-gradient(ellipse 120% 100% at 50% 0%, #000 74%, transparent 100%);
+  }
+
+  /* Phones: the card is a tall strip, so the ellipse would eat its sides. */
+  @media (max-width: 639px) {
+    .hero-fade {
+      -webkit-mask-image: linear-gradient(#000 78%, transparent);
+      mask-image: linear-gradient(#000 78%, transparent);
+    }
   }
 
   /* The hero's entrance: each part fades and rises, --d apart. Only where
@@ -290,6 +305,10 @@
     transform: translateX(-50%);
     z-index: -1;
     pointer-events: none;
+  }
+  /* Phones: the card leaves only slivers at the sides, where the light reads as glare. */
+  @media (max-width: 639px) {
+    .hero-aurora { display: none; }
   }
   .hero-aurora > * {
     position: absolute;

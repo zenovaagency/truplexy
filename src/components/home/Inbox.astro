@@ -1,5 +1,5 @@
 ---
-import UnifiedInbox from '../../islands/UnifiedInbox';
+import DashboardDemo from '../../islands/dashboard-demo/DashboardDemo';
 ---
 
 <section id="inbox" class="section scroll-mt-[calc(var(--section-y)*-1)] bg-ground-cream" aria-labelledby="inbox-title">
@@ -14,8 +14,7 @@ import UnifiedInbox from '../../islands/UnifiedInbox';
     </div>
 
     <div class="relative mt-14">
-      <UnifiedInbox client:visible markSrc="/brand/mark.svg" />
-      <p class="mt-5 text-center text-[0.85rem] text-ink-faint">This is the Tickets page of the Truplexy dashboard, with sample data. Pick a view or a ticket to look around.</p>
+      <DashboardDemo client:visible initial="tickets" />
     </div>
   </div>
 </section>

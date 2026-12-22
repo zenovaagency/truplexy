@@ -2,12 +2,11 @@ import { isLive, type ChannelId } from './channels';
 
 /**
  * Every sample conversation on the page, from one fictional cast, so the
- * stories link up across sections: Sarah's address change in the hero is her
- * row in the inbox, Daniel's billing issue is the handoff
- * example, and Emma's jacket is her inbox thread.
+ * stories link up across sections: Sarah's address change is a ticket in the
+ * hero's dashboard, and Daniel's billing issue there is the handoff example.
+ * The dashboard's other pages are in dashboard-demo.ts.
  *
- * All people, orders and businesses here are fictional. Mock UIs that render
- * this data label it as sample data.
+ * All people, orders and businesses here are fictional.
  */
 
 export type Speaker = 'customer' | 'ai' | 'agent';
@@ -51,73 +50,6 @@ export const HERO = {
   },
   memory: ['Order #4821', 'Address change', 'Not dispatched'],
 };
-
-/* ------------------------------------------------------------------ *
- * Journey — Website → Discord → Telegram → a person. Emma's inbox thread.
- * ------------------------------------------------------------------ */
-export interface JourneyStep {
-  time: string;
-  channel: ChannelId | 'human';
-  label: string;
-  messages: Msg[];
-  /** Context the panel lights up when this step is in view. */
-  learns: { key: string; value: string }[];
-}
-
-export const JOURNEY: JourneyStep[] = [
-  {
-    time: '10:14 AM',
-    channel: 'web',
-    label: 'Website',
-    messages: [
-      { from: 'customer', channel: 'web', text: 'Do you have this jacket in black?' },
-      { from: 'ai', channel: 'web', text: 'We do — the Atlas Jacket comes in Black, sizes S to XL. Want me to help you pick a size?' },
-    ],
-    learns: [
-      { key: 'Customer', value: 'Emma Rossi' },
-      { key: 'Product', value: 'Atlas Jacket · Black' },
-    ],
-  },
-  {
-    time: '2:36 PM',
-    channel: 'discord',
-    label: 'Discord',
-    messages: [
-      { from: 'customer', channel: 'discord', text: 'What was the black one you showed me earlier?' },
-      { from: 'ai', channel: 'discord', text: 'The one we looked at earlier was the Atlas Jacket in Black. Want me to send you the product link again?' },
-    ],
-    learns: [
-      { key: 'Identity', value: 'Linked: Website + Discord' },
-      { key: 'Intent', value: 'Purchase' },
-    ],
-  },
-  {
-    time: '5:02 PM',
-    channel: 'telegram',
-    label: 'Telegram',
-    messages: [
-      { from: 'customer', channel: 'telegram', text: 'Yes. Also, does Medium fit true to size?' },
-      { from: 'ai', channel: 'telegram', text: "Here's the Atlas Jacket in Black. Medium fits true to size — if you like layering underneath, most people go one size up." },
-    ],
-    learns: [
-      { key: 'Identity', value: 'Linked: 3 channels' },
-      { key: 'Preference', value: 'Size Medium' },
-    ],
-  },
-  {
-    time: '5:09 PM',
-    channel: 'human',
-    label: 'Human support',
-    messages: [
-      { from: 'customer', channel: 'telegram', text: 'Could the sleeves be shortened a little?' },
-      { from: 'ai', channel: 'telegram', text: "That's one for our tailoring team. I've passed them everything we've discussed, so you won't need to repeat it." },
-      { from: 'agent', channel: 'telegram', author: 'Maya · Tailoring', text: 'Hi Emma! Atlas Jacket in Black, size Medium — got it. How much shorter would you like the sleeves?' },
-    ],
-    learns: [
-      { key: 'Handoff', value: 'Maya · Tailoring, full thread attached' },
-    ],
-  },
-];
 
 /* ------------------------------------------------------------------ *
  * Continuous support — one day, played as a loop. The day runs from
@@ -377,29 +309,6 @@ export const STORE_CHAT: StoreChat = {
 };
 
 /* ------------------------------------------------------------------ *
- * Persistent context — a plan comparison, picked up a day later. James's
- * inbox thread.
- * ------------------------------------------------------------------ */
-export const CONTEXT = {
-  before: {
-    channel: 'web' as const,
-    label: 'Website · Tuesday',
-    messages: [
-      { from: 'customer', channel: 'web', text: 'I think the Pro plan might be too much for us.' },
-      { from: 'ai', channel: 'web', text: 'That’s fair for a team of three. Starter covers the core support features — Pro mainly adds advanced automation.' },
-    ] satisfies Msg[],
-  },
-  after: {
-    channel: 'telegram' as const,
-    label: 'Telegram · Wednesday',
-    messages: [
-      { from: 'customer', channel: 'telegram', text: 'What was the cheaper one you mentioned?' },
-      { from: 'ai', channel: 'telegram', text: 'The plan we discussed earlier was Starter. It includes the core support features without the advanced automation in Pro.' },
-    ] satisfies Msg[],
-  },
-};
-
-/* ------------------------------------------------------------------ *
  * Unified inbox.
  * ------------------------------------------------------------------ */
 export type InboxStatus = 'ai' | 'qualified' | 'resolved' | 'human';
@@ -411,231 +320,169 @@ export const STATUS_LABEL: Record<InboxStatus, string> = {
   human: 'Human handoff',
 };
 
-/** The dashboard's ticket vocabulary, mirrored here for the Tickets recreation. */
+/** The dashboard's ticket vocabulary, mirrored here for the hero's Tickets page. */
 export type TicketStatus = 'open' | 'closed';
 /**
- * Whether a person is needed or has the conversation, the one thing a ticket's badge says. The list
- * shows both as "Escalated"; `handed_off` is the assistant still replying while it waits for a person.
+ * Whether a person is needed or has the conversation. `waiting`: the assistant asked for a person and
+ * keeps replying. `taken_over`: a person has it and the assistant is paused. Lists call both "Escalated".
  */
-export type TicketFlag = 'escalated' | 'handed_off';
+export type TicketEscalation = 'waiting' | 'taken_over';
 
 export interface InboxThread {
   id: string;
   name: string;
-  email: string;
-  initials: string;
   /** The ticket's subject line, as it reads in the dashboard's list. */
   subject: string;
   ticketStatus: TicketStatus;
-  flags: TicketFlag[];
+  escalation?: TicketEscalation;
   /** Who owns the ticket; absent when unassigned. */
   assignee?: string;
-  /** The customer wrote last and nobody on the team has answered. */
+  /** The customer is waiting for an answer from the team. */
   needsReply: boolean;
-  /** The assistant is paused: the team has this conversation. */
-  paused: boolean;
-  /** Rows of the properties panel's Timeline. */
-  timeline: { label: string; value: string; warn?: boolean }[];
-  /** Channels used in this conversation, oldest first. The last is the source of the latest message. */
-  channels: ChannelId[];
-  topic: string;
-  status: InboxStatus;
+  category?: 'Orders' | 'Billing';
+  /** A ticket is one conversation, on one channel. */
+  channel: ChannelId;
   updated: string;
-  preview: string;
-  customer: { label: string; value: string }[];
-  previous: { when: string; channel: ChannelId; text: string }[];
-  summary: string;
-  intent: string;
-  handoff: string;
   messages: Msg[];
 }
 
+/** The same thread's lines, stamped with the ticket's channel and a day. */
+const on = (channel: ChannelId, day: string, lines: Omit<Msg, 'channel' | 'day'>[]): Msg[] => lines.map((l) => ({ ...l, channel, day }));
+
+/** Newest first, as the dashboard lists them. It is just after 9 AM in the sample. */
 export const INBOX: InboxThread[] = [
   {
-    id: 'sarah',
-    name: 'Sarah Miller',
-    email: 'sarah.miller@example.com',
-    subject: 'Change delivery address for #4821',
-    ticketStatus: 'closed',
-    flags: [],
-    needsReply: false,
-    paused: false,
-    timeline: [
-      { label: 'Created', value: 'Today, 3:02 PM' },
-      { label: 'First response', value: 'Today, 3:02 PM' },
-      { label: 'Closed', value: '2 minutes ago' },
-    ],
-    initials: 'SA',
-    channels: ['web', 'telegram'],
-    topic: 'Order change',
-    status: 'ai',
+    id: 'lucas',
+    name: 'Lucas Martin',
+    subject: 'Bulk price for 20 jackets',
+    ticketStatus: 'open',
+    escalation: 'waiting',
+    needsReply: true,
+    channel: 'whatsapp',
     updated: '2m',
-    preview: "Updated the delivery address for #4821 to 14 Elm Street.",
-    customer: [
-      { label: 'Order', value: '#4821 · not dispatched' },
-      { label: 'Location', value: 'New York' },
-      { label: 'Linked channels', value: 'Website, Telegram' },
-    ],
-    previous: [
-      { when: 'Last month', channel: 'web', text: 'Asked about return windows. Resolved by AI.' },
-    ],
-    summary: 'Sarah asked to change the delivery address on order #4821 via website chat, then returned on Telegram 20 minutes later with the new address. Address updated before dispatch.',
-    intent: 'Change delivery address',
-    handoff: 'Not needed — resolved by AI',
     messages: [
-      ...HERO.first.messages.map((m, i) => ({ ...m, day: 'Today', time: ['3:02 PM', '3:02 PM', '3:03 PM', '3:03 PM'][i] })),
-      ...HERO.second.messages.map((m, i) => ({ ...m, day: 'Today', time: ['3:23 PM', '3:23 PM'][i] })),
+      ...on('whatsapp', 'Yesterday', [
+        { from: 'customer', time: '7:45 PM', text: 'Do you deliver to Chicago? And is there a discount on 20 jackets?' },
+        { from: 'ai', time: '7:45 PM', text: 'Yes, Chicago takes 2–3 days. Bulk pricing is our team’s call, so I’ve passed it on for 9 AM.' },
+      ]),
+      ...on('whatsapp', 'Today', [
+        { from: 'customer', time: '9:02 AM', text: 'Morning! Any news on the quote?' },
+        { from: 'customer', time: '9:02 AM', text: 'We need 12 Medium and 8 Large, all in Black.' },
+        { from: 'ai', time: '9:02 AM', text: 'Thanks, I’ve added the sizes for the team. Someone will reply here with a price this morning.' },
+      ]),
     ],
   },
   {
-    id: 'james',
-    name: 'James Wong',
-    email: 'james.wong@example.com',
-    subject: 'Which plan fits a team of three?',
+    id: 'chloe',
+    name: 'Chloe Dubois',
+    subject: 'Is the Atlas Jacket back in Medium?',
     ticketStatus: 'open',
-    flags: ['handed_off'],
+    needsReply: false,
+    channel: 'instagram',
+    updated: '9m',
+    messages: on('instagram', 'Today', [
+      { from: 'customer', time: '8:54 AM', text: 'Is the Atlas Jacket back in Medium?' },
+      { from: 'ai', time: '8:54 AM', text: 'It is. Medium came back in this morning, in Black and Olive. Want me to hold one for you?' },
+      { from: 'customer', time: '8:55 AM', text: 'Black, please!' },
+      { from: 'ai', time: '8:55 AM', text: 'Done. A Black Medium is on hold for you until tomorrow evening.' },
+    ]),
+  },
+  {
+    id: 'daniel',
+    name: 'Daniel Park',
+    subject: 'Charged twice for September',
+    ticketStatus: 'open',
+    escalation: 'taken_over',
+    assignee: 'Priya Nair',
     needsReply: true,
-    paused: false,
-    timeline: [
-      { label: 'Created', value: 'Tue, 4:40 PM' },
-      { label: 'First response', value: 'Tue, 4:40 PM' },
-      { label: 'Customer wrote', value: '14 minutes ago' },
-      { label: 'Closes on its own', value: 'in 3 days' },
-    ],
-    initials: 'JW',
-    channels: ['web', 'telegram'],
-    topic: 'Pricing',
-    status: 'qualified',
-    updated: '14m',
-    preview: 'The plan we discussed earlier was Starter.',
-    customer: [
-      { label: 'Company', value: 'Team of 3' },
-      { label: 'Interest', value: 'Starter plan' },
-      { label: 'Linked channels', value: 'Website, Telegram' },
-    ],
-    previous: [
-      { when: 'Tuesday', channel: 'web', text: 'Compared Pro and Starter. Leaning Starter.' },
-    ],
-    summary: 'Small team comparing plans. Felt Pro was more than they need; came back on Telegram to confirm the cheaper option. Good fit for Starter.',
-    intent: 'Choose a plan',
-    handoff: 'Sales notified · lead qualified',
+    category: 'Billing',
+    channel: 'web',
+    updated: '24m',
     messages: [
-      ...CONTEXT.before.messages.map((m) => ({ ...m, day: 'Tuesday', time: '4:40 PM' })),
-      ...CONTEXT.after.messages.map((m) => ({ ...m, day: 'Today', time: '10:12 AM' })),
+      ...on('web', 'Yesterday', [
+        { from: 'customer', time: '4:16 PM', text: 'I was charged twice for September.' },
+        { from: 'ai', time: '4:16 PM', text: "Sorry about that. I can see two identical charges on 1 September. Refunds need a quick review from our billing team — I'm bringing them in now with everything we've covered." },
+        { from: 'agent', time: '4:19 PM', author: 'Priya · Billing', text: "Hi Daniel — I can see the duplicate September charge. I've started the refund; it should be back on your card in 3–5 business days." },
+        { from: 'agent', time: '4:20 PM', author: 'Priya · Billing', note: true, text: 'Both charges confirmed on the card statement. Refunding the second one.' },
+      ]),
+      ...on('web', 'Today', [{ from: 'customer', time: '8:40 AM', text: 'Thanks! Could the receipt go to my work email instead?' }]),
     ],
   },
   {
     id: 'emma',
     name: 'Emma Rossi',
-    email: 'emma.rossi@example.com',
     subject: 'Shorten the sleeves on the Atlas Jacket',
     ticketStatus: 'open',
-    flags: ['handed_off'],
+    escalation: 'taken_over',
     assignee: 'Maya Rahman',
     needsReply: false,
-    paused: true,
-    timeline: [
-      { label: 'Created', value: 'Today, 5:09 PM' },
-      { label: 'First response', value: 'Today, 5:09 PM' },
-      { label: 'Customer wrote', value: '1 hour ago' },
-      { label: 'Team replied', value: '1 hour ago' },
-      { label: 'Closes on its own', value: 'in 3 days' },
-    ],
-    initials: 'NI',
-    channels: ['web', 'discord', 'telegram'],
-    topic: 'Product question',
-    status: 'resolved',
+    channel: 'discord',
     updated: '1h',
-    preview: 'How much shorter would you like the sleeves?',
-    customer: [
-      { label: 'Interested in', value: 'Atlas Jacket · Black · M' },
-      { label: 'Linked channels', value: 'Website, Discord, Telegram' },
-    ],
-    previous: [
-      { when: 'Today 10:14 AM', channel: 'web', text: 'Asked about the Atlas Jacket in black.' },
-      { when: 'Today 2:36 PM', channel: 'discord', text: 'Asked to see the black jacket again.' },
-    ],
-    summary: 'Browsing the Atlas Jacket in Black across three channels. Confirmed Medium fits true to size. Asked about a sleeve alteration — handed to tailoring, who is checking the length with her.',
-    intent: 'Purchase · alteration',
-    handoff: 'With Maya · Tailoring',
-    messages: JOURNEY.flatMap((s) => s.messages.map((m) => ({ ...m, day: 'Today', time: s.time }))),
-  },
-  {
-    id: 'daniel',
-    name: 'Daniel Park',
-    email: 'daniel.park@example.com',
-    subject: 'Charged twice for September',
-    ticketStatus: 'open',
-    flags: ['escalated'],
-    assignee: 'Priya Nair',
-    needsReply: true,
-    paused: true,
-    timeline: [
-      { label: 'Created', value: 'Today, 1:16 PM' },
-      { label: 'First response', value: 'Today, 1:19 PM' },
-      { label: 'Customer wrote', value: '3 hours ago' },
-      { label: 'Team replied', value: '3 hours ago' },
-      { label: 'Closes on its own', value: 'in 3 days' },
-    ],
-    initials: 'DP',
-    channels: ['web', 'telegram'],
-    topic: 'Billing',
-    status: 'human',
-    updated: '3h',
-    preview: 'Perfect. Could the receipt go to my work email instead?',
-    customer: [
-      { label: 'Plan', value: 'Pro subscription' },
-      { label: 'Issue', value: 'Duplicate September charge' },
-      { label: 'Linked channels', value: 'Website, Telegram' },
-    ],
-    previous: [
-      { when: 'In March', channel: 'telegram', text: 'Updated the card on file. Resolved by AI.' },
-    ],
-    summary: 'Charged twice for September. Truplexy verified the account, found both charges and handed over to billing with the full thread.',
-    intent: 'Refund a duplicate charge',
-    handoff: 'Assigned to Priya · Billing',
-    messages: [
-      { from: 'customer', channel: 'web', time: '1:16 PM', text: 'I was charged twice for September.' },
-      { from: 'ai', channel: 'web', time: '1:16 PM', text: "Sorry about that. I can see two identical charges on 1 September. Refunds need a quick review from our billing team — I'm bringing them in now with everything we've covered." },
-      { from: 'agent', channel: 'web', time: '1:19 PM', author: 'Priya · Billing', text: "Hi Daniel — I can see the duplicate September charge. I've started the refund; it should be back on your card in 3–5 business days." },
-      { from: 'agent', channel: 'web', time: '1:20 PM', author: 'Priya · Billing', note: true, text: 'Both charges confirmed on the card statement. Refunding the second one; he is on Pro, so no plan change needed.' },
-      { from: 'customer', channel: 'telegram', time: '4:05 PM', text: 'Thanks. Will I get a confirmation?' },
-      { from: 'agent', channel: 'telegram', time: '4:07 PM', author: 'Priya · Billing', text: "Yes — I'll message you here the moment it's processed." },
-      { from: 'customer', channel: 'telegram', time: '4:12 PM', text: 'Perfect. Could the receipt go to my work email instead?' },
-    ].map((m) => ({ ...m, day: 'Today' })) as Msg[],
+    messages: on('discord', 'Today', [
+      { from: 'customer', time: '7:51 AM', text: 'Could the sleeves on my Atlas Jacket be shortened a little?' },
+      { from: 'ai', time: '7:51 AM', text: 'That’s one for our tailoring team. I’ve passed them everything we’ve discussed, so you won’t need to repeat it.' },
+      { from: 'agent', time: '7:58 AM', author: 'Maya · Tailoring', text: 'Hi Emma! Atlas Jacket in Black, size Medium, got it. How much shorter would you like the sleeves?' },
+    ]),
   },
   {
     id: 'ryan',
     name: 'Ryan Cooper',
-    email: 'ryan.cooper@example.com',
-    subject: 'Move renewal date to the 15th',
-    ticketStatus: 'closed',
-    flags: [],
+    subject: 'Return label for order #4977',
+    ticketStatus: 'open',
     needsReply: false,
-    paused: false,
-    timeline: [
-      { label: 'Created', value: 'Today, 10:31 AM' },
-      { label: 'First response', value: 'Today, 10:31 AM' },
-      { label: 'Closed', value: '5 hours ago' },
-    ],
-    initials: 'RH',
-    channels: ['api'],
-    topic: 'Subscription',
-    status: 'ai',
-    updated: '5h',
-    preview: 'Your renewal moves to the 15th from next month.',
-    customer: [
-      { label: 'Source', value: 'In-app chat, via REST API' },
-      { label: 'Plan', value: 'Annual · renews soon' },
-    ],
-    previous: [],
-    summary: 'Asked to move the renewal date to match payroll. Change confirmed in the same conversation.',
-    intent: 'Change renewal date',
-    handoff: 'Not needed',
-    messages: [
-      { from: 'customer', channel: 'api', time: '10:31 AM', text: 'Can I move my renewal date to the 15th?' },
-      { from: 'ai', channel: 'api', time: '10:31 AM', text: 'Yes. Your renewal moves to the 15th from next month, and nothing changes on this cycle. Want a reminder a few days before?' },
-    ].map((m) => ({ ...m, day: 'Today' })) as Msg[],
+    category: 'Orders',
+    channel: 'email',
+    updated: '2h',
+    messages: on('email', 'Today', [
+      { from: 'customer', time: '7:05 AM', text: 'Hello, I’d like to return the Harbor Tee from order #4977. It’s unworn, tags still on.' },
+      { from: 'ai', time: '7:06 AM', text: 'No problem, you’re within the 30 days. Your free return label is attached. Drop the parcel at any courier point.' },
+    ]),
+  },
+  {
+    id: 'leo',
+    name: 'Leo Fischer',
+    subject: 'Do you ship to Germany?',
+    ticketStatus: 'open',
+    needsReply: false,
+    channel: 'messenger',
+    updated: '6h',
+    messages: on('messenger', 'Today', [
+      { from: 'customer', time: '2:30 AM', text: 'Hi from Berlin, do you ship to Germany?' },
+      { from: 'ai', time: '2:30 AM', text: 'We do. International orders arrive in 7–10 business days, tracked all the way.' },
+      { from: 'customer', time: '2:31 AM', text: 'Great, ordering now.' },
+      { from: 'ai', time: '2:31 AM', text: 'Lovely. Your tracking link will come by email as soon as it ships.' },
+    ]),
+  },
+  {
+    id: 'farhan',
+    name: 'Farhan Ali',
+    subject: 'Swap my shirt for a Large',
+    ticketStatus: 'open',
+    needsReply: false,
+    category: 'Orders',
+    channel: 'telegram',
+    updated: '17h',
+    messages: on('telegram', 'Yesterday', [
+      { from: 'customer', time: '3:50 PM', text: 'Can I swap my shirt for a Large?' },
+      { from: 'ai', time: '3:50 PM', text: 'Yes. I’ve set up the exchange. The courier brings the Large on Friday and collects the Medium.' },
+      { from: 'customer', time: '3:51 PM', text: 'Perfect, thanks.' },
+      { from: 'ai', time: '3:51 PM', text: 'You’re welcome, Farhan. Enjoy the shirt.' },
+    ]),
+  },
+  {
+    id: 'sarah',
+    name: 'Sarah Miller',
+    subject: 'Change delivery address for #4821',
+    ticketStatus: 'closed',
+    needsReply: false,
+    category: 'Orders',
+    channel: 'web',
+    updated: '19h',
+    messages: on('web', 'Yesterday', [
+      ...HERO.first.messages.map(({ from, text, time }) => ({ from, text, time })),
+      { from: 'customer', time: '1:04 PM', text: '14 Elm Street, please.' },
+      { from: 'ai', time: '1:04 PM', text: 'Done. #4821 now goes to 14 Elm Street.' },
+    ]),
   },
 ];
 
@@ -646,10 +493,7 @@ export const INBOX: InboxThread[] = [
 const used: ChannelId[] = [
   HERO.first.channel,
   HERO.second.channel,
-  ...JOURNEY.flatMap((s) => s.messages.map((m) => m.channel)),
-  ...INBOX.flatMap((t) => [...t.channels, ...t.messages.map((m) => m.channel), ...t.previous.map((p) => p.channel)]),
-  ...CONTEXT.before.messages.map((m) => m.channel),
-  ...CONTEXT.after.messages.map((m) => m.channel),
+  ...INBOX.map((t) => t.channel),
   ...DAY.flatMap((d) => [d.channel, ...d.messages.map((m) => m.channel)]),
   STORE_CHAT.channel,
 ];
