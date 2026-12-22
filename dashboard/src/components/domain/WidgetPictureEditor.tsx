@@ -89,7 +89,7 @@ export function WidgetPictureEditor({
         <Avatar name="Chat" src={src} size={56} className="shrink-0" />
       ) : (
         // What the chat header shows without a picture: its chat icon on the brand colour.
-        <span className="grid size-14 shrink-0 place-items-center rounded-full text-white" style={{ background: accent || 'var(--color-accent)' }} aria-hidden>
+        <span className="grid size-14 shrink-0 place-items-center rounded-full inset-ring inset-ring-black/10" style={{ background: accent || 'var(--color-accent)', color: accent === '#ffffff' ? '#12101c' : '#fff' }} aria-hidden>
           <Bot className="size-6" />
         </span>
       )}

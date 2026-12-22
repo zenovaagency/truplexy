@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { WIDGET_COLOURS, WIDGET_DEFAULTS, cleanWidget, colourPreset, contrastOnWhite, lowContrast, previewable, sameWidget, widgetErrors } from './widget';
+import { WIDGET_COLOURS, WIDGET_DEFAULTS, cleanWidget, colourPreset, previewable, sameWidget, widgetErrors } from './widget';
 
 describe('the chat widget settings', () => {
   it('applies the API rules before asking', () => {
@@ -29,25 +29,15 @@ describe('the chat widget settings', () => {
   });
 });
 
-describe('the ready-made colours', () => {
-  it('start with the default and keep white text readable', () => {
+describe('the bubble colours', () => {
+  it('are dark, the default, and light', () => {
+    expect(WIDGET_COLOURS.map((c) => c.id)).toEqual(['dark', 'light']);
     expect(WIDGET_COLOURS[0].hex).toBe(WIDGET_DEFAULTS.accent);
-    for (const c of WIDGET_COLOURS) {
-      expect(widgetErrors({ ...WIDGET_DEFAULTS, accent: c.hex })).toEqual({});
-      expect(contrastOnWhite(c.hex)).toBeGreaterThanOrEqual(4.5);
-    }
+    for (const c of WIDGET_COLOURS) expect(widgetErrors({ ...WIDGET_DEFAULTS, accent: c.hex })).toEqual({});
   });
 
-  it('match a saved code however it is written', () => {
-    expect(colourPreset(' #2338E6 ')?.id).toBe('indigo');
-    expect(colourPreset('#123456')).toBeUndefined();
-  });
-
-  it('warn about a light custom colour, not a half-typed one', () => {
-    expect(contrastOnWhite('#ffffff')).toBeCloseTo(1);
-    expect(contrastOnWhite('#000000')).toBeCloseTo(21);
-    expect(lowContrast('#ffff00')).toBe(true);
-    expect(lowContrast('#2338e6')).toBe(false);
-    expect(lowContrast('#12')).toBe(false);
+  it('match a saved code however it is written, and no other colour', () => {
+    expect(colourPreset(' #FFFFFF ')?.id).toBe('light');
+    expect(colourPreset('#2338e6')).toBeUndefined();
   });
 });
