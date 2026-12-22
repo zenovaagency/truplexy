@@ -259,6 +259,16 @@
       var(--color-paper);
   }
 
+  /* Under a short hero the light would stop at a hard edge: this fades it into the white section below. */
+  .hero-foot {
+    position: absolute;
+    inset: auto 0 0;
+    z-index: 0;
+    height: 140px;
+    pointer-events: none;
+    background: linear-gradient(transparent, var(--color-ground-white));
+  }
+
   /* The product card melts into the hero ground: solid across the top, fading
      towards the bottom and the lower sides (an ellipse centred on the top edge). */
   .hero-fade {

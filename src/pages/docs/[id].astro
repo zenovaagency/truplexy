@@ -8,6 +8,7 @@ import Flow from '../../components/docs/Flow.astro';
 import SendingPictures from '../../components/docs/SendingPictures.astro';
 import { SITE } from '../../data/site';
 import { techArticle } from '../../lib/schema';
+import { docPlatformHeading, docToc } from '../../data/doc-nav';
 import { channel } from '../../data/channels';
 import { OVERVIEW_IDS } from '../../data/channel-pages';
 import { COMMON_TROUBLESHOOTING, DOC_IDS, DOC_SEO_TITLES, GUIDES, availability, docsHref, type DocId } from '../../data/setup-guides';
@@ -53,24 +54,7 @@ const heading = isHooks
       ? 'Install the WordPress plugin'
       : `Connect ${ch.name} to Truplexy`;
 
-const platformHeading = kind === 'widget' ? '2. Install the plugin' : `2. Set up ${ch.name}`;
-const toc: [string, string][] = [['before', 'Before you start']];
-if (isHooks) {
-  toc.push(['setup', '1. Create the webhook'], ['events', 'Events'], ['delivery', 'Delivery'], ['verify', 'Verify the signature'], ['receiver', 'A receiver']);
-} else {
-  toc.push(['key', '1. Issue a chat key']);
-  if (isApi) {
-    toc.push(['calls', '2. Call the chat API'], ['code', '3. Add the server code'], ['status', 'Reading the reply'], ['pictures', 'Send pictures'], ['custom-channel', 'Build a custom channel']);
-  } else {
-    toc.push(['platform', platformHeading]);
-    if (code.length) toc.push(['code', kind === 'widget' ? 'The plugin' : '3. Add the server code']);
-    if (hooks.length) toc.push(['replies', '4. Send team replies back']);
-    else if (kind === 'widget') toc.push(['replies', 'Your team’s replies']);
-    if (isWordPress) toc.push(['woocommerce', 'WooCommerce stores']);
-  }
-  if (relays || isApi) toc.push(['identity', 'Customer identity']);
-}
-toc.push(['try', 'Test it'], ['troubleshooting', 'Troubleshooting'], ['next', 'Next steps']);
+const platformHeading = docPlatformHeading(id);
 
 const troubleshooting = [...guide.troubleshooting, ...(relays ? COMMON_TROUBLESHOOTING : [])];
 const channelLabel = guide.channelType === 'website' ? 'Website' : guide.channelType === 'custom' ? 'Custom' : ch.name;
@@ -86,7 +70,8 @@ const next = guide.next.slice(0, 3);
   eyebrow={`Setup guide · ${guide.name}`}
   heading={heading}
   lede={guide.summary}
-  toc={toc}
+  toc={docToc(id)}
+  doc={id}
 >
   <Fragment slot="hero-top">
     <div class="mb-5 flex items-center gap-3">
@@ -148,7 +133,7 @@ const next = guide.next.slice(0, 3);
           ? <li>Add a <strong>{channelLabel}</strong> channel, so tickets show where they came from, and issue its chat key.</li>
           : <li>Issue a chat key for your server.</li>}
         {isWordPress
-          ? <li>Keep it for <code>wp-config.php</code> in step 2. Never put it in a theme file or a page: anyone could copy it.</li>
+          ? <li>Keep it for the plugin’s settings page in step 2. Never put it in a theme file or a page: anyone could copy it.</li>
           : <li>Store it on your server as <code>TRUPLEXY_CHAT_KEY</code>, in <code>.env</code> or your host’s settings. Never put it in a website, mobile app or theme file: anyone could copy it.</li>}
       </ol>
 
@@ -221,10 +206,10 @@ const next = guide.next.slice(0, 3);
           {isWordPress && (
             <Fragment>
               <h2 id="woocommerce">WooCommerce stores</h2>
-              <p>The same plugin runs on a WooCommerce store. To let the assistant answer order questions:</p>
+              <p>The same plugin runs on a WooCommerce store. To let the assistant look up orders and products:</p>
               <ol>
-                <li>Create WooCommerce REST API keys (read access) under <strong>WooCommerce → Settings → Advanced → REST API</strong>, and keep them on your server.</li>
-                <li>In the Truplexy dashboard, add an order-lookup tool under <strong>Tools</strong> that calls the WooCommerce REST API.</li>
+                <li>In the Truplexy dashboard, open <strong>Integrations</strong> and connect your WooCommerce store. Your store asks you to approve read-only access, then brings you back.</li>
+                <li>Turn on the order and product lookups under <strong>Tools</strong>. They are off until you do.</li>
                 <li>Ask the chat about an order to check that the assistant uses it.</li>
               </ol>
               <p>WooCommerce is on <strong>{availability('WooCommerce').text}</strong>.</p>

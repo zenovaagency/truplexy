@@ -297,7 +297,8 @@ else {
 // ── 7. identity on the home page ────────────────────────────────────────────
 const home = read('index.html').replace(/<script[\s\S]*?<\/script>/g, '').replace(/<style[\s\S]*?<\/style>/g, '');
 const homeText = home.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
-if (!/<h2[^>]*>\s*What is Truplexy\?\s*<\/h2>/.test(home)) fail('home: no visible "What is Truplexy?" heading');
+// A section heading or a question in the FAQ: either way the answer is in the HTML.
+if (!/<(h[23])[^>]*>\s*What is Truplexy\?\s*<\/\1>/.test(home)) fail('home: no visible "What is Truplexy?" heading');
 if (!/independent AI customer support platform/i.test(homeText)) fail('home: does not describe Truplexy as an independent AI customer support platform');
 {
   // The disclaimer lives on the Terms page (linked from every footer), not the home page.

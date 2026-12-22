@@ -6,6 +6,7 @@ import CodeTabs, { type Tab } from '../../components/docs/CodeTabs.astro';
 import Flow from '../../components/docs/Flow.astro';
 import { SITE } from '../../data/site';
 import { techArticle } from '../../lib/schema';
+import { docToc } from '../../data/doc-nav';
 // One source for the install recipes: the dashboard's Website chat guide shows the same ones.
 import { SERVER_RECIPES, WIDGET_RECIPES, CUSTOMER_RECIPE } from '../../../dashboard/src/features/integrations/snippets/web-sdk';
 import { CHAT_API_ENDPOINTS, CUSTOMER_RULES } from '../../../dashboard/src/features/integrations/snippets/chat-api';
@@ -37,7 +38,7 @@ const attributes = [
   ['subtitle', 'The line under the title.', 'Ask us anything…'],
   ['greeting', 'The first message visitors see. Markdown works. An empty value hides it.', 'Hi there! How can we help you today?'],
   ['placeholder', 'The message box hint.', 'Write a message…'],
-  ['accent', 'Any CSS colour, for the button, header and visitor bubbles.', '#0a0a0a'],
+  ['accent', 'Any CSS colour, for the chat button, the visitor’s messages and the send button. White (#ffffff) gets dark text and icons.', '#0a0a0a'],
   ['avatar', 'An image URL for the header.', 'Your business logo, read from Truplexy, else Bubbly, the Truplexy assistant'],
   ['theme', '`light`, `dark`, or `auto` to follow the visitor’s device.', 'light'],
   ['position', '`right` or `left`.', 'right'],
@@ -51,9 +52,10 @@ const attributes = [
 ];
 
 const cssVars = [
-  ['--truplexy-accent', 'Button, header and visitor bubbles'],
+  ['--truplexy-accent', 'Chat button, visitor messages and send button'],
   ['--truplexy-accent-ink', 'Text on the accent colour'],
-  ['--truplexy-background', 'Panel background'],
+  ['--truplexy-background', 'The colour of the frosted glass'],
+  ['--truplexy-glow', 'The soft light behind the glass, as a CSS background image. `none` turns it off'],
   ['--truplexy-surface', 'Assistant bubbles'],
   ['--truplexy-ink', 'Text'],
   ['--truplexy-muted', 'Secondary text'],
@@ -182,23 +184,6 @@ const tokenFormat = `payload = "<conversation_id>.<issued_at>"      // Unix seco
 token   = base64url(payload) + "." + base64url(HMAC_SHA256(secret, payload))
 secret  = TRUPLEXY_SESSION_SECRET, or the chat key`;
 
-const toc = [
-  ['how', 'How it works'],
-  ['key', '1. Issue a chat key'],
-  ['route', '2. Add the route'],
-  ['widget', '3. Add the widget'],
-  ['customers', 'Customer identity'],
-  ['chat-api', 'Server chat API'],
-  ['pictures', 'Pictures'],
-  ['customise', 'Customise'],
-  ['api', 'JavaScript API'],
-  ['headless', 'Build your own UI'],
-  ['server', 'Server options'],
-  ['security', 'Security'],
-  ['protocol', 'Protocol'],
-  ['troubleshooting', 'Troubleshooting'],
-];
-
 /** `code` spans inside table text. */
 const inline = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/`([^`]+)`/g, '<code>$1</code>');
 ---
@@ -210,7 +195,8 @@ const inline = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').rep
   eyebrow="Developers"
   heading="Add Truplexy chat to any website"
   lede="A ready-made chat widget, one small route on your server, and you’re live. It works with React, Next.js, Vue, Nuxt, Svelte, Angular, Astro, WordPress and plain HTML. Your chat key never reaches the browser."
-  toc={toc}
+  toc={docToc('web')}
+  doc="web"
 >
   <Fragment slot="hero-actions">
     <Button href={`${SITE.dashboardUrl}/`}>Get a chat key</Button>
@@ -296,7 +282,7 @@ const result = await chat.sendMessage(conversation.id, "Hello");`} />
             <table>
               <thead><tr><th>CSS variable</th><th>Controls</th></tr></thead>
               <tbody>
-                {cssVars.map(([name, what]) => <tr><td><code>{name}</code></td><td>{what}</td></tr>)}
+                {cssVars.map(([name, what]) => <tr><td><code>{name}</code></td><td set:html={inline(what)} /></tr>)}
               </tbody>
             </table>
           </div>

@@ -1,0 +1,40 @@
+---
+import { DOC_ORDER, docEntry, type DocPageId } from '../../data/doc-nav';
+
+/** Previous and next guide, in the sidebar's order. */
+interface Props {
+  current: DocPageId;
+}
+const i = DOC_ORDER.indexOf(Astro.props.current);
+const prev = DOC_ORDER[i - 1];
+const next = DOC_ORDER[i + 1];
+---
+
+<nav class="mt-16 grid gap-3 border-t border-line pt-8 sm:grid-cols-2" aria-label="More guides">
+  {prev && (
+    <a href={docEntry(prev).href} rel="prev" class="pager">
+      <span class="dir">← Previous</span>
+      <span class="name">{docEntry(prev).name}</span>
+    </a>
+  )}
+  {next && (
+    <a href={docEntry(next).href} rel="next" class="pager sm:col-start-2 sm:text-right">
+      <span class="dir">Next →</span>
+      <span class="name">{docEntry(next).name}</span>
+    </a>
+  )}
+</nav>
+
+<style>
+  .pager {
+    display: block;
+    padding: 16px 20px;
+    border-radius: 18px;
+    background: #fff;
+    box-shadow: 0 0 0 1px rgb(40 32 100 / 0.08);
+    transition: box-shadow 0.2s, transform 0.2s;
+  }
+  .pager:hover { box-shadow: 0 0 0 1px rgb(40 32 100 / 0.12), var(--shadow-md); }
+  .dir { display: block; font-size: 0.8125rem; color: var(--color-ink-faint); }
+  .name { display: block; margin-top: 2px; font-weight: 600; color: var(--color-ink); }
+</style>

@@ -1,78 +1,232 @@
 ---
-import Docs from '../../layouts/Docs.astro';
+import Base from '../../layouts/Base.astro';
+import Nav from '../../components/chrome/Nav.astro';
+import Footer from '../../components/chrome/Footer.astro';
+import DocsSearch from '../../components/docs/DocsSearch.astro';
 import Button from '../../components/ui/Button.astro';
 import ChannelIcon from '../../components/ui/ChannelIcon';
 import { SITE } from '../../data/site';
-import { CONNECT_CHANNELS, SOON_CHANNELS, listNames } from '../../data/channels';
-import { DOC_GROUPS, GUIDES, docsHref } from '../../data/setup-guides';
-
-const WEB = { name: 'Website chat SDK', blurb: 'A chat widget for any site, with one route on your server. Every option, event and framework.' };
-const entry = (id: (typeof DOC_GROUPS)[number]['ids'][number]) => (id === 'web' ? WEB : GUIDES[id]);
+import { SOON_CHANNELS, listNames } from '../../data/channels';
+import { DOC_GROUPS } from '../../data/setup-guides';
+import { docEntry, docToc } from '../../data/doc-nav';
 
 const concepts: [term: string, what: string, href: string, link: string][] = [
   ['Chat key', 'The secret your server uses to talk to Truplexy, for channels you run yourself. It can be bound to one channel, and never goes in a browser, app or theme. Connected platforms need none.', '/docs/api#key', 'Issuing a key'],
   ['Channel', 'Where a conversation came from: your website, WhatsApp, a custom platform. Each channel can be switched on or off on its own.', '/docs/api#custom-channel', 'Custom channels'],
   ['Customer', 'One person, matched across channels by their contacts (email, phone number, platform ID), so their history follows them.', '/docs/api#identity', 'Customer identity'],
-  ['Ticket & handoff', 'When a person should help, the conversation becomes a ticket in Tickets with everything said so far. Your team replies from there.', '/docs/api#status', 'Handoff and escalation'],
+  ['Ticket and handoff', 'When a person should help, the conversation becomes a ticket in Tickets with everything said so far. Your team replies from there.', '/docs/api#status', 'Handoff and escalation'],
   ['Webhook', 'A signed event sent to your server when your team replies or a ticket changes, so your integration can deliver it.', '/docs/webhooks', 'Webhooks'],
 ];
 
-const toc = [['quickstart', 'Quickstart'], ['concepts', 'Core concepts'], ...DOC_GROUPS.map((g) => [g.id, g.label] as const)];
+const GROUP_NOTE: Record<string, string> = {
+  website: 'Put the chat on a site or a store you run.',
+  messaging: 'Your server passes messages between the platform and Truplexy.',
+  build: 'Connect anything else your customers write on.',
+};
+// Shown under each guide: where people most often jump to.
+const isStep = (label: string) => /^\d\. |Troubleshooting|WooCommerce|Events|custom channel/.test(label);
 ---
 
-<Docs
+<Base
   title="AI Customer Support Setup Docs | Truplexy"
   description="Set up Truplexy: a quickstart, the core concepts, and setup guides for the website chat SDK, WordPress, Telegram, email, the REST API and webhooks."
   breadcrumbs={[{ name: 'Docs', path: '/docs' }]}
-  eyebrow="Docs"
-  heading="Set up Truplexy"
-  lede="Everything you need to put the assistant in front of your customers: a quickstart, the few ideas every guide relies on, and step-by-step setup for the channels you run yourself."
-  toc={toc}
 >
-  <Fragment slot="hero-actions">
-    <Button href={SITE.signupUrl}>Create an account</Button>
-    <Button href="/docs/web-sdk" variant="ghost" arrow={false}>Website chat SDK</Button>
-  </Fragment>
+  <Nav />
+  <main id="main" class="relative overflow-x-clip">
+    <section class="relative z-[2] isolate bg-paper pb-24 pt-[calc(var(--nav-h)+44px)] sm:pt-[calc(var(--nav-h)+64px)]" aria-labelledby="docs-title">
+      <div class="aura" aria-hidden="true"></div>
+      <div class="hero-foot" aria-hidden="true"></div>
+      <div class="container-t relative z-[1] text-center">
+        <h1 id="docs-title" class="hero-in mx-auto max-w-[860px] bg-[linear-gradient(180deg,#1b1926_0%,#2c2a38_55%,#4a4760_100%)] bg-clip-text pb-[0.08em] text-balance text-[clamp(2.5rem,1.3rem+4vw,4.25rem)] font-semibold leading-[1] tracking-[-0.055em] text-transparent forced-colors:bg-none forced-colors:text-[CanvasText]">
+          Set up AI support on your channels.
+        </h1>
+        <p class="hero-in mx-auto mt-4 max-w-[620px] text-pretty text-[clamp(1rem,0.95rem+0.25vw,1.125rem)] leading-[1.55] text-[#3f3c54]" style="--d:70ms">
+          A quickstart, the few ideas every guide relies on, and step-by-step setup for the channels you run yourself.
+        </p>
+        <div class="hero-in relative z-[3] mt-8" style="--d:140ms"><DocsSearch /></div>
+        <div class="hero-in mt-6 flex flex-wrap justify-center gap-3" style="--d:200ms">
+          <Button href={SITE.signupUrl}>Create an account</Button>
+          <Button href="/docs/web-sdk" variant="ghost" arrow={false}>Website chat SDK</Button>
+        </div>
+      </div>
+    </section>
 
-  <h2 id="quickstart">Quickstart</h2>
-  <ol>
-    <li><a href={SITE.signupUrl}>Create your account</a> and your business. Your first bot is ready to go.</li>
-    <li>Add what the assistant should know under <strong>Knowledge base</strong>: upload files or write articles. Try it in <strong>Playground</strong>.</li>
-    <li>Open <strong>Integrations → Add a channel</strong>. Discord and Shopify connect with one click: sign in to the platform and approve. WhatsApp, Messenger and Instagram go through your own Meta app, with a step-by-step guide.{SOON_CHANNELS.length > 0 && <> {listNames(SOON_CHANNELS)} {SOON_CHANNELS.length > 1 ? 'are' : 'is'} coming soon.</>} <a href="/channels">See every channel →</a></li>
-    <li>For the channels you run yourself, below, issue a chat key there and follow the channel’s guide: the steps on the platform, then a small piece of server code. Keep the key on your server.</li>
-    <li>Escalated conversations land in <strong>Tickets</strong>. Reply there, and the customer gets it on their own channel.</li>
-  </ol>
+    <section id="quickstart" class="bg-ground-white pb-[var(--section-y)] pt-6" aria-labelledby="quickstart-title">
+      <div class="container-t">
+        <div class="grid gap-10 lg:grid-cols-[300px_minmax(0,1fr)] lg:gap-20">
+          <div class="lg:sticky lg:top-[calc(var(--nav-h)+2rem)] lg:self-start">
+            <h2 id="quickstart-title" class="h2">Quickstart</h2>
+            <p class="mt-3 text-ink-muted">From a new account to the first answered customer.</p>
+          </div>
+          <ol class="steps">
+            <li>
+              <h3>Create your account</h3>
+              <p><a href={SITE.signupUrl}>Sign up</a> and add your business. Your first bot is ready to go.</p>
+            </li>
+            <li>
+              <h3>Add what the assistant should know</h3>
+              <p>Under <strong>Knowledge base</strong>, upload files or write articles. Try it in <strong>Playground</strong>.</p>
+            </li>
+            <li>
+              <h3>Connect a channel</h3>
+              <p>Open <strong>Integrations → Add a channel</strong>. Discord and Shopify connect with one click: sign in to the platform and approve. WhatsApp, Messenger and Instagram go through your own Meta app, with a step-by-step guide.{SOON_CHANNELS.length > 0 && <> {listNames(SOON_CHANNELS)} {SOON_CHANNELS.length > 1 ? 'are' : 'is'} coming soon.</>} <a href="/channels">See every channel</a></p>
+            </li>
+            <li>
+              <h3>Or run one yourself</h3>
+              <p>For the channels in the guides below, issue a chat key there and follow the guide: the steps on the platform, then a small piece of server code. Keep the key on your server.</p>
+            </li>
+            <li>
+              <h3>Answer what needs a person</h3>
+              <p>Escalated conversations land in <strong>Tickets</strong>. Reply there, and the customer gets it on their own channel.</p>
+            </li>
+          </ol>
+        </div>
+      </div>
+    </section>
 
-  <h2 id="concepts">Core concepts</h2>
-  <div class="table-wrap wrap-first">
-    <table>
-      <thead><tr><th>Term</th><th>What it means</th></tr></thead>
-      <tbody>
-        {concepts.map(([term, what, href, link]) => (
-          <tr><td><strong>{term}</strong></td><td>{what} <a href={href}>{link} →</a></td></tr>
-        ))}
-      </tbody>
-    </table>
-  </div>
+    <section class="section bg-ground-cream" aria-labelledby="guides-title">
+      <div class="container-t">
+        <h2 id="guides-title" class="h2">Setup guides</h2>
+        <div class="mt-10 grid gap-12">
+          {DOC_GROUPS.map((g) => (
+            <div id={g.id} class="grid scroll-mt-[calc(var(--nav-h)+1.5rem)] gap-5 lg:grid-cols-[300px_minmax(0,1fr)] lg:gap-20">
+              <div>
+                <h3 class="text-[1.125rem] font-semibold">{g.label}</h3>
+                <p class="mt-1.5 max-w-[280px] text-[0.9375rem] leading-relaxed text-ink-muted">{GROUP_NOTE[g.id]}</p>
+              </div>
+              <div class="grid gap-4 md:grid-cols-2">
+                {g.ids.map((id) => {
+                  const doc = docEntry(id);
+                  return (
+                    <div class="guide">
+                      <a href={doc.href} class="top">
+                        <span class="icon" aria-hidden="true"><ChannelIcon id={id} size={20} /></span>
+                        <span class="name">{doc.name}</span>
+                        <span class="blurb">{doc.blurb}</span>
+                      </a>
+                      <ul>
+                        {docToc(id).filter(([, label]) => isStep(label)).slice(0, 5).map(([anchor, label]) => <li><a href={`${doc.href}#${anchor}`}>{label}</a></li>)}
+                      </ul>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
 
-  {DOC_GROUPS.map((g) => (
-    <>
-      <h2 id={g.id}>{g.label}</h2>
-      <ul class="cards">
-        {g.ids.map((id) => (
-          <li>
-            <a href={docsHref(id)} class="card-link">
-              <span class="icon"><ChannelIcon id={id} size={18} /></span>
-              <span>
-                <span class="name">{entry(id).name}</span>
-                <span class="blurb">{entry(id).blurb}</span>
-              </span>
-            </a>
-          </li>
-        ))}
-      </ul>
-    </>
-  ))}
+    <section id="concepts" class="section bg-ground-white" aria-labelledby="concepts-title">
+      <div class="container-t">
+        <div class="grid gap-10 lg:grid-cols-[300px_minmax(0,1fr)] lg:gap-20">
+          <div class="lg:sticky lg:top-[calc(var(--nav-h)+2rem)] lg:self-start">
+            <h2 id="concepts-title" class="h2">Core concepts</h2>
+            <p class="mt-3 text-ink-muted">Five words the guides use, and what each one means.</p>
+          </div>
+          <dl class="divide-y divide-line border-y border-line">
+            {concepts.map(([term, what, href, link]) => (
+              <div class="grid gap-x-8 gap-y-1.5 py-6 sm:grid-cols-[180px_minmax(0,1fr)]">
+                <dt class="font-semibold text-ink">{term}</dt>
+                <dd class="text-[0.975rem] leading-relaxed text-ink-muted">{what} <a href={href} class="font-semibold text-ink underline decoration-line-strong underline-offset-[3px] hover:decoration-current">{link}</a></dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+        <p class="mt-16 text-center text-[0.95rem] text-ink-faint">
+          Want to know what a channel does before setting it up? <a href="/channels" class="font-semibold text-ink hover:underline">See the channels</a>. Stuck? <a href={`mailto:${SITE.email}`} class="font-semibold text-ink hover:underline">Email us</a>.
+        </p>
+      </div>
+    </section>
+  </main>
+  <Footer />
+</Base>
 
-  <p>Want to know what a channel does before setting it up? See the <a href="/channels">channels</a>.</p>
-</Docs>
+<style>
+  .steps { counter-reset: step; }
+  .steps li {
+    position: relative;
+    padding: 0 0 2.25rem 68px;
+    counter-increment: step;
+  }
+  .steps li:last-child { padding-bottom: 0; }
+  .steps li::before {
+    content: counter(step);
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: grid;
+    width: 44px;
+    height: 44px;
+    place-items: center;
+    border-radius: 50%;
+    background:
+      radial-gradient(80% 80% at 10% 0, rgb(120 175 255 / 0.35), transparent),
+      radial-gradient(80% 80% at 100% 0, rgb(255 150 210 / 0.32), transparent),
+      #fff;
+    box-shadow: 0 0 0 1px rgb(40 32 100 / 0.08), var(--shadow-sm);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .steps li:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    top: 54px;
+    bottom: 10px;
+    left: 21.5px;
+    width: 1px;
+    background: var(--color-line-strong);
+  }
+  .steps h3 { padding-top: 8px; font-size: 1.125rem; font-weight: 600; }
+  .steps p { margin-top: 4px; max-width: 640px; color: var(--color-ink-muted); }
+  .steps strong { font-weight: 600; color: var(--color-ink); }
+  .steps a {
+    font-weight: 600;
+    color: var(--color-ink);
+    text-decoration: underline;
+    text-decoration-color: var(--color-line-strong);
+    text-underline-offset: 3px;
+  }
+
+  .guide {
+    display: flex;
+    flex-direction: column;
+    border-radius: 24px;
+    background: #fff;
+    box-shadow: 0 0 0 1px rgb(40 32 100 / 0.07), var(--shadow-sm);
+    transition: box-shadow 0.25s;
+  }
+  .guide:hover { box-shadow: 0 0 0 1px rgb(40 32 100 / 0.1), var(--shadow-md); }
+  .top { display: block; padding: 24px 24px 0; border-radius: 24px; }
+  .icon {
+    display: grid;
+    width: 44px;
+    height: 44px;
+    place-items: center;
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 0 0 1px rgb(40 32 100 / 0.08), var(--shadow-sm);
+  }
+  .name { display: block; margin-top: 16px; font-size: 1.125rem; font-weight: 600; letter-spacing: -0.02em; }
+  .blurb { display: block; margin-top: 4px; font-size: 0.9375rem; line-height: 1.5; color: var(--color-ink-muted); }
+  .guide ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: auto;
+    padding: 20px 24px 24px;
+  }
+  .guide ul a {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: var(--color-surface-2);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--color-ink-muted);
+    transition: background-color 0.15s, color 0.15s;
+  }
+  .guide ul a:hover { background: var(--color-surface-3); color: var(--color-ink); }
+</style>

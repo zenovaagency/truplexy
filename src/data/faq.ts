@@ -24,6 +24,11 @@ export interface Faq {
 
 export const FAQS: Faq[] = [
   {
+    q: 'What is Truplexy?',
+    a: 'Truplexy is an independent AI customer support platform. It puts an AI assistant on every channel a business’s customers use, and gives its team one platform to manage every conversation.',
+    link: { href: '/about', label: 'More about Truplexy' },
+  },
+  {
     q: 'How long does setup take?',
     a: 'Most of setup is connecting your channels and adding your knowledge. Discord and Shopify connect from the dashboard in one click; WhatsApp, Messenger and Instagram connect through your own Meta app with a step-by-step guide, which takes longer; the website chat is a short snippet or a WordPress plugin. How long the rest takes depends on how much knowledge you add, such as help articles, policies and product details.',
     link: { href: '/docs#quickstart', label: 'Read the quickstart' },
@@ -59,7 +64,6 @@ export const FAQS: Faq[] = [
   {
     q: 'Do I need a developer?',
     a: 'Not for most channels. Discord, Shopify, WhatsApp, Messenger, Instagram and the WordPress plugin connect from the dashboard without code on your server. On other websites the chat needs a snippet and one small route on your server, and Telegram and email need a small handler there, so a developer helps with those. The REST API, webhooks and custom tools that let the assistant look things up in your own systems are for developers.',
-    link: { href: '/docs', label: 'See the setup guides' },
     link: { href: '/docs', label: 'Read the documentation' },
   },
 ];
