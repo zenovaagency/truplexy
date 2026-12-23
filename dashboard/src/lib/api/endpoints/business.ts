@@ -1,7 +1,7 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, hasCode } from '@/lib/api/client';
 import { useEffect } from 'react';
-import type { ApiKey, AuditEvent, AutoAssignMode, Availability, Bot, Business, BusinessTypeId, DeletionRequest, Invite, Member, Role, SupportCategory } from '@/lib/api/types';
+import type { AccessPage, ApiKey, AuditEvent, AutoAssignMode, Availability, Bot, Business, BusinessTypeId, DeletionRequest, Invite, Member, Role, SupportCategory } from '@/lib/api/types';
 import { imageForm, refreshImages } from '@/lib/api/endpoints/account';
 import { qk } from '@/lib/query-keys';
 import { useScope } from '@/lib/session/scope-context';
@@ -254,6 +254,17 @@ export function useAudit(enabled = true) {
     queryKey: qk.tenant(scope, 'audit'),
     queryFn: ({ signal }) => api<{ data: AuditEvent[] }>('/audit', { scope, signal }).then((r) => r.data),
     enabled,
+  });
+}
+
+/** Who opened customers' data. `staff` keeps only Truplexy's own staff. */
+export function useAccessLog(staff: boolean) {
+  const scope = useScope();
+  return useInfiniteQuery({
+    queryKey: qk.tenant(scope, 'access-log', staff),
+    queryFn: ({ pageParam, signal }) => api<AccessPage>('/access-log', { scope, signal, query: { staff: staff || undefined, cursor: pageParam } }),
+    initialPageParam: undefined as string | undefined,
+    getNextPageParam: (last) => last.next_cursor,
   });
 }
 

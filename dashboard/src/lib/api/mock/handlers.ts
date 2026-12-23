@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import type {
+  AccessEvent,
   ApiKey,
   DeletionRequest,
   Billing,
@@ -789,6 +790,45 @@ route('DELETE', '/invites/:id', 'members.write', (c) => {
 route('GET', '/audit', 'audit.read', (c) => ({
   data: c.db.audit.filter((a) => a.tenant_id === c.tenant.id).slice(0, 100).map(({ tenant_id: _t, ...a }) => a),
 }));
+
+/**
+ * Who opened customers' data. The demo doesn't track real opens: it shows
+ * each member and one Truplexy admin opening the latest tickets.
+ */
+function accessEvents(db: MockDb): AccessEvent[] {
+  const admin = db.users.find((u) => u.platform_admin);
+  const events = db.tickets.slice(0, 60).flatMap((t, i) => {
+    const members = db.memberships.filter((m) => m.tenant_id === t.tenant_id);
+    const staff = i % 5 === 4 && Boolean(admin);
+    const who = staff ? admin : db.users.find((u) => u.id === members[i % Math.max(members.length, 1)]?.user_id);
+    if (!who) return [];
+    const base = { actor: who.id, actor_email: who.email, staff, tenant_id: t.tenant_id, tenant_name: db.tenants.find((x) => x.id === t.tenant_id)?.name };
+    return [
+      { ...base, action: 'ticket.viewed', target: t.id },
+      { ...base, action: i % 3 ? 'tickets.listed' : 'customers.listed' },
+    ];
+  });
+  return events.map((e, i) => ({ ...e, id: events.length - i, created_at: new Date(db.seededAt - i * 37 * 60_000).toISOString() }));
+}
+
+function accessPage(list: AccessEvent[], query: URLSearchParams) {
+  const before = Number(query.get('cursor') ?? Infinity);
+  const rows = list.filter((e) => e.id < before && (query.get('staff') !== 'true' || e.staff));
+  return { data: rows.slice(0, 50), next_cursor: rows.length > 50 ? String(rows[49]!.id) : undefined };
+}
+
+route('GET', '/access-log', 'audit.read', (c) =>
+  accessPage(
+    accessEvents(c.db)
+      .filter((e) => e.tenant_id === c.tenant.id)
+      .map(({ tenant_id: _t, tenant_name: _n, ...e }) => (e.staff ? { ...e, actor: 'truplexy', actor_email: undefined } : e)),
+    c.query,
+  ),
+);
+
+route('GET', '/platform/access-log', 'platform', ({ db, query }) =>
+  accessPage(accessEvents(db).filter((e) => !query.get('tenant') || e.tenant_id === query.get('tenant')), query),
+);
 
 /* Bots and keys ------------------------------------------------------ */
 
