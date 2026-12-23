@@ -110,6 +110,9 @@ export interface MessageInput {
 }
 /** The limits `PLAN_LIMIT_REACHED` can name in `error.limit`. */
 export type PlanLimit = 'bots' | 'documents_per_bot' | 'members' | 'replies_per_month' | 'tokens_per_month' | 'web_search' | 'image_input';
+type ApiReply = Omit<MessageResult, 'reply'> & { reply?: Message | string | null };
+/** The API answers `reply` as the stored message; callers get its text. */
+const replyText = (r: ApiReply): MessageResult => ({ ...r, reply: typeof r.reply === 'string' ? r.reply : (r.reply?.content ?? null) });
 export interface MessageResult { message: Message; reply: string | null; status: ReplyStatus; sources: Source[]; products?: Product[] }
 export interface TicketInput {
   subject?: string;
@@ -228,7 +231,7 @@ export function createChatClient(options: ChatClientOptions = {}) {
      * and send them with it (check `getAttachmentConfig()` first).
      */
     async sendMessage(id: string, message: string | MessageInput): Promise<MessageResult> {
-      if (typeof message === 'string') return request<MessageResult>('POST', conversation(id, '/messages'), { message });
+      if (typeof message === 'string') return replyText(await request<ApiReply>('POST', conversation(id, '/messages'), { message }));
       const uploaded = await Promise.all(
         (message.images ?? []).map((img, image) => {
           const { data, filename, contentType } = 'data' in (img as object) ? (img as NamedImage) : ({ data: img as ImageSource } as NamedImage);
@@ -236,11 +239,11 @@ export function createChatClient(options: ChatClientOptions = {}) {
         }),
       );
       const attachments = [...(message.attachments ?? []), ...uploaded];
-      return request<MessageResult>(
+      return replyText(await request<ApiReply>(
         'POST', conversation(id, '/messages'),
         { message: message.text ?? '', ...(attachments.length && { attachments }), ...(message.ifTicketClosed && { if_ticket_closed: message.ifTicketClosed }) },
         { signal: message.signal, headers: message.idempotencyKey ? { 'Idempotency-Key': message.idempotencyKey } : undefined },
-      );
+      ));
     },
     /** Image input: the limits for this bot from `GET /profile`. `{ enabled: false }` while the API doesn't serve it. */
     async getAttachmentConfig(): Promise<AttachmentConfig> { return (await request<Profile>('GET', '/profile')).attachments ?? { enabled: false }; },

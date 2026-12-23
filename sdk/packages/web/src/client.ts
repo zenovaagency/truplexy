@@ -301,9 +301,10 @@ export class TruplexyClient {
       const messages = this.state.messages.map((m) =>
         m.id === local.id ? { ...m, id: r.message?.id ?? m.id, createdAt: r.message?.created_at ?? m.createdAt, pending: undefined } : m,
       );
+      const reply = typeof r.reply === 'string' ? r.reply : r.reply?.content;
       // "escalated" (a person has it) and "context" carry no reply.
-      if (r.reply && r.status !== 'escalated' && r.status !== 'context') {
-        messages.push({ id: `local_${++this.seq}`, role: 'assistant', content: r.reply, createdAt: new Date().toISOString(), ...(r.sources?.length && { sources: r.sources }), ...(r.products?.length && { products: r.products }) });
+      if (reply && r.status !== 'escalated' && r.status !== 'context') {
+        messages.push({ id: `local_${++this.seq}`, role: 'assistant', content: reply, createdAt: new Date().toISOString(), ...(r.sources?.length && { sources: r.sources }), ...(r.products?.length && { products: r.products }) });
       }
       this.update({
         messages,

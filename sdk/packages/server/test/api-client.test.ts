@@ -51,7 +51,7 @@ describe('chat API client', () => {
       [() => c.getRealtimeToken('conv_1'), 'POST', '/realtime/token', { conversation_id: 'conv_1' }],
     ];
     for (const [call, method, path, body] of calls) {
-      expect(await call()).toEqual({ id: 'result' });
+      expect(await call()).toEqual(path.endsWith('/messages') ? { id: 'result', reply: null } : { id: 'result' });
       expect(fetch).toHaveBeenLastCalledWith('https://test/v3' + path, {
         method, headers: { Authorization: 'Bearer secret', ...(body !== undefined && { 'Content-Type': 'application/json' }) },
         body: body === undefined ? undefined : JSON.stringify(body),

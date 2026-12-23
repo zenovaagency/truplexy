@@ -172,7 +172,8 @@ export interface WireConversation {
 export interface WireReply {
   session: string;
   message?: { id?: string; created_at?: string };
-  reply: string | null;
+  /** The text, or the message the chat API answers when a route passes it on unchanged. */
+  reply: string | { content: string } | null;
   status: ReplyStatus;
   sources?: Source[];
   products?: Product[];

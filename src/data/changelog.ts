@@ -23,7 +23,8 @@ export const CHANGELOG: ChangeEntry[] = [
       'Customers can send a photo in the chat window, and the assistant looks for that product or something like it.',
       'Import a whole shop from its address: Products → Import → From a store reads up to 1,000 products with their pictures and prices. You review everything before it is saved.',
       'Every business type’s assistant has better instructions, and text in messages, pictures, web pages and tool results is treated as information, never as orders to follow.',
-      'Product cards and photos are in the Shopify app now (1.0.6). On WordPress and other sites they need widget 0.4.19 or later, with the Truplexy Chat plugin 1.0.9 or @truplexy/server 0.4.19.',
+      'Product cards and photos are in the Shopify app now (1.0.6). On WordPress and other sites they need widget 0.4.20 or later, with the Truplexy Chat plugin 1.0.10 or @truplexy/server 0.4.20.',
+      'Fixed: in the website chat, the assistant’s replies were sent but did not appear in the window. Update to the versions above.',
     ],
   },
   {

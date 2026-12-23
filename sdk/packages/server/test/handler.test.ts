@@ -51,7 +51,7 @@ function fakeApi(routes: Record<string, Route>) {
 const post = (body: unknown, headers: Record<string, string> = {}) =>
   new Request('https://shop.test/api/truplexy', { method: 'POST', headers: { 'Content-Type': 'application/json', ...headers }, body: JSON.stringify(body) });
 
-const reply = (status: string, text: string | null) => (): [number, unknown] => [200, { message: { id: 'msg_1', role: 'user' }, reply: text, status, sources: [] }];
+const reply = (status: string, text: string | null) => (): [number, unknown] => [200, { message: { id: 'msg_1', role: 'user' }, reply: text === null ? null : { id: 'msg_2', role: 'assistant', content: text, created_at: '2026-12-23T10:00:00Z' }, status, sources: [] }];
 
 describe('createHandler', () => {
   const base = { chatKey: KEY, apiBase: 'https://api.test/v3', onError: () => {} };
@@ -65,7 +65,7 @@ describe('createHandler', () => {
     const at = '2026-12-23T10:00:00Z';
     const api = fakeApi({
       'POST /conversations': opened(CONV),
-      [`POST /conversations/${CONV}/messages`]: () => [200, { message: { id: 'msg_1' }, reply: 'This one.', status: 'answered', sources: [], products }],
+      [`POST /conversations/${CONV}/messages`]: () => [200, { message: { id: 'msg_1' }, reply: { id: 'msg_2', role: 'assistant', content: 'This one.', created_at: at }, status: 'answered', sources: [], products }],
       [`GET /conversations/${CONV}`]: () => [200, { id: CONV, status: 'open', escalated: false, messages: [
         { id: 'msg_1', role: 'user', content: '', created_at: at, attachments: [{ id: 'att_1', url: 'https://r2.test/a', width: 40, height: 30, size: 9 }] },
         { id: 'msg_2', role: 'assistant', content: 'This one.', created_at: at, products },

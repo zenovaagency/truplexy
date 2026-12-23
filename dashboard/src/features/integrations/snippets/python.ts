@@ -73,7 +73,7 @@ async def ask(thread: str, text: str, customer=None, channel_id=None, attachment
     body = {"message": text[:4000], **({"attachments": attachments} if attachments else {})}
     r = await call(f"/conversations/{conv}/messages", body)
     # "escalated" (a person has it) and "context" have no reply: send nothing.
-    return {"reply": r.get("reply"), "status": r["status"], "conversation_id": conv}
+    return {"reply": (r.get("reply") or {}).get("content"), "status": r["status"], "conversation_id": conv}
 
 
 async def handoff(conversation_id: str) -> dict:
@@ -310,7 +310,7 @@ async def truplexy(request: Request):
                     raise
                 conv, ticket = await start_conversation(body.get("customer"), request)
                 r = await api("POST", f"/conversations/{conv}/messages", {"message": text})
-            return {"session": sign(conv), "message": r["message"], "reply": r["reply"], "status": r["status"], "sources": r.get("sources", []), "products": r.get("products", []), **({"ticket": ticket} if ticket else {})}
+            return {"session": sign(conv), "message": r["message"], "reply": (r["reply"] or {}).get("content"), "status": r["status"], "sources": r.get("sources", []), "products": r.get("products", []), **({"ticket": ticket} if ticket else {})}
         if action == "history":
             if not conv:
                 return {"session": None}
@@ -472,7 +472,7 @@ from truplexy import call, create_conversation
 async def main():
     conv = await create_conversation({"contacts": [{"type": "app", "value": "user-42"}]})
     r = await call(f"/conversations/{conv['id']}/messages", {"message": "Where is my order?"})
-    print(r["status"], r["reply"], r["sources"])
+    print(r["status"], (r["reply"] or {}).get("content"), r["sources"])
 
 asyncio.run(main())`,
       deliver: `# Deliver the reply to the customer's thread on your platform.

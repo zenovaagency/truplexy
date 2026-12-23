@@ -5,7 +5,7 @@
  * Description:       Adds the Truplexy AI support chat to your site. Your chat key stays on the server.
  * Author:            Truplexy
  * Author URI:        https://truplexy.com
- * Version:           1.0.9
+ * Version:           1.0.10
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * License:           MIT
@@ -20,7 +20,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-const TRUPLEXY_CHAT_VERSION = '1.0.9';
+const TRUPLEXY_CHAT_VERSION = '1.0.10';
 const TRUPLEXY_CHAT_CDN = 'https://cdn.jsdelivr.net/npm/@truplexy/web@0/dist/truplexy.min.js';
 
 function truplexy_chat_settings(): array {
@@ -428,7 +428,8 @@ function truplexy_chat_route(WP_REST_Request $request) {
                 return [
                     'session' => truplexy_chat_sign($conv),
                     'message' => $r['message'] ?? null,
-                    'reply'   => $r['reply'] ?? null,
+                    // The API answers the stored message; the widget reads its text.
+                    'reply'   => is_array($r['reply'] ?? null) ? ($r['reply']['content'] ?? null) : ($r['reply'] ?? null),
                     'status'  => $r['status'] ?? 'answered',
                     'sources' => $r['sources'] ?? [],
                 ] + (!empty($r['products']) ? ['products' => $r['products']] : []) + ($ticket ? ['ticket' => $ticket] : []);

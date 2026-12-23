@@ -73,7 +73,8 @@ public static class Truplexy
         var body = new Dictionary<string, object> { ["message"] = text.Length > 4000 ? text[..4000] : text };
         if (attachments is { Length: > 0 }) body["attachments"] = attachments;
         var r = await Call($"/conversations/{id}/messages", body);
-        return new Answer(r.GetProperty("reply").GetString(), r.GetProperty("status").GetString()!, id);
+        var reply = r.GetProperty("reply"); // null for "escalated" and "context"
+        return new Answer(reply.ValueKind == JsonValueKind.Object ? reply.GetProperty("content").GetString() : null, r.GetProperty("status").GetString()!, id);
     }
 
     public static string? ThreadFor(string conversationId) =>
@@ -222,7 +223,7 @@ if (await discord.GetChannelAsync(channelId) is IMessageChannel channel)
       handler: `var conv = await Truplexy.CreateConversation(new { contacts = new[] { new { type = "app", value = "user-42" } } });
 var id = conv.GetProperty("id").GetString();
 var r = await Truplexy.Call($"/conversations/{id}/messages", new { message = "Where is my order?" });
-Console.WriteLine($"{r.GetProperty("status")}: {r.GetProperty("reply")}");`,
+Console.WriteLine($"{r.GetProperty("status")}: {r.GetProperty("reply").GetProperty("content")}");`,
       deliver: `// Deliver the reply to the customer's thread on your platform.
 await Deliver(thread, text, agent);`,
     },

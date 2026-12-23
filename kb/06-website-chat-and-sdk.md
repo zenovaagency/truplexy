@@ -33,7 +33,7 @@ No. The widget sets no cookies. It keeps the visitor's name, email and a signed 
 A closed chat stays readable in the widget for 3 days, with a button to start a new chat. A business can also choose to reject new messages on a closed ticket.
 
 ## Can visitors send pictures in the chat?
-Yes, on every plan. The chat shows a photo button. A visitor can choose, take or paste one photo per message, and the assistant can find that product or read what the picture shows. It needs @truplexy/server and @truplexy/web 0.4.19, the WordPress plugin 1.0.9, or the Shopify app. Routes written in other languages have to add photo support themselves.
+Yes, on every plan. The chat shows a photo button. A visitor can choose, take or paste one photo per message, and the assistant can find that product or read what the picture shows. It needs @truplexy/server and @truplexy/web 0.4.20, the WordPress plugin 1.0.10, or the Shopify app. Routes written in other languages have to add photo support themselves.
 
 ## Who is the "Bubbly" mascot?
 Bubbly is Truplexy's mascot. It is the chat button on truplexy.com and in the widget's default look.

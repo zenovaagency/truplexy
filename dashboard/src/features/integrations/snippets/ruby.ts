@@ -56,7 +56,7 @@ module Truplexy
     id = THREADS[thread] ||= create_conversation(customer, channel_id)["id"]
     r = call("/conversations/#{id}/messages", { message: text[0, 4000] })
     # "escalated" and "context" have no reply: send nothing.
-    { reply: r["reply"], status: r["status"], conversation_id: id }
+    { reply: r.dig("reply", "content"), status: r["status"], conversation_id: id }
   end
 
   def self.thread_for(conversation_id) = THREADS.key(conversation_id)
@@ -118,7 +118,7 @@ end`,
 
 conv = Truplexy.create_conversation({ contacts: [{ type: "app", value: "user-42" }] })
 r = Truplexy.call("/conversations/#{conv["id"]}/messages", { message: "Where is my order?" })
-puts "#{r["status"]}: #{r["reply"]}"`,
+puts "#{r["status"]}: #{r.dig("reply", "content")}"`,
       deliver: `# Deliver the reply to the customer's thread on your platform.
 deliver(thread, text, agent)`,
     },

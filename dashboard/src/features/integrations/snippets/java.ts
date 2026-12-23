@@ -75,7 +75,7 @@ public final class Truplexy {
         }
         var message = text.length() > 4000 ? text.substring(0, 4000) : text;
         var r = call("/conversations/" + id + "/messages", Map.of("message", message));
-        return new Answer(r.path("reply").asText(null), r.get("status").asText(), id);
+        return new Answer(r.path("reply").path("content").asText(null), r.get("status").asText(), id);
     }
 
     public static String threadFor(String conversationId) {
@@ -169,7 +169,7 @@ public class Example {
     public static void main(String[] args) throws Exception {
         var conv = Truplexy.createConversation(Map.of("contacts", java.util.List.of(Map.of("type", "app", "value", "user-42"))), null);
         var r = Truplexy.call("/conversations/" + conv.get("id").asText() + "/messages", Map.of("message", "Where is my order?"));
-        System.out.println(r.get("status").asText() + ": " + r.path("reply").asText());
+        System.out.println(r.get("status").asText() + ": " + r.path("reply").path("content").asText());
     }
 }`,
       deliver: `// Deliver the reply to the customer's thread on your platform.
