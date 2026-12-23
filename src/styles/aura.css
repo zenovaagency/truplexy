@@ -165,7 +165,58 @@
   .btn-hero-2:active,
   .btn-ghost:active { transform: translateY(0) scale(0.985); }
 
-  /* The two CTA styles above are the site's buttons. Small ones keep the
+  /* The same pair on the ink panels: a white capsule lit from above, with the
+     primary's rim, and a frosted one for the second action. */
+  .btn-light,
+  .btn-on-dark {
+    --btn-lift: 0px;
+    height: 40px;
+    padding-inline: 22px;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    letter-spacing: -0.005em;
+    border: 1px solid transparent;
+    transition:
+      transform var(--btn-t-dur, 600ms) var(--btn-t-ease, var(--ease-out-expo)),
+      box-shadow 600ms var(--ease-out-expo);
+  }
+  .btn-light {
+    color: var(--color-ink);
+    background:
+      radial-gradient(120% 150% at 50% 0%, #fff 0%, #f6f4fd 55%, #e4dff6 100%) padding-box,
+      linear-gradient(180deg, #fff, #fff 55%, rgb(255 170 210 / 0.95)) border-box;
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 10px 24px -10px rgb(185 178 230 / 0.45);
+  }
+  .btn-on-dark {
+    color: #fff;
+    border-color: rgb(255 255 255 / 0.2);
+    background: linear-gradient(180deg, rgb(255 255 255 / 0.16), rgb(255 255 255 / 0.06));
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.3);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+  }
+  .btn-light .btn-text,
+  .btn-on-dark .btn-text { transition: none; }
+  @media (hover: hover) and (pointer: fine) {
+    .btn-light:hover {
+      background:
+        linear-gradient(#fff, #fff) padding-box,
+        linear-gradient(180deg, #fff, #fff 55%, rgb(255 170 210 / 0.95)) border-box;
+      box-shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 14px 30px -10px rgb(185 178 230 / 0.7);
+    }
+    .btn-on-dark:hover {
+      border-color: rgb(255 255 255 / 0.32);
+      background: linear-gradient(180deg, rgb(255 255 255 / 0.22), rgb(255 255 255 / 0.1));
+    }
+    .btn-light:hover .btn-text,
+    .btn-on-dark:hover .btn-text { transform: none; }
+  }
+  .btn-light:focus-visible .btn-text,
+  .btn-on-dark:focus-visible .btn-text { transform: none; }
+  .btn-light:active,
+  .btn-on-dark:active { transform: translateY(0) scale(0.985); }
+
+  /* The CTA styles above are the site's buttons. Small ones keep the
      compact size. */
   .btn-sm.btn-primary,
   .btn-sm.btn-ghost {
@@ -179,8 +230,10 @@
     padding-inline: 0;
   }
 
-  /* The hero's pair of buttons, a step up from the site's standard size. */
-  .hero-cta .btn {
+  /* The hero's pair of buttons and the closing one, a step up from the site's
+     standard size. */
+  .hero-cta .btn,
+  .close-cta .btn {
     height: 44px;
     padding-inline: 26px;
     font-size: 0.875rem;

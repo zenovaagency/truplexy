@@ -20,50 +20,36 @@ const core = [
 
 <section id="channels" class="section scroll-mt-[calc(var(--section-y)*-1)] overflow-hidden bg-ground-white" aria-labelledby="channels-title">
   <div class="container-t relative">
-    <div class="grid gap-8 lg:grid-cols-[1.1fr_1fr] lg:items-end">
+    <div class="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
       <div>
         <p class="eyebrow">Channels & platforms</p>
         <h2 id="channels-title" class="h2 mt-5">Meet customers where they already are.</h2>
       </div>
-      <div class="lg:pb-2">
-        <p class="lede">
-          Don’t force customers into a new support experience. Put an AI assistant on every platform they already use, and manage it all from one place.
-        </p>
-        <p class="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-[0.85rem] text-ink-muted" aria-label="Legend">
-          <span class="inline-flex items-center gap-2"><span class="live-dot" aria-hidden="true"></span>Live now ({LIVE_CHANNELS.length})</span>
-          {SOON_CHANNELS.length > 0 && (
-            <span class="inline-flex items-center gap-2"><span class="h-2 w-2 rounded-full border border-dashed border-ink-faint" aria-hidden="true"></span>Coming soon ({SOON_CHANNELS.length})</span>
-          )}
-        </p>
-      </div>
+      <p class="flex flex-none flex-wrap items-center gap-x-5 gap-y-2 text-[0.85rem] text-ink-muted lg:pb-2">
+        <span>Live now ({LIVE_CHANNELS.length})</span>
+        {SOON_CHANNELS.length > 0 && <span>Coming soon ({SOON_CHANNELS.length})</span>}
+      </p>
     </div>
 
-    <!-- Ecosystem -->
-    <div class="relative mt-16" data-eco>
+    <!-- Ecosystem: the lines, then the three columns -->
+    <div class="stage mt-14" data-eco>
       <svg class="pointer-events-none absolute inset-0 hidden h-full w-full lg:block" aria-hidden="true" data-eco-svg></svg>
 
-      <div class="relative grid gap-6 lg:grid-cols-[minmax(0,290px)_minmax(0,1fr)_minmax(0,290px)] lg:gap-0">
+      <div class="relative grid gap-7 lg:grid-cols-[minmax(0,264px)_minmax(0,1fr)_minmax(0,264px)] lg:gap-0 xl:grid-cols-[minmax(0,290px)_minmax(0,1fr)_minmax(0,290px)]">
         <!-- Left: where conversations arrive -->
-        <div class="flex flex-col gap-6">
+        <div class="flex flex-col gap-7">
           {left.map((g) => (
             <div>
-              <h3 class="mono mb-2.5 text-[0.66rem] text-ink-faint">{GROUP_LABEL[g]}</h3>
-              <ul class="flex flex-col gap-1.5">
+              <h3 class="group">{GROUP_LABEL[g]}</h3>
+              <ul class="rows">
                 {channelsIn(g).map((c) => (
-                  <li
-                    data-eco-node="left"
-                    data-status={c.status}
-                    class:list={[
-                      'relative flex items-center gap-2.5 rounded-xl border bg-surface px-3 py-2 text-[0.88rem] font-medium',
-                      c.status === 'live' ? 'border-line text-ink shadow-sm' : 'border-dashed border-line-strong text-ink-muted',
-                    ]}
-                  >
-                    <ChannelIcon id={c.id} size={15} />
+                  <li data-eco-node="left" data-status={c.status} class="row">
+                    <span class="glyph"><ChannelIcon id={c.id} size={16} /></span>
                     <span class="min-w-0 flex-1 truncate">
-                      <a href={channelHref(c.id)} class="after:absolute after:inset-0 after:rounded-xl hover:underline">{c.name}</a>
-                      {c.note && <span class="block truncate text-[0.72rem] font-normal text-ink-faint">{c.note}</span>}
+                      <a href={channelHref(c.id)}>{c.name}</a>
+                      {c.note && <span class="note truncate">{c.note}</span>}
                     </span>
-                    {c.status === 'live' ? <span class="live-dot" role="img" title="Live" aria-label="Live"></span> : <span class="soon-tag">Coming soon</span>}
+                    {c.status !== 'live' && <span class="soon-tag">Coming soon</span>}
                   </li>
                 ))}
               </ul>
@@ -72,17 +58,16 @@ const core = [
         </div>
 
         <!-- Center: the layer -->
-        <div class="flex items-center justify-center py-4 lg:px-10 lg:py-0">
+        <div class="flex items-center justify-center py-6 lg:px-8 lg:py-0 xl:px-10">
           <div class="relative w-full max-w-[300px]" data-eco-hub>
-            <div class="eco-halo absolute -inset-6 rounded-[44px]" aria-hidden="true"></div>
-            <div class="card relative !rounded-[30px] px-6 py-7 text-center !shadow-[var(--shadow-lg)]">
+            <div class="hub">
               <Mark size={76} class="mx-auto text-ink" />
-              <p class="mt-4 text-xl font-bold tracking-tight">Truplexy</p>
+              <p class="mt-4 text-xl font-semibold tracking-tight">Truplexy</p>
               <p class="mt-1 text-[0.85rem] text-ink-muted">One platform</p>
               <ul class="mt-5 flex flex-col gap-1.5 text-left text-[0.8rem]">
                 {['An AI assistant on every channel', 'One inbox for every conversation', 'Your team in control'].map((t) => (
-                  <li class="flex items-center gap-2 rounded-lg bg-surface-2 px-3 py-1.5 text-ink-muted">
-                    <span class="h-1.5 w-1.5 rounded-full" style="background: var(--gradient-brand)" aria-hidden="true"></span>{t}
+                  <li class="flex items-center gap-2.5 rounded-xl bg-surface-2 px-3 py-2 text-ink-muted">
+                    <span class="bead" aria-hidden="true"></span>{t}
                   </li>
                 ))}
               </ul>
@@ -91,16 +76,16 @@ const core = [
         </div>
 
         <!-- Right: what the layer is made of, and what it works with -->
-        <div class="flex flex-col gap-6">
+        <div class="flex flex-col gap-7">
           <div>
-            <h3 class="mono mb-2.5 text-[0.66rem] text-ink-faint">Inside the layer</h3>
-            <ul class="flex flex-col gap-1.5">
+            <h3 class="group">Inside the layer</h3>
+            <ul class="rows">
               {core.map((c) => (
-                <li data-eco-node="right" data-status="core" class="flex items-center gap-3 rounded-xl border border-accent/25 bg-accent-soft px-3 py-2">
-                  <span class="grid h-7 w-7 flex-none place-items-center rounded-lg bg-surface text-accent"><c.icon size={15} strokeWidth={1.9} aria-hidden="true" /></span>
-                  <span class="min-w-0">
-                    <span class="block text-[0.88rem] font-semibold text-ink">{c.name}</span>
-                    <span class="block truncate text-[0.72rem] text-ink-muted">{c.note}</span>
+                <li data-eco-node="right" data-status="core" class="row">
+                  <span class="glyph"><c.icon size={16} strokeWidth={1.9} aria-hidden="true" /></span>
+                  <span class="min-w-0 flex-1">
+                    <span class="block">{c.name}</span>
+                    <span class="note">{c.note}</span>
                   </span>
                 </li>
               ))}
@@ -108,20 +93,13 @@ const core = [
           </div>
           {right.map((g) => (
             <div>
-              <h3 class="mono mb-2.5 text-[0.66rem] text-ink-faint">{GROUP_LABEL[g]}</h3>
-              <ul class="flex flex-col gap-1.5">
+              <h3 class="group">{GROUP_LABEL[g]}</h3>
+              <ul class="rows">
                 {channelsIn(g).map((c) => (
-                  <li
-                    data-eco-node="right"
-                    data-status={c.status}
-                    class:list={[
-                      'relative flex items-center gap-2.5 rounded-xl border bg-surface px-3 py-2 text-[0.88rem] font-medium',
-                      c.status === 'live' ? 'border-line text-ink shadow-sm' : 'border-dashed border-line-strong text-ink-muted',
-                    ]}
-                  >
-                    <ChannelIcon id={c.id} size={15} />
-                    <span class="min-w-0 flex-1 truncate"><a href={channelHref(c.id)} class="after:absolute after:inset-0 after:rounded-xl hover:underline">{c.name}</a></span>
-                    {c.status === 'live' ? <span class="live-dot" role="img" title="Live" aria-label="Live"></span> : <span class="soon-tag">Coming soon</span>}
+                  <li data-eco-node="right" data-status={c.status} class="row">
+                    <span class="glyph"><ChannelIcon id={c.id} size={16} /></span>
+                    <span class="min-w-0 flex-1 truncate"><a href={channelHref(c.id)}>{c.name}</a></span>
+                    {c.status !== 'live' && <span class="soon-tag">Coming soon</span>}
                   </li>
                 ))}
               </ul>
@@ -139,24 +117,78 @@ const core = [
 </section>
 
 <style>
-  .eco-halo {
-    border: 1px dashed var(--color-line-strong);
-    opacity: 0.8;
+  .stage { position: relative; }
+
+  .group { margin-bottom: 10px; padding-left: 4px; font-size: 0.8125rem; font-weight: 500; letter-spacing: -0.005em; color: var(--color-ink-muted); }
+  .rows { display: flex; flex-direction: column; gap: 7px; }
+
+  .row {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    min-height: 46px;
+    padding: 7px 14px 7px 8px;
+    border-radius: 15px;
+    background: rgb(255 255 255 / 0.96);
+    box-shadow: 0 1px 2px rgb(60 40 140 / 0.06), 0 6px 16px rgb(60 40 140 / 0.08);
+    font-size: 0.88rem;
+    font-weight: 600;
+    line-height: 1.35;
+    letter-spacing: -0.01em;
+    color: var(--color-ink);
+    transition: transform 300ms var(--ease-out-expo), box-shadow 300ms var(--ease-out-expo);
+  }
+  .glyph { display: grid; flex: none; width: 32px; height: 32px; place-items: center; border-radius: 10px; background: var(--color-surface-2); }
+  .note { display: block; font-size: 0.72rem; font-weight: 400; letter-spacing: 0; color: var(--color-ink-muted); }
+
+  /* The link covers its row, and so does its focus ring. */
+  .row a::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
+  .row a:focus-visible { outline: none; }
+  .row a:focus-visible::after { border-radius: 15px; outline: 2px solid var(--color-accent); outline-offset: 2px; }
+  @media (hover: hover) and (pointer: fine) {
+    .row:has(a):hover { transform: translateY(-2px); box-shadow: 0 1px 2px rgb(60 40 140 / 0.06), 0 12px 24px -4px rgb(60 40 140 / 0.18); }
   }
 
-  @keyframes halo {
-    to { transform: rotate(360deg); }
+  .row[data-status='core'] { background: #efeafe; }
+  .row[data-status='core'] .glyph { background: #fff; color: var(--color-ai); }
+
+  .row[data-status='soon'] {
+    background: rgb(255 255 255 / 0.5);
+    box-shadow: none;
+    outline: 1px dashed rgb(98 90 150 / 0.35);
+    outline-offset: -1px;
+    font-weight: 500;
+    color: var(--color-ink-muted);
+  }
+  .row[data-status='soon'] .glyph { background: rgb(255 255 255 / 0.6); }
+
+  /* The narrow three-column width: room for "Microsoft Teams" beside its tag. */
+  @media (min-width: 1024px) and (max-width: 1279px) {
+    .row { gap: 8px; padding-right: 10px; }
+    .row .soon-tag { padding-inline: 6px; letter-spacing: 0.03em; }
   }
 
-  :global([data-eco-svg] .flow) {
-    stroke-dasharray: 10 230;
-    animation: flow 3.2s linear infinite;
+  .hub {
+    padding: 28px 22px 22px;
+    border-radius: 30px;
+    background: #fff;
+    box-shadow: 0 0 0 9px rgb(40 32 100 / 0.035), var(--shadow-lg);
+    text-align: center;
   }
+  .bead { flex: none; width: 7px; height: 7px; border-radius: 50%; background: linear-gradient(135deg, #6fb0ff, #a07bff 55%, #f39bd0); }
 
-  @media (prefers-reduced-motion: reduce) {
-    .eco-halo { animation: none; }
-    :global([data-eco-svg] .flow) { display: none; }
+  /* Pulses along the live lines (drawn by the script below). */
+  .stage :global(.flow) { display: none; }
+  @media (prefers-reduced-motion: no-preference) {
+    .stage :global(.flow) {
+      display: inline;
+      stroke-dasharray: 10 230;
+      animation: flow 3.2s linear infinite;
+      animation-play-state: var(--play, running);
+    }
   }
+  .stage[data-play='off'] { --play: paused; }
 </style>
 
 <script>
@@ -205,6 +237,19 @@ const core = [
       const h = rect(hub);
       svg.setAttribute('viewBox', `0 0 ${box.width} ${box.height}`);
 
+      // One gradient a side, from the rows to the hub. In user space: a line that
+      // happens to be straight has no height, and a bounding-box gradient would drop it.
+      const defs = el('defs', {});
+      const gradient = (side: 'left' | 'right', x1: number, x2: number, from: string, to: string) => {
+        const g = el('linearGradient', { id: `eco-${side}`, gradientUnits: 'userSpaceOnUse', x1, x2, y1: 0, y2: 0 });
+        g.append(el('stop', { offset: 0, 'stop-color': from }), el('stop', { offset: 1, 'stop-color': to }));
+        defs.append(g);
+      };
+      const edge = (side: string) => rect(nodes.find((n) => n.dataset.ecoNode === side)!);
+      gradient('left', edge('left').right, h.left, '#4f9bff', '#8a63f5');
+      gradient('right', h.right, edge('right').left, '#8a63f5', '#ee6fb6');
+      svg.append(defs);
+
       (['left', 'right'] as const).forEach((side) => {
         const list = nodes.filter((n) => n.dataset.ecoNode === side);
         list.forEach((n, i) => {
@@ -222,11 +267,11 @@ const core = [
           const active = status === 'live' || status === 'core';
           svg.appendChild(
             el('path', active
-              ? { d, fill: 'none', stroke: 'var(--color-ink)', 'stroke-width': 1.4, opacity: 0.35 }
-              : { d, fill: 'none', stroke: 'var(--color-line-strong)', 'stroke-width': 1.2, 'stroke-dasharray': '3 5' }),
+              ? { d, fill: 'none', stroke: `url(#eco-${side})`, 'stroke-width': 1.5, opacity: 0.5 }
+              : { d, fill: 'none', stroke: '#a7a1c9', 'stroke-width': 1.2, 'stroke-dasharray': '3 5' }),
           );
           if (active) {
-            const pulse = el('path', { d, fill: 'none', stroke: 'var(--color-ink)', 'stroke-width': 2.4, 'stroke-linecap': 'round', class: 'flow' });
+            const pulse = el('path', { d, fill: 'none', stroke: `url(#eco-${side})`, 'stroke-width': 3, 'stroke-linecap': 'round', class: 'flow' });
             (pulse as SVGElement).style.animationDelay = `${(-i * 0.45).toFixed(2)}s`;
             svg.appendChild(pulse);
           }
@@ -242,5 +287,10 @@ const core = [
     new ResizeObserver(schedule).observe(wrap);
     document.fonts?.ready.then(schedule);
     schedule();
+
+    // The motion runs only while the diagram is on screen.
+    new IntersectionObserver(([e]) => {
+      wrap.dataset.play = e.isIntersecting ? 'on' : 'off';
+    }).observe(wrap);
   }
 </script>

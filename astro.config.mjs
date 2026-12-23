@@ -20,7 +20,7 @@ import { SITE } from './src/data/site.ts';
  */
 const PAGE_SOURCES = {
   '/': ['src/pages/index.astro', 'src/components/home', 'src/islands', 'src/data'],
-  '/about': ['src/pages/about.astro', 'src/components/home/WhatIs.astro', 'src/components/home/About.astro', 'src/data/legal.ts', 'src/data/channels.ts', 'src/data/site.ts'],
+  '/about': ['src/pages/about.astro', 'src/components/home/WhatIs.astro', 'src/components/home/About.astro', 'src/components/home/Security.astro', 'src/data/legal.ts', 'src/data/channels.ts', 'src/data/site.ts'],
   '/pricing': ['src/pages/pricing.astro', 'src/components/pricing', 'src/data/pricing.ts', 'src/data/site.ts'],
   '/docs/web-sdk': ['src/pages/docs/web-sdk.astro', 'src/components/docs', 'src/layouts/Docs.astro', 'src/styles/docs.css', 'src/data/doc-nav.ts', 'dashboard/src/features/integrations/snippets/web-sdk.ts'],
   '/docs': ['src/pages/docs/index.astro', 'src/components/docs/DocsSearch.astro', 'src/data/doc-nav.ts', 'src/data/setup-guides.ts', 'src/data/channel-setup.ts'],

@@ -2,12 +2,7 @@
 import { LEGAL } from '../../data/legal';
 import { SITE } from '../../data/site';
 
-/**
- * Who makes Truplexy. Facts only, from legal.ts and site.ts.
- * PLACEHOLDER — `story` below is empty until there's a real founding story
- * (who started it, when and why) to tell in the founders' own words.
- */
-const story: string[] = [];
+/** Who makes Truplexy. Facts only, from legal.ts and site.ts. */
 const facts = [
   { label: 'Made by', value: LEGAL.entity, href: LEGAL.entityUrl },
   { label: 'Based in', value: LEGAL.address },
@@ -25,12 +20,6 @@ const facts = [
           {SITE.name} is built and run by {LEGAL.entity}. We make it for businesses whose customers write in on more than one
           channel, and want fast answers without losing the people who know them best.
         </p>
-        {story.map((p) => <p class="mt-4 max-w-[620px] text-[1rem] leading-relaxed text-ink-muted">{p}</p>)}
-        {import.meta.env.DEV && story.length === 0 && (
-          <p class="mt-4 max-w-[620px] rounded-xl border-2 border-dashed border-line-strong p-4 text-[0.85rem] text-ink-faint">
-            PLACEHOLDER: founding story in the founders’ own words (src/components/home/About.astro).
-          </p>
-        )}
       </div>
 
       <dl class="grid gap-3">

@@ -46,6 +46,50 @@
     color: #fff;
   }
 
+  /* The scrollbar: a slim violet-grey pill floating in a track the colour of
+     the page, violet while it is hovered or dragged. Areas that scroll inside
+     the page get a smaller one. Touch screens and forced colours keep their
+     own. Do not add `scrollbar-color` for every browser: where it is set,
+     Chrome ignores the ::-webkit-scrollbar styles. */
+  @media (pointer: fine) and (forced-colors: none) {
+    ::-webkit-scrollbar {
+      width: 10px;
+      height: 10px;
+    }
+    ::-webkit-scrollbar-track,
+    ::-webkit-scrollbar-corner {
+      background: transparent;
+    }
+    /* The transparent border is the gap around the pill. */
+    ::-webkit-scrollbar-thumb {
+      min-width: 40px;
+      min-height: 40px;
+      border: 2px solid transparent;
+      border-radius: 999px;
+      background: rgb(138 132 168 / 0.7) padding-box;
+    }
+
+    /* The page's own. Chrome takes its style from <body> when that matches. */
+    :is(html, body)::-webkit-scrollbar { width: 14px; }
+    :is(html, body)::-webkit-scrollbar-track { background: var(--color-ground-cream); }
+    :is(html, body)::-webkit-scrollbar-thumb {
+      min-height: 64px;
+      border-width: 3px;
+      background-color: #8a84a8;
+    }
+
+    ::-webkit-scrollbar-thumb:hover,
+    :is(html, body)::-webkit-scrollbar-thumb:hover { background-color: #7a5fd8; }
+    ::-webkit-scrollbar-thumb:active,
+    :is(html, body)::-webkit-scrollbar-thumb:active { background-color: var(--color-ai); }
+
+    /* Firefox has only a colour and a width to set. */
+    @supports not selector(::-webkit-scrollbar) {
+      * { scrollbar-width: thin; scrollbar-color: #8a84a8 transparent; }
+      html { scrollbar-width: auto; scrollbar-color: #8a84a8 var(--color-ground-cream); }
+    }
+  }
+
   :focus-visible {
     outline: 2px solid var(--color-accent);
     outline-offset: 3px;

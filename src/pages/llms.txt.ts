@@ -30,7 +30,7 @@ export const GET: APIRoute = () => {
     '',
     '## Product',
     link('Home', '/', 'What Truplexy is and how it works'),
-    link('About', '/about', 'What Truplexy is, who it is for, what it does and who makes it'),
+    link('About', '/about', 'What Truplexy is, who it is for, what it does, who makes it and how it handles data'),
     link('Pricing', '/pricing', 'Plans and what each includes'),
     link('Channels', '/channels', 'Every channel Truplexy works on'),
     link('Changelog', '/changelog', 'What changed and when'),
