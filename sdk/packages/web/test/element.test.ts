@@ -171,7 +171,8 @@ describe('<truplexy-chat>', () => {
   it('links web results as sources, next to cited documents', async () => {
     const sources = [
       { kind: 'web', title: 'Shipping times', url: 'https://help.example.com/shipping', score: 0.71 },
-      { document_id: 'doc_1', title: 'Returns', section: 'Refunds', url: 'https://shop.test/returns', score: 0.9 },
+      { kind: 'web', title: 'Returns policy | Shop', url: 'https://shop.test/policy', score: 0.7 },
+      { document_id: 'doc_1', title: 'Returns', section: 'Policy › Refunds', url: 'https://shop.test/returns', score: 0.9 },
       { document_id: 'doc_2', title: 'Internal notes', score: 0.8 },
     ];
     vi.stubGlobal('fetch', async (_url: string, init: RequestInit) => {
@@ -183,8 +184,12 @@ describe('<truplexy-chat>', () => {
       const el = mount({ endpoint: '/api/truplexy', details: 'off', showSources: true, storageKey: 'truplexy:sources-test' });
       await el.send('how long is shipping?');
       await tick();
-      const links = [...el.shadowRoot!.querySelectorAll('.sources a')].map((a) => [a.textContent, a.getAttribute('href')]);
-      expect(links).toEqual([['Shipping times', 'https://help.example.com/shipping'], ['Returns · Refunds', 'https://shop.test/returns']]);
+      const links = [...el.shadowRoot!.querySelectorAll('.sources a')].map((a) => [a.textContent, a.getAttribute('aria-label'), a.getAttribute('href')]);
+      expect(links).toEqual([
+        ['Shipping times', 'Shipping times', 'https://help.example.com/shipping'],
+        ['Returns policy', 'Returns policy | Shop', 'https://shop.test/policy'],
+        ['Refunds', 'Returns · Policy › Refunds', 'https://shop.test/returns'],
+      ]);
       el.remove();
     } finally {
       vi.unstubAllGlobals();

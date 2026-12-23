@@ -32,6 +32,7 @@ export const CHANGELOG: ChangeEntry[] = [
     title: 'A new look for the chat window',
     tag: 'Channels',
     items: [
+      'The pages an answer came from are small badges with short names, on one line each (widget 0.4.20, WordPress plugin 1.0.11).',
       'The chat window is now frosted glass with a soft glow, in light and dark. The chat button grows into the window when it opens, and the window shrinks back into it when it closes.',
       'The typing dots grow into the reply and its words fade in. A long reply stays at its first line, so visitors start reading at the top.',
       'The chat button comes in two colours, Dark and Light, under Integrations → Chat widget. If you already picked another colour, your chat keeps it until you choose one of the two.',
