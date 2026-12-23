@@ -52,28 +52,28 @@ export const SOLUTIONS: Record<SolutionId, Solution> = {
   'online-stores': {
     seoTitle: 'AI Customer Support for Online Stores | Truplexy',
     description:
-      'An AI assistant for your Shopify or WooCommerce store: answers shoppers, looks up order status and products, and hands over to your team.',
+      'An AI assistant for your Shopify or WooCommerce store: answers shoppers, suggests products, and hands over to your team when a person should help.',
     name: 'Online stores',
-    blurb: 'Answer shoppers and look up their orders in your Shopify or WooCommerce chat.',
+    blurb: 'Answer shoppers and suggest products in your Shopify or WooCommerce chat.',
     heading: 'AI customer support for your online store',
-    lede: 'Shoppers ask where their order is, what is in stock and how returns work. Truplexy answers in your store’s chat, looks up the order, and brings in your team when a person should help.',
+    lede: 'Shoppers ask where their order is, what is in stock and how returns work. Truplexy answers in your store’s chat, suggests products, looks up orders on WooCommerce (coming soon on Shopify), and brings in your team when a person should help.',
     does: [
       'Adds a chat to every page of your store: install the Truplexy app on Shopify, or the Truplexy Chat plugin on WooCommerce and WordPress.',
-      'Looks up order status for signed-in customers, with the permissions you approve when you connect the store.',
+      'Looks up order status on WooCommerce, with the permissions you approve when you connect the store. Coming soon on Shopify.',
       'Suggests products from your store with picture, price, stock and link, and can search from a photo a shopper sends.',
       'Answers shipping, returns and other policy questions from the articles you add to your knowledge base.',
       'Hands over to your team with the conversation attached, so nobody asks the shopper to repeat themselves.',
     ],
     flow: [
       { label: 'Shopper', title: 'Asks in the store chat', text: 'Where is my order? Is it in stock? Nothing to install on their side.' },
-      { label: 'Truplexy', title: 'Looks up the order', text: 'Reads the order for signed-in customers and answers from your knowledge.' },
-      { label: 'Your team', title: 'Steps in when needed', text: 'Takes over from the inbox with the order and the conversation in front of them.' },
+      { label: 'Truplexy', title: 'Finds the answer', text: 'Answers from your knowledge, suggests products and, on WooCommerce, looks up the order.' },
+      { label: 'Your team', title: 'Steps in when needed', text: 'Takes over from the inbox with the conversation in front of them.' },
     ],
-    flowLabel: 'A shopper asks a question in the chat on your store, Truplexy answers and looks up their order, and your team steps in from the inbox when needed.',
+    flowLabel: 'A shopper asks a question in the chat on your store, Truplexy answers from your knowledge and your store, and your team steps in from the inbox when needed.',
     channels: ['shopify', 'woocommerce', 'wordpress', 'instagram'],
     limits: [
       'The assistant reads orders. It cannot change or cancel them.',
-      'Order lookups work for signed-in customers; guests stay anonymous.',
+      'Order lookups work on WooCommerce today and are coming soon on Shopify.',
       'It is told never to invent prices, features or links, but it can still be wrong, so your team can read and correct any conversation.',
     ],
     faq: [

@@ -29,6 +29,8 @@ export interface Scenario {
   subject?: string;
   /** The page the website chat sits on, as a URL path. */
   page?: string;
+  /** Not available yet on this channel: shown with a "Coming soon" label. */
+  soon?: true;
   /** The help desk's ticket number. */
   ticket?: string;
   lines: DemoLine[];
@@ -329,22 +331,6 @@ export const SCENARIOS: Record<OverviewId, Scenario[]> = {
 
   shopify: [
     {
-      tab: 'Looks up an order',
-      customer: 'James Wong',
-      page: '/products/atlas-jacket',
-      lines: [
-        c('Where is order #4821?'),
-        event('Looked up order #4821'),
-        ai('It left the warehouse this morning and should reach you on Thursday. Want the tracking link?'),
-        c('Yes please.'),
-      ],
-      behind: [
-        { at: 0, title: 'Knows who is asking', text: 'James is signed in to the store.' },
-        { at: 1, title: 'Checks Shopify', text: 'The order number and email have to match, so nobody reads another customer’s order by guessing.' },
-        { at: 2, title: 'Answers with live data', text: 'Fulfillment status and tracking come from the order itself.' },
-      ],
-    },
-    {
       tab: 'Finds a product',
       customer: 'James Wong',
       page: '/products/atlas-jacket',
@@ -365,14 +351,31 @@ export const SCENARIOS: Record<OverviewId, Scenario[]> = {
       page: '/products/atlas-jacket',
       lines: [
         c('Can you change the address on #4821?'),
-        ai('I can look up orders but not change them. I’m passing this to the team now.'),
+        ai('I can’t change orders, so I’m passing this to the team now.'),
         event('Alex has joined and will reply here.'),
         agent(ALEX, 'Hi James, caught it in time. What’s the new address?'),
       ],
       behind: [
-        { at: 1, title: 'Can’t touch the order', text: 'The built-in Shopify tools only read.' },
-        { at: 2, title: 'Opens a ticket', text: 'Alex sees the order number and the chat in Tickets.' },
+        { at: 1, title: 'Can’t touch the order', text: 'It never changes anything in your store.' },
+        { at: 2, title: 'Opens a ticket', text: 'Alex sees the whole chat, order number included, in Tickets.' },
         { at: 3, title: 'Replies in the store chat', text: 'James doesn’t leave the page.' },
+      ],
+    },
+    {
+      tab: 'Looks up an order',
+      soon: true,
+      customer: 'James Wong',
+      page: '/products/atlas-jacket',
+      lines: [
+        c('Where is order #4821?'),
+        event('Looked up order #4821'),
+        ai('It left the warehouse this morning and should reach you on Thursday. Want the tracking link?'),
+        c('Yes please.'),
+      ],
+      behind: [
+        { at: 0, title: 'Knows who is asking', text: 'James is signed in to the store.' },
+        { at: 1, title: 'Checks Shopify', text: 'The order number and email have to match, so nobody reads another customer’s order by guessing.' },
+        { at: 2, title: 'Answers with live data', text: 'Fulfillment status and tracking come from the order itself.' },
       ],
     },
   ],

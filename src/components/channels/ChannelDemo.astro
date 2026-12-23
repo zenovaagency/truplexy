@@ -57,14 +57,14 @@ const many = scenarios.length > 1;
   {many && (
     <div class="demo-tabs" role="tablist" aria-label={`Sample conversations on ${ch.name}`}>
       {scenarios.map((sc, i) => (
-        <button type="button" role="tab" id={`demo-tab-${i}`} aria-controls={`demo-panel-${i}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>{sc.tab}</button>
+        <button type="button" role="tab" id={`demo-tab-${i}`} aria-controls={`demo-panel-${i}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>{sc.tab}{sc.soon && <span class="soon-tag ml-2">Coming soon</span>}</button>
       ))}
     </div>
   )}
 
   {scenarios.map((sc, i) => (
     <div class="scene" data-scene id={`demo-panel-${i}`} role={many ? 'tabpanel' : undefined} aria-labelledby={many ? `demo-tab-${i}` : undefined}>
-      <figure class="stage" aria-label={`Sample conversation on ${ch.name}: ${sc.tab}`}>
+      <figure class="stage" aria-label={`Sample conversation on ${ch.name}: ${sc.tab}${sc.soon ? ' (coming soon)' : ''}`}>
         {s.skin === 'site' && <SiteWidget variant={s.variant} demo={sc} />}
         {s.skin === 'phone' && <PhoneChat variant={s.variant} demo={sc} />}
         {s.skin === 'team' && <TeamChat variant={s.variant} demo={sc} />}
@@ -74,7 +74,7 @@ const many = scenarios.length > 1;
 
       <div class="behind">
         <h3>{sc.tab}</h3>
-        <p class="behind-label">{soon ? <Fragment>How it is planned to work <span class="soon-tag">Coming soon</span></Fragment> : 'What Truplexy does'}</p>
+        <p class="behind-label">{soon || sc.soon ? <Fragment>How it is planned to work <span class="soon-tag">Coming soon</span></Fragment> : 'What Truplexy does'}</p>
         <ol>
           {sc.behind.map((b) => (
             <li data-at={b.at}>

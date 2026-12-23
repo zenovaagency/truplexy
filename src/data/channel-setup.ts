@@ -171,18 +171,17 @@ export const SETUP: Record<LiveChannelId, ChannelSetup> = {
   shopify: {
     question: 'How does an AI chatbot work on a Shopify store?',
     answer:
-      'You install the Truplexy app on your store and turn on the chat in your theme. Shoppers ask in a chat window on every page. The assistant answers from your knowledge base, looks up order status and searches your products. When an order needs changing, it hands the conversation to your team.',
+      'You install the Truplexy app on your store and turn on the chat in your theme. Shoppers ask in a chat window on every page. The assistant answers from your knowledge base and suggests your products. When a person should help, it hands the conversation to your team.',
     effort: 'One click, then one switch in your theme',
     steps: [
       ['Connect your store', 'Open Integrations → Shopify, enter your store’s address and approve the Truplexy app.'],
       ['Turn on the chat', 'Open your theme editor, check that Truplexy chat is on under App embeds, and press Save.'],
-      ['Turn on order lookups', 'Under Tools, switch on order status. It is off until you do. Product suggestions work by themselves.'],
       ['Match your brand', 'Set the title, greeting, colour, picture and position under Integrations → Chat widget.'],
-      ['Ask it about an order', 'Open your store, sign in and ask about an order of your own.'],
+      ['Ask it for a product', 'Open your store and ask for something you sell. Product suggestions work by themselves.'],
     ],
     limits: [
-      'The assistant reads orders. It can’t change, cancel or refund one.',
-      'An order is only shown when the order number and the email on it match.',
+      'Order lookups are coming soon. Until then, order questions go to your team.',
+      'The assistant can’t change, cancel or refund an order.',
       'It answers policy questions from the articles you add, so add your shipping and returns pages first.',
       'You can hide the chat at any time without uninstalling the app.',
     ],

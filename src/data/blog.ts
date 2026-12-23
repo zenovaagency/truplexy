@@ -160,18 +160,19 @@ export const POSTS: Post[] = [
     seoTitle: 'Add AI Support Chat to Your Shopify Store | Truplexy',
     title: 'How to add an AI support chat to your Shopify store',
     description:
-      'Install the Truplexy app, approve order access, turn on order and product lookups, and style the chat. What it can and can’t do for shoppers.',
+      'Install the Truplexy app, turn on the chat in your theme, add your policies and style the window. What it can and can’t do for shoppers.',
     published: '2026-12-09T09:10:00Z',
+    updated: '2026-12-24T00:00:00Z',
     intro:
-      'Truplexy puts a chat on every page of your Shopify storefront. It answers shoppers from your knowledge, looks up their orders and searches your products. When a person should help, your team takes over with the conversation attached. No code is needed.',
+      'Truplexy puts a chat on every page of your Shopify storefront. It answers shoppers from your knowledge and suggests your products. When a person should help, your team takes over with the conversation attached. No code is needed.',
     blocks: [
       {
         h: 'What you get',
         list: [
           'A chat on every storefront page, styled to match your store.',
-          'Order status for signed-in customers, with the permissions you approve when you connect the store.',
           'Product suggestions with picture, price, stock and link.',
           'Handoff to your team with the conversation attached.',
+          'Coming soon: order status in the chat.',
         ],
       },
       {
@@ -180,7 +181,6 @@ export const POSTS: Post[] = [
           'In the Truplexy dashboard, add your shipping and returns policies as articles under Knowledge.',
           'Open Integrations → Shopify and install the Truplexy app on your store. Approve the permissions when Shopify asks.',
           'Turn on the chat in your theme.',
-          'Under Tools, turn on order status. It is off until you do. Product suggestions work by themselves.',
           'Set the chat’s title, greeting, colour, picture and position under Integrations → Chat widget. There are 8 colour presets, or you can use any custom colour.',
           'Test the assistant on the playground, then switch the channel on.',
         ],
@@ -188,8 +188,8 @@ export const POSTS: Post[] = [
       {
         h: 'What it can’t do',
         list: [
-          'The assistant reads orders. It cannot change or cancel them.',
-          'Order lookups work for signed-in customers; guests stay anonymous.',
+          'It cannot look up orders on Shopify yet. That is coming soon; until then, order questions go to your team.',
+          'It cannot change or cancel orders.',
           'It can still be wrong, so your team can read and correct any conversation.',
         ],
       },
@@ -200,7 +200,7 @@ export const POSTS: Post[] = [
     ],
     faq: [
       ['Do I need a developer?', 'Not for the dashboard, Discord, Shopify or WordPress.'],
-      ['Can the assistant see any customer’s order?', 'No. Order lookups work for signed-in customers, with the permissions you approved when you connected the store.'],
+      ['Can the assistant look up orders?', 'Not on Shopify yet. Order lookups are coming soon. Until then, it can hand order questions to your team with the conversation attached.'],
     ],
     related: ['online-stores', 'knowledge-base'],
   },

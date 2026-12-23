@@ -7,7 +7,7 @@ Custom tools let the assistant look things up or act in your own systems. A tool
 A reply can make at most 4 rounds of up to 5 tool calls. Each call has a 10-second timeout.
 
 ## What built-in tools are there?
-Read-only tools for Shopify and WooCommerce: order status and product search. They only appear under Tools when the store is connected. Order status is off until you turn it on. Product suggestions are on by themselves and need no tool.
+Read-only tools for Shopify and WooCommerce: product search on both, and order status on WooCommerce. Order status on Shopify is coming soon. They only appear under Tools when the store is connected. Order status is off until you turn it on. Product suggestions are on by themselves and need no tool.
 
 ## Can the assistant suggest products?
 Yes. When a customer asks for a product, a gift or something within a budget, the assistant searches your connected Shopify or WooCommerce store, Meta catalog, product catalog and website, and suggests up to five products. In the website chat each one is a card with its picture, price, stock and link. Prices and pictures come from your store, not from the AI. You can turn it off under Tools with the "Suggest products" switch.
@@ -37,4 +37,4 @@ Each customer has one history across channels, with multiple contacts such as em
 Properties are custom fields on customers, set under Settings → Properties. A property can be marked sensitive, which hides it from read-only teammates and from the assistant.
 
 ## Can the assistant see order details for anyone who asks?
-No. Order lookups work for signed-in customers, with the permissions you approved when you connected the store.
+No. Order lookups work on WooCommerce for signed-in customers, with the permissions you approved when you connected the store.
