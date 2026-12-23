@@ -92,6 +92,15 @@ const processors: [name: string, role: string, data: string][] = [
     give us access tokens; these are stored encrypted and removed when you disconnect.
   </p>
 
+  <h3>Orders in a connected store</h3>
+  <p>
+    When a customer asks about an order, the assistant looks it up in the business’s connected store with the order
+    number and email address the customer gives, and answers only when both match. We keep a record of the lookup and its
+    result for the business’s history period, and use it only to answer the customer and to show the business what its
+    assistant did. We don’t copy a store’s orders or customer list. When a Shopify store asks us to erase a customer, we
+    delete these records and that customer’s chats in the store’s chat window.
+  </p>
+
   <h3>Usage and technical data</h3>
   <p>
     Token counts, estimated cost, request logs, error logs and IP address and device information that our hosting and
@@ -217,7 +226,9 @@ const processors: [name: string, role: string, data: string][] = [
 
   <h2 id="retention">How long we keep it</h2>
   <ul>
-    <li><strong>Conversation history</strong> is kept for the period of the business’s plan: 90 days on Starter and 1 year on Pro, and 7 days while a business has no plan.</li>
+    <li><strong>Conversation history</strong> is kept for the period of the business’s plan: 90 days on Starter, 1 year on Pro and Enterprise, and 7 days while a business has no plan. The time counts from a chat’s last
+      activity, and the whole chat is then deleted, with its messages, pictures and closed tickets. A chat with an open ticket or request stays until that is closed.
+      After a plan changes or ends, we wait 30 days before the new period applies.</li>
     <li><strong>Sign-up details</strong> (campaign tags, referrer, landing page) are kept with the account and deleted with it. Account milestones are kept for up to 400 days.</li>
     <li><strong>Account data</strong> is kept while the account is open. When a user deletes their account, we anonymise it: the email is replaced and the name removed.</li>
     <li><strong>Deleted businesses</strong> can be restored for 30 days. After that, all of their records, knowledge-base files and search vectors are permanently erased.</li>

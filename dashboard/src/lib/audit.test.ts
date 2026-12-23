@@ -39,6 +39,14 @@ describe('Shopify store activity', () => {
     expect(auditCategory('channel.connect')).toBe('channels');
   });
 
+  it('says what a Shopify erasure request removed, without naming the customer', () => {
+    expect(describeAudit(event('customer.redacted', { type: 'shopify', account: 'acme.myshopify.com', conversations: 2 }))).toEqual({
+      verb: "erased a customer's data at Shopify's request",
+      target: '',
+      extra: ' (2 chats)',
+    });
+  });
+
   it('says why a store was disconnected', () => {
     expect(describeAudit(event('channel.disconnect', { name: 'Acme', reason: 'app/uninstalled' }))).toEqual({
       verb: 'Shopify store disconnected',

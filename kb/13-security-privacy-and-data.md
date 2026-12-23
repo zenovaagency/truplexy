@@ -22,7 +22,7 @@ Yes. Connections use HTTPS, and platform access tokens are stored encrypted.
 Which model is used depends on the business's settings, so the provider can differ. Each provider's own terms govern how long it keeps requests. Truplexy does not train models on your content.
 
 ## How long is conversation history kept?
-Conversation history is kept for the period of the plan: 90 days on Starter, 1 year on Pro, and 7 days while a business has no plan.
+Conversation history is kept for the period of the plan: 90 days on Starter, 1 year on Pro and Enterprise, and 7 days while a business has no plan. The time counts from a chat's last activity, and then the whole chat is deleted. A chat with an open ticket stays until the ticket is closed. After a plan changes or ends, we wait 30 days before the new period applies.
 
 ## What happens when I delete my business?
 A deleted business can be restored for 30 days. After that, all of its records, knowledge-base files and search vectors are permanently erased. Billing and tax records are kept as long as the law requires.

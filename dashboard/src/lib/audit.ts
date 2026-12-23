@@ -54,6 +54,7 @@ const VERB: Record<string, string> = {
   'channel.connect_started': 'started connecting a Shopify store',
   'channel.connect': 'connected a Shopify store',
   'channel.disconnect': 'Shopify store disconnected',
+  'customer.redacted': "erased a customer's data at Shopify's request",
   'channel_type.create': 'added channel type',
   'channel_type.update': 'changed channel type',
   // Events recorded before the API settled on the names above.
@@ -89,7 +90,7 @@ const VERB: Record<string, string> = {
 /** "changed the role of", plus the target when the sentence needs one. */
 export function describeAudit(e: AuditEvent, nameOf?: (userId: string) => string | undefined) {
   const verb = VERB[e.action] ?? humanize(e.action).toLowerCase();
-  const selfContained = /business$|left the business|joined the business|accepted an invitation|the webhook|secret$|the plan|plan limits|the balance|extra tokens|details$|deletion request$|shopify store|store disconnected$/i.test(verb);
+  const selfContained = /business$|left the business|joined the business|accepted an invitation|the webhook|secret$|the plan|plan limits|the balance|extra tokens|details$|deletion request$|shopify store|shopify's request|store disconnected$/i.test(verb);
   const d = e.details ?? {};
   let extra = '';
   if (e.action === 'member.role_changed' && d.from && d.to) extra = ` from ${d.from} to ${d.to}`;
@@ -101,6 +102,7 @@ export function describeAudit(e: AuditEvent, nameOf?: (userId: string) => string
     const parts = [typeof d.name === 'string' && d.name, e.action === 'channel.disconnect' && why].filter(Boolean);
     if (parts.length) extra = ` (${parts.join(': ')})`;
   }
+  if (e.action === 'customer.redacted' && typeof d.conversations === 'number') extra = ` (${d.conversations} ${d.conversations === 1 ? 'chat' : 'chats'})`;
   if ((e.action === 'billing.credit' || e.action === 'billing.debit') && typeof d.amount === 'number') extra = ` by ${formatCurrency(Math.abs(d.amount))}`;
   const label = (typeof d.email === 'string' && d.email) || (typeof d.name === 'string' && d.name) || nameOf?.(e.target) || e.target;
   return { verb, target: selfContained ? '' : label, extra };
