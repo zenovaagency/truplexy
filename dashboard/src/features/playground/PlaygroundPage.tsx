@@ -18,6 +18,7 @@ import { useScopeCtx } from '@/lib/session/scope-context';
 import { Badge, Button, Card, CodeBlock, DescList, EmptyState, ErrorState, Page, PageHeader, Skeleton, Switch, Tip, useConfirm } from '@/components/ui';
 import { ReplyStatusBadge } from '@/components/domain/badges';
 import { LocalImages, MessageImages } from '@/components/domain/MessageImages';
+import { ProductCards } from '@/components/domain/ProductCards';
 import { AttachButton, PictureHint, PictureTray, usePictureInput } from '@/components/domain/PictureComposer';
 import { useBotDraft } from '@/features/llm/draft';
 import { AssistantAvatar } from '@/components/layout/Brand';
@@ -74,6 +75,8 @@ export default function PlaygroundPage() {
     // The model, temperature and passages per message are the platform's; only its admins could set them.
     rag_enabled: true,
     tools_enabled: b.toolsEnabled || undefined,
+    // Sent only when it was turned off: an older API refuses fields it doesn't know.
+    ...(b.productSuggestions === false && { product_suggestions: false }),
     tools: b.toolsEnabled ? (b.tools ?? []) : undefined,
     debug: debug || undefined,
     ...extra,
@@ -87,7 +90,7 @@ export default function PlaygroundPage() {
       if (resend) {
         if (msgs.at(-1)?.role === 'assistant') msgs = msgs.slice(0, -1);
       } else if (r.user_message) msgs.push(r.user_message);
-      if (r.reply) msgs.push({ ...r.reply, tool_calls: r.reply.tool_calls ?? r.tool_calls, sources: r.reply.sources ?? r.sources });
+      if (r.reply) msgs.push({ ...r.reply, tool_calls: r.reply.tool_calls ?? r.tool_calls, sources: r.reply.sources ?? r.sources, products: r.reply.products ?? r.products });
       return { ...base, id: r.conversation_id ?? base.id, messages: msgs };
     });
 
@@ -170,13 +173,13 @@ export default function PlaygroundPage() {
     <Page>
       <PageHeader
         title="Playground"
-        description={`Chat with ${bot.name} as a customer would, using the tools you've chosen, including changes you haven't saved. Real model and tool calls are made.`}
+        description="Uses your unsaved changes, and makes real model and tool calls."
       />
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_320px]">
         <Card flush className="flex h-[min(760px,calc(100dvh-220px))] min-h-[520px] flex-col overflow-hidden" bodyClassName="flex min-h-0 flex-col">
           <div className="relative flex min-h-0 flex-1 flex-col" {...pic.dropProps}>
           {pic.dragging && (
-            <div className="pointer-events-none absolute inset-0 z-10 grid place-items-center border-2 border-dashed border-accent bg-accent-soft/80 text-sm font-semibold text-accent">
+            <div className="pointer-events-none absolute inset-0 z-10 grid place-items-center border-2 border-dashed border-brand bg-accent-soft/80 text-sm font-semibold text-accent">
               <span className="inline-flex items-center gap-2">
                 <ImagePlus className="size-5" aria-hidden /> Drop pictures to attach
               </span>
@@ -213,7 +216,7 @@ export default function PlaygroundPage() {
                 action={
                   <div className="flex max-w-md flex-wrap justify-center gap-2">
                     {SUGGESTIONS.map((s) => (
-                      <button key={s} type="button" onClick={() => void send(s)} className="chip border border-line bg-surface text-ink-muted transition-colors hover:border-accent hover:text-accent">
+                      <button key={s} type="button" onClick={() => void send(s)} className="chip border border-line bg-surface text-ink-muted transition-colors hover:border-brand hover:text-violet-ink">
                         {s}
                       </button>
                     ))}
@@ -282,7 +285,7 @@ export default function PlaygroundPage() {
               }}
               onPaste={pic.onPaste}
               rows={1}
-              placeholder="Message as a customer…  (Shift + Enter for a new line)"
+              placeholder="Message as a customer… (Shift + Enter for a new line)"
               className="input max-h-40 min-h-[42px] flex-1 resize-none py-2.5"
               aria-label="Message"
             />
@@ -327,7 +330,7 @@ function RunError({ error, onRetry }: { error: unknown; onRetry: () => void }) {
     <div className="self-start rounded-[14px] border border-danger/30 bg-danger-soft px-4 py-3 text-[0.8125rem]">
       <p className="font-semibold text-danger">{d.title}</p>
       {d.detail && <p className="text-ink-muted">{d.detail}</p>}
-      {d.requestId && <p className="mt-1 font-mono text-[0.68rem] text-ink-faint">Request {d.requestId}</p>}
+      {d.requestId && <p className="mt-1 text-[0.68rem] text-ink-faint">Request {d.requestId}</p>}
       {retryable && (
         <Button size="xs" className="mt-2" leading={<RefreshCw />} onClick={onRetry}>
           Try again
@@ -354,9 +357,10 @@ function Bubble({ m, last, onResend, busy, refresher }: { m: PlaygroundMessage; 
   return (
     <div className="flex flex-col items-start gap-1.5">
       <div className="bubble bubble-bot">{m.content || <span className="italic text-ink-faint">No reply: a person has the conversation.</span>}</div>
+      <ProductCards products={m.products} />
       <div className="flex flex-wrap items-center gap-1.5 px-1 text-[0.7rem] text-ink-faint">
         {m.status && <ReplyStatusBadge status={m.status} />}
-        {seesTokens && m.model && <span className="font-mono">{m.model.split('/').pop()}</span>}
+        {seesTokens && m.model && <span className="">{m.model.split('/').pop()}</span>}
         {seesTokens && m.usage && (
           <span>
             · {formatNumber(m.usage.total_tokens)} tokens · {formatCurrency(m.usage.cost)}
@@ -366,7 +370,7 @@ function Bubble({ m, last, onResend, busy, refresher }: { m: PlaygroundMessage; 
         {hasDetails && (
           <button type="button" onClick={() => setOpen((o) => !o)} className="inline-flex items-center gap-0.5 font-semibold text-accent [@media(pointer:coarse)]:min-h-0" aria-expanded={open}>
             {m.sources?.length ? `${m.sources.length} sources` : ''}
-            {m.sources?.length && m.tool_calls?.length ? ' · ' : ''}
+            {m.sources?.length && m.tool_calls?.length ? '· ' : ''}
             {m.tool_calls?.length ? `${m.tool_calls.length} tool calls` : ''}
             <ChevronDown className={cn('size-3 transition-transform', open && 'rotate-180')} />
           </button>
@@ -386,7 +390,7 @@ function Bubble({ m, last, onResend, busy, refresher }: { m: PlaygroundMessage; 
                 href={s.url}
                 target="_blank"
                 rel="noreferrer"
-                className="flex items-center gap-2 rounded-[10px] border border-line bg-surface px-3 py-2 text-xs hover:border-line-strong"
+                className="flex items-center gap-2 rounded-[10px] border border-line bg-surface px-3 py-2 text-xs hover:border-brand/40"
               >
                 <Globe className="size-3.5 shrink-0 text-accent" />
                 <span className="truncate font-semibold text-ink">{s.title || s.url}</span>
@@ -406,11 +410,11 @@ function Bubble({ m, last, onResend, busy, refresher }: { m: PlaygroundMessage; 
             <div key={i} className="grid gap-1.5 rounded-[10px] border border-line bg-surface px-3 py-2 text-xs">
               <div className="flex items-center gap-2">
                 <Wrench className="size-3.5 text-accent" />
-                <span className="font-mono font-semibold text-ink">{t.name}</span>
-                <Badge tone={t.status === 'ok' ? 'live' : 'danger'} className="px-1.5 py-0">{t.status}</Badge>
+                <span className="font-semibold text-ink">{t.name}</span>
+                <Badge tone={t.status === 'ok' ? 'live' : 'danger'} dot>{t.status}</Badge>
                 <span className="ml-auto text-ink-faint">{formatMs(t.latency_ms)}</span>
               </div>
-              <pre className="overflow-x-auto whitespace-pre-wrap rounded-[8px] bg-surface-2 p-2 font-mono text-[0.68rem] text-ink-muted">
+              <pre className="overflow-x-auto whitespace-pre-wrap rounded-[8px] bg-surface-2 p-2 text-[0.68rem] text-ink-muted">
                 {JSON.stringify(t.arguments)} → {t.output.slice(0, 600)}
               </pre>
             </div>

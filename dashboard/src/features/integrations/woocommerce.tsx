@@ -116,7 +116,7 @@ export function WooCommerceConnectButton({
               onBlur={() => setTouched(true)}
               placeholder="shop.example.com"
               aria-label="Your store"
-              className="font-mono text-xs"
+              className="text-xs"
             />
           </Field>
         </form>

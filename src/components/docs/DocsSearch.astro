@@ -1,0 +1,185 @@
+---
+import { DOC_ORDER, docEntry, docToc } from '../../data/doc-nav';
+import { channel, isConnect } from '../../data/channels';
+import { LIVE_IDS, SETUP } from '../../data/channel-setup';
+import { GUIDES } from '../../data/setup-guides';
+
+/**
+ * Find a guide, a section or a known problem. The index is built from the
+ * guides themselves and searched in the browser; nothing is sent anywhere.
+ * Without JavaScript the box stays hidden and the lists below it do the job.
+ */
+const plain = (s: string) => s.replace(/`/g, '');
+const index = DOC_ORDER.flatMap((id) => {
+  const { name, blurb, href } = docEntry(id);
+  const problems = id === 'web' ? [] : GUIDES[id].troubleshooting.map(([problem, fix]) => ({ t: plain(problem), p: `${name} · Troubleshooting`, h: `${href}#troubleshooting`, k: plain(fix) }));
+  return [
+    { t: name, p: blurb, h: href, k: 'guide setup' },
+    ...docToc(id).map(([anchor, label]) => ({ t: label.replace(/^\d+\. /, ''), p: name, h: `${href}#${anchor}`, k: '' })),
+    ...problems,
+  ];
+});
+// Channels connected from the dashboard have their steps on the channel page.
+for (const id of LIVE_IDS.filter(isConnect)) {
+  const { name } = channel(id);
+  index.push({ t: name, p: SETUP[id].effort, h: `/channels/${id}#setup`, k: 'connect setup steps' });
+  for (const [title, text] of SETUP[id].steps) index.push({ t: title, p: `${name} · Setup`, h: `/channels/${id}#setup`, k: plain(text) });
+}
+---
+
+<div class="docs-search" data-docs-search hidden>
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+  <input type="search" placeholder="Search guides, sections and errors" aria-label="Search the documentation" autocomplete="off" spellcheck="false" />
+  <kbd aria-hidden="true">/</kbd>
+  <ul hidden></ul>
+  <p class="sr-only" role="status"></p>
+</div>
+<script type="application/json" id="docs-index" is:inline set:html={JSON.stringify(index).replace(/</g, '\\u003c')} />
+
+<style>
+  .docs-search {
+    position: relative;
+    max-width: 560px;
+    margin-inline: auto;
+    color: var(--color-ink-faint);
+    text-align: left;
+  }
+  .docs-search[hidden] { display: none; }
+  /* Above the input: its backdrop filter makes it a layer of its own. */
+  .docs-search > svg { position: absolute; z-index: 1; top: 19px; left: 20px; pointer-events: none; }
+  input {
+    width: 100%;
+    height: 56px;
+    padding: 0 56px 0 50px;
+    border: 1px solid var(--glass-edge);
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.72);
+    box-shadow: 0 0 0 1px rgb(40 32 100 / 0.07), var(--shadow-md);
+    -webkit-backdrop-filter: blur(18px) saturate(1.5);
+    backdrop-filter: blur(18px) saturate(1.5);
+    font: inherit;
+    font-size: 1rem;
+    color: var(--color-ink);
+  }
+  input::placeholder { color: var(--color-ink-faint); opacity: 1; }
+  input::-webkit-search-cancel-button { display: none; }
+  input:focus-visible { outline: 2px solid var(--color-ink); outline-offset: 2px; border-radius: 999px; }
+  kbd {
+    position: absolute;
+    z-index: 1;
+    top: 16px;
+    right: 18px;
+    width: 24px;
+    height: 24px;
+    border-radius: 8px;
+    background: rgb(30 20 70 / 0.07);
+    font: 600 0.75rem/24px var(--font-sans);
+    text-align: center;
+  }
+  ul {
+    position: absolute;
+    top: calc(100% + 10px);
+    left: 0;
+    right: 0;
+    z-index: 20;
+    max-height: 380px;
+    overflow-y: auto;
+    padding: 8px;
+    border-radius: 24px;
+    background: #fff;
+    box-shadow: 0 0 0 1px rgb(40 32 100 / 0.08), var(--shadow-lg);
+  }
+  ul :global(a) {
+    display: block;
+    padding: 10px 14px;
+    border-radius: 16px;
+    color: var(--color-ink);
+  }
+  ul :global(a:hover),
+  ul :global(a:focus-visible) { background: var(--color-surface-2); outline-offset: -2px; border-radius: 16px; }
+  ul :global(b) { display: block; font-size: 0.9375rem; font-weight: 600; line-height: 1.35; }
+  ul :global(small) { display: block; margin-top: 1px; font-size: 0.8125rem; line-height: 1.4; color: var(--color-ink-faint); }
+  ul :global(li.none) { padding: 12px 14px; font-size: 0.9375rem; }
+  @media (pointer: coarse) { kbd { display: none; } }
+</style>
+
+<script>
+  interface Row { t: string; p: string; h: string; k: string }
+  const root = document.querySelector<HTMLElement>('[data-docs-search]');
+  if (root) {
+    const rows: Row[] = JSON.parse(document.getElementById('docs-index')!.textContent!);
+    const input = root.querySelector('input')!;
+    const list = root.querySelector('ul')!;
+    const status = root.querySelector<HTMLElement>('[role=status]')!;
+    root.hidden = false;
+
+    const show = () => {
+      const words = input.value.toLowerCase().split(/\s+/).filter(Boolean);
+      list.replaceChildren();
+      list.hidden = !words.length;
+      status.textContent = '';
+      if (!words.length) return;
+      // Every word must match; a match in the title counts for more than one in the text around it.
+      const found = rows
+        .map((r) => {
+          const title = r.t.toLowerCase();
+          const rest = `${r.p} ${r.k}`.toLowerCase();
+          if (!words.every((w) => title.includes(w) || rest.includes(w))) return { r, score: 0 };
+          return { r, score: words.reduce((n, w) => n + (title.startsWith(w) ? 4 : title.includes(w) ? 3 : 1), 0) };
+        })
+        .filter((f) => f.score)
+        .sort((a, b) => b.score - a.score)
+        .slice(0, 8);
+      status.textContent = found.length === 1 ? '1 result' : `${found.length} results`;
+      for (const { r } of found) {
+        const li = document.createElement('li');
+        const a = document.createElement('a');
+        const title = document.createElement('b');
+        const where = document.createElement('small');
+        a.href = r.h;
+        title.textContent = r.t;
+        where.textContent = r.p;
+        a.append(title, where);
+        li.append(a);
+        list.append(li);
+      }
+      if (!found.length) {
+        const li = document.createElement('li');
+        li.className = 'none';
+        li.textContent = 'Nothing matches. Try a channel name or an error code.';
+        list.append(li);
+      }
+    };
+
+    input.addEventListener('input', show);
+    input.addEventListener('focus', show);
+    root.addEventListener('focusout', (e) => {
+      if (!root.contains(e.relatedTarget as Node | null)) list.hidden = true;
+    });
+    // Pressing the mouse on a result must not blur the box first (Safari doesn't focus links), or the list would close under it.
+    list.addEventListener('mousedown', (e) => e.preventDefault());
+    root.addEventListener('keydown', (e) => {
+      const links = [...list.querySelectorAll('a')];
+      const at = links.indexOf(document.activeElement as HTMLAnchorElement);
+      if (e.key === 'Escape') {
+        input.value = '';
+        show();
+        input.focus();
+      } else if (e.key === 'ArrowDown' && links.length) {
+        e.preventDefault();
+        links[Math.min(at + 1, links.length - 1)].focus();
+      } else if (e.key === 'ArrowUp' && at >= 0) {
+        e.preventDefault();
+        (at === 0 ? input : links[at - 1]).focus();
+      } else if (e.key === 'Enter' && document.activeElement === input && links.length) {
+        links[0].click();
+      }
+    });
+    addEventListener('keydown', (e) => {
+      const el = e.target as HTMLElement;
+      if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey || el.closest('input, textarea, select, [contenteditable], truplexy-chat')) return;
+      e.preventDefault();
+      input.focus();
+    });
+  }
+</script>

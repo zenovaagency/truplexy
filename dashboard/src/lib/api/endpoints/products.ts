@@ -1,6 +1,6 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '@/lib/api/client';
-import type { ImportCommit, ImportCommitResult, Product, ProductImport, ProductImportUpload, ProductInput, ProductList, ProductStatus } from '@/lib/api/types';
+import type { ImportCommit, ImportCommitResult, MetaCatalog, Product, ProductImport, ProductImportUpload, ProductInput, ProductList, ProductStatus } from '@/lib/api/types';
 import { qk } from '@/lib/query-keys';
 import { useScope } from '@/lib/session/scope-context';
 import { putObject } from '@/lib/upload';
@@ -85,16 +85,26 @@ export function useImports(enabled = true) {
   });
 }
 
-export function useImport(id: string | undefined) {
+/** An import. With `drive`, a store still being read is read further, step by step, while this is shown. */
+export function useImport(id: string | undefined, drive = false) {
   const scope = useScope();
+  const qc = useQueryClient();
+  const key = qk.bot(scope, 'products', 'import', id);
   return useQuery({
-    queryKey: qk.bot(scope, 'products', 'import', id),
-    queryFn: ({ signal }) => api<ProductImport>(`/products/imports/${id}`, { scope, signal }),
+    queryKey: key,
+    queryFn: ({ signal }) => {
+      // A whole store is read in steps, each asked for: the page that shows it moves it along.
+      const last = qc.getQueryData<ProductImport>(key);
+      return drive && last && readingStore(last) ? api<ProductImport>(`/products/imports/${id}/process`, { method: 'POST', scope, signal }) : api<ProductImport>(`/products/imports/${id}`, { scope, signal });
+    },
     enabled: Boolean(id),
     // A file still uploading or being read is checked again.
-    refetchInterval: (q) => (q.state.data?.status === 'processing' ? 3000 : false),
+    refetchInterval: (q) => (q.state.data?.status !== 'processing' ? false : drive && readingStore(q.state.data) ? 800 : 3000),
+    refetchIntervalInBackground: true,
   });
 }
+
+export const readingStore = (i: ProductImport) => i.status === 'processing' && i.method === 'store';
 
 export type ImportStep = 'uploading' | 'reading';
 
@@ -120,6 +130,16 @@ export function useImportPage() {
   const invalidate = useInvalidateProducts();
   return useMutation({
     mutationFn: (url: string) => api<ProductImport>('/products/imports', { method: 'POST', body: { source: 'url', url }, scope }),
+    onSettled: invalidate,
+  });
+}
+
+/** Starts reading every product of a store. Large ones answer `processing`: the review page reads on from there. */
+export function useImportStore() {
+  const scope = useScope();
+  const invalidate = useInvalidateProducts();
+  return useMutation({
+    mutationFn: (url: string) => api<ProductImport>('/products/imports', { method: 'POST', body: { source: 'store', url }, scope }),
     onSettled: invalidate,
   });
 }
@@ -150,5 +170,40 @@ export function useDeleteImport() {
     mutationFn: (id: string) => api<void>(`/products/imports/${id}`, { method: 'DELETE', scope }),
     onSuccess: invalidate,
     meta: { success: 'Import discarded' },
+  });
+}
+
+/* Meta catalog --------------------------------------------------------- */
+
+export function useMetaCatalog() {
+  const scope = useScope();
+  return useQuery({
+    queryKey: qk.bot(scope, 'meta-catalog'),
+    queryFn: ({ signal }) => api<MetaCatalog>('/products/meta-catalog', { scope, signal }),
+    staleTime: 60_000,
+    retry: false,
+    // A server without it: the card stays hidden.
+    meta: { silent: true },
+  });
+}
+
+export function useConnectMetaCatalog() {
+  const scope = useScope();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (body: { catalog_id: string; access_token: string; app_secret?: string }) => api<MetaCatalog>('/products/meta-catalog', { method: 'PUT', body, scope }),
+    onSuccess: (m) => qc.setQueryData(qk.bot(scope, 'meta-catalog'), m),
+    // The dialog shows its own errors.
+    meta: { silent: true },
+  });
+}
+
+export function useDisconnectMetaCatalog() {
+  const scope = useScope();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: () => api<void>('/products/meta-catalog', { method: 'DELETE', scope }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: qk.bot(scope, 'meta-catalog') }),
+    meta: { success: 'Catalog disconnected' },
   });
 }

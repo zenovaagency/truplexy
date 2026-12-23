@@ -55,6 +55,34 @@ describe('TruplexyClient', () => {
     client.destroy();
   });
 
+  it('sends a photo, keeps it on screen through a sync and out of the store, and keeps products from the server', async () => {
+    const photo = 'data:image/jpeg;base64,QUJD';
+    const products = [{ name: 'Mug', price: '9.00' }];
+    const { transport, calls } = fake({
+      message: () => ({ session: 'S1', message: { id: 'm1' }, reply: 'A mug.', status: 'answered', products }),
+      history: () => ({ session: 'S1', conversation: { status: 'open', escalated: false, messages: [msg('m1', 'user', '', { pictures: [{ url: 'https://r2.test/signed' }] }), msg('m2', 'assistant', 'A mug.', { products })] } }),
+      live: () => ({}),
+    });
+    const saved = new Map<string, string>();
+    vi.stubGlobal('localStorage', { getItem: (k: string) => saved.get(k) ?? null, setItem: (k: string, v: string) => saved.set(k, v), removeItem: (k: string) => saved.delete(k) });
+    const client = new TruplexyClient({ transport, details: 'off', storageKey: 'photo' });
+    await client.start();
+    await client.send('', photo);
+    expect(calls.find((c) => c.action === 'message')!.body).toMatchObject({ text: '', image: 'QUJD' });
+    expect(client.getState().messages[1]!.products).toEqual(products);
+    await client.sync();
+    expect(client.getState().messages[0]!.pictures).toEqual([{ url: photo }]);
+    expect(client.getState().messages[1]!.products).toEqual(products);
+    expect(saved.get('photo')).not.toContain('QUJD');
+    client.destroy();
+    // On the next page the server's link takes its place.
+    const next = new TruplexyClient({ transport, details: 'off', storageKey: 'photo' });
+    await next.start();
+    expect(next.getState().messages[0]!.pictures).toEqual([{ url: 'https://r2.test/signed' }]);
+    next.destroy();
+    vi.unstubAllGlobals();
+  });
+
   it('surfaces live service errors and only uses configuration failures for polling fallback', async () => {
     for (const code of ['REALTIME_NOT_CONFIGURED', 'CHANNEL_DISABLED', 'NOT_CONFIGURED']) {
       const { transport } = fake({

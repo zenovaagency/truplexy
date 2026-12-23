@@ -26,8 +26,11 @@ export const GET: APIRoute = () => {
     `${SITE.name} is an independent AI customer support platform from ${LEGAL.entity}. It is not Perplexity AI and is not affiliated with Perplexity. ` +
       `Plans: ${plans}, plus Enterprise on request; Starter and Pro start with a ${TRIAL_DAYS}-day free trial.`,
     '',
+    `The channel and setup documentation in one file: ${new URL('/llms-full.txt', SITE.url).href}`,
+    '',
     '## Product',
     link('Home', '/', 'What Truplexy is and how it works'),
+    link('About', '/about', 'What Truplexy is, who it is for, what it does and who makes it'),
     link('Pricing', '/pricing', 'Plans and what each includes'),
     link('Channels', '/channels', 'Every channel Truplexy works on'),
     link('Changelog', '/changelog', 'What changed and when'),

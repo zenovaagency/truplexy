@@ -38,17 +38,35 @@ export function EscalatedBadge({ ticket, detailed, className }: { ticket: Ticket
   const state = ticketEscalation(ticket);
   if (!state) return null;
   return (
-    <Badge tone={state === 'was' ? 'neutral' : 'danger'} title={`${ESCALATION_TEXT[state]}. ${ESCALATION_HINT[state]}`} className={cn('px-1.5 py-px text-[0.68rem]', className)}>
+    <Badge tone={state === 'was' ? 'neutral' : 'danger'} glyph="person" title={`${ESCALATION_TEXT[state]}. ${ESCALATION_HINT[state]}`} className={className}>
       {detailed ? ESCALATION_TEXT[state] : 'Escalated'}
     </Badge>
   );
 }
+
+/** The same, as plain text for a list row, where a pill would be too much. */
+export function EscalatedText({ ticket, className }: { ticket: Ticket; className?: string }) {
+  const state = ticketEscalation(ticket);
+  if (!state) return null;
+  return (
+    <span title={`${ESCALATION_TEXT[state]}. ${ESCALATION_HINT[state]}`} className={cn(state === 'was' ? 'text-ink-faint' : 'font-medium text-danger', className)}>
+      {state === 'was' ? ESCALATION_TEXT.was : 'Escalated'}
+    </span>
+  );
+}
+
+/** Where a ticket's conversation took place, when it has no channel to name. */
+export const sourceLabel = (ticket: Pick<Ticket, 'channel'>) =>
+  !ticket.channel ? 'Dashboard' : ticket.channel === 'api' ? 'Chat API' : ticket.channel === 'playground' ? 'Playground' : ticket.channel;
 
 /** Members who can be assigned tickets (agent and above). */
 export function useAssignees() {
   const members = useMembers();
   return useMemo(() => (members.data ?? []).filter((m) => canBeAssigned(m.role)), [members.data]);
 }
+
+/** What the picker searches a member by, and its key for the highlighted row. */
+const itemValue = (m: { name: string; email: string }) => `${m.name} ${m.email}`;
 
 /** Searchable assignee picker. */
 export function AssigneePicker({
@@ -66,6 +84,7 @@ export function AssigneePicker({
 }) {
   const [open, setOpen] = useState(false);
   const assignees = useAssignees();
+  const current = assignees.find((m) => m.user_id === value);
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger
@@ -75,14 +94,18 @@ export function AssigneePicker({
           className,
         )}
       >
-        {value ? <Avatar name={name} size={20} /> : <UserRound className="size-4 text-ink-faint" />}
+        {value ? <Avatar name={name} src={current?.avatar_url} size={20} /> : <UserRound className="size-4 text-ink-faint" />}
         <span className={cn('flex-1 truncate', !value && 'text-ink-faint')}>{value ? (name ?? 'Assigned') : 'Unassigned'}</span>
         {!disabled && <ChevronDown className="size-4 text-ink-faint" />}
       </PopoverTrigger>
       <PopoverContent className="w-64 p-0">
-        <Command className="[&_[cmdk-item]]:flex [&_[cmdk-item]]:h-9 [&_[cmdk-item]]:cursor-pointer [&_[cmdk-item]]:items-center [&_[cmdk-item]]:gap-2.5 [&_[cmdk-item]]:rounded-[9px] [&_[cmdk-item]]:px-2.5 [&_[cmdk-item]]:text-[0.8125rem] [&_[cmdk-item][data-selected=true]]:bg-surface-2">
+        {/* Opens on whoever has the ticket, so Enter doesn't unassign it. */}
+        <Command
+          defaultValue={current && itemValue(current)}
+          className="[&_[cmdk-item]]:flex [&_[cmdk-item]]:min-h-9 [&_[cmdk-item]]:cursor-pointer [&_[cmdk-item]]:items-center [&_[cmdk-item]]:gap-2.5 [&_[cmdk-item]]:rounded-[9px] [&_[cmdk-item]]:px-2.5 [&_[cmdk-item]]:text-[0.8125rem] [&_[cmdk-item][data-selected=true]]:bg-hover"
+        >
           <Command.Input placeholder="Assign to…" className="h-10 w-full border-b border-line bg-transparent px-3 text-[0.8125rem] outline-none placeholder:text-ink-faint" />
-          <Command.List className="max-h-64 overflow-y-auto p-1.5">
+          <Command.List className="max-h-72 overflow-y-auto p-1.5">
             <Command.Empty className="py-6 text-center text-xs text-ink-faint">No one matches.</Command.Empty>
             <Command.Item
               value="unassigned"
@@ -93,26 +116,27 @@ export function AssigneePicker({
             >
               <UserX className="size-4 text-ink-faint" />
               <span className="flex-1">Unassigned</span>
-              {!value && <Check className="size-4 text-accent" />}
+              {!value && <Check className="size-4 text-brand" />}
             </Command.Item>
             {assignees.map((m) => (
               <Command.Item
                 key={m.user_id}
-                value={`${m.name} ${m.email}`}
+                value={itemValue(m)}
+                className="py-1.5"
                 onSelect={() => {
                   onChange(m.user_id);
                   setOpen(false);
                 }}
               >
-                <Avatar name={m.name} email={m.email} size={22} />
-                <span className="grid min-w-0 flex-1">
-                  <span className="flex items-center gap-1.5 truncate font-medium text-ink">
-                    {m.availability && <StatusDot member={m} />}
-                    {m.name}
-                  </span>
+                <span className="relative flex shrink-0">
+                  <Avatar name={m.name} email={m.email} src={m.avatar_url} size={28} />
+                  {m.availability && <StatusDot member={m} still className="absolute -bottom-0.5 -right-0.5 ring-2 ring-surface" />}
+                </span>
+                <span className="grid min-w-0 flex-1 leading-snug">
+                  <span className="truncate font-medium text-ink">{m.name}</span>
                   <span className="truncate text-[0.7rem] text-ink-faint">{m.email}</span>
                 </span>
-                {value === m.user_id && <Check className="size-4 text-accent" />}
+                {value === m.user_id && <Check className="size-4 shrink-0 text-brand" />}
               </Command.Item>
             ))}
           </Command.List>

@@ -1,4 +1,4 @@
-import type {
+import type { MetaCatalog,
   ApiKey,
   AuditEvent,
   BillingAddon,
@@ -218,6 +218,8 @@ export interface MockDb {
   properties: MockProperty[];
   products: MockProduct[];
   productImports: MockImport[];
+  /** By tenant/bot. */
+  metaCatalogs?: Record<string, MetaCatalog>;
   queryTypes: MockQueryType[];
   queries: MockQuery[];
 }

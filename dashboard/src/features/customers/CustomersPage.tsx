@@ -68,7 +68,7 @@ const splitFilter = (f: string) => {
 import { CustomerQueries } from '@/features/queries/CustomerQueries';
 
 export default function CustomersPage() {
-  const { can, bot, href } = useScopeCtx();
+  const { can, href } = useScopeCtx();
   const writable = can('customers.write');
   const [search, setSearch] = useState('');
   const q = useDebounce(search.trim(), 300);
@@ -177,7 +177,6 @@ export default function CustomersPage() {
     <Page>
       <PageHeader
         title="Customers"
-        description={`The people ${bot.name} talks to. A chat started from your website or app is linked to the customer who gave their name and email, so every ticket shows who it is from.`}
         actions={
           writable && (
             <Button variant="accent" size="sm" leading={<Plus />} onClick={() => setEdit('new')}>
@@ -270,18 +269,20 @@ export default function CustomersPage() {
 /** One picker over every choice and yes/no property: "Loyalty tier: Gold". */
 function PropertyFilter({ defs, value, onChange }: { defs: PropertyDefinition[]; value: string; onChange: (v: string) => void }) {
   return (
-    <Select className="w-auto max-w-[220px]" value={value} onChange={(e) => onChange(e.target.value)} aria-label="Filter by property">
-      <option value="">All customers</option>
-      {defs.map((d) => (
-        <optgroup key={d.key} label={d.label}>
-          {(d.type === 'boolean' ? [{ value: 'true', label: 'Yes' }, { value: 'false', label: 'No' }] : d.options).map((o) => (
-            <option key={o.value} value={`${d.key}=${o.value}`}>
-              {d.label}: {o.label}
-            </option>
-          ))}
-        </optgroup>
-      ))}
-    </Select>
+    <Select
+      className="w-auto max-w-[220px]"
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
+      aria-label="Filter by property"
+      placeholder="All customers"
+      options={defs.map((d) => ({
+        label: d.label,
+        options: (d.type === 'boolean' ? [{ value: 'true', label: 'Yes' }, { value: 'false', label: 'No' }] : d.options).map((o) => ({
+          value: `${d.key}=${o.value}`,
+          label: `${d.label}: ${o.label}`,
+        })),
+      }))}
+    />
   );
 }
 
@@ -382,7 +383,7 @@ function CustomerDetailSheet({
                         {k.value}
                       </a>
                     ) : (
-                      <span className="min-w-0 flex-1 truncate font-mono text-xs">{k.value}</span>
+                      <span className="min-w-0 flex-1 truncate text-xs">{k.value}</span>
                     )}
                     {k.label && <span className="shrink-0 text-xs text-ink-faint">{k.label}</span>}
                     {k.primary && c.contacts.filter((x) => x.type === k.type).length > 1 && (
@@ -411,7 +412,7 @@ function CustomerDetailSheet({
           {metadata && (
             <section className="grid gap-2">
               <p className="mono text-ink-faint">Details from your platform</p>
-              <pre className="overflow-x-auto rounded-[12px] border border-line bg-surface-2/60 p-3 font-mono text-xs text-ink-muted">{metadata}</pre>
+              <pre className="overflow-x-auto rounded-[12px] border border-line bg-surface-2/60 p-3 text-xs text-ink-muted">{metadata}</pre>
             </section>
           )}
           <section className="grid gap-2">
@@ -429,7 +430,7 @@ function CustomerDetailSheet({
               <ul className="divide-y divide-line rounded-[12px] border border-line">
                 {c.recent_tickets.map((t) => (
                   <li key={t.id}>
-                    <Link to={href(`tickets/${t.id}`)} className="flex items-center gap-3 px-3 py-2.5 text-[0.8125rem] hover:bg-surface-2/60">
+                    <Link to={href(`tickets/${t.id}`)} className="flex items-center gap-3 px-3 py-2.5 text-[0.8125rem] hover:bg-hover">
                       <Inbox className="size-4 shrink-0 text-ink-faint" />
                       <span className="min-w-0 flex-1 truncate font-medium text-ink">{t.subject}</span>
                       <TicketStatusBadge status={t.status} />
@@ -660,7 +661,7 @@ function CustomerFormSheet({ customer, defs, onClose }: { customer: Customer | '
           hint="A JSON object about them, up to 4 KB, such as their plan. Saving replaces what is stored."
           error={metadata === undefined ? 'Must be a JSON object of up to 4 KB.' : undefined}
         >
-          <Textarea rows={5} value={f.metadata} onChange={(e) => set('metadata', e.target.value)} className="font-mono text-xs" spellCheck={false} placeholder={'{ "plan": "pro" }'} />
+          <Textarea rows={5} value={f.metadata} onChange={(e) => set('metadata', e.target.value)} className="text-xs" spellCheck={false} placeholder={'{ "plan": "pro" }'} />
         </Field>
         <button type="submit" hidden />
       </form>

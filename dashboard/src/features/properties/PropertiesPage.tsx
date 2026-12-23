@@ -52,7 +52,7 @@ export default function PropertiesPage() {
   const entity = (ENTITIES as string[]).includes(params.get('entity') ?? '') ? (params.get('entity') as PropertyEntity) : ENTITIES[0]!;
   const probe = useProperties(entity);
 
-  const header = <PageHeader title="Properties" description={`The fields ${bot.name} keeps on its customers${products ? ' and products' : ''}.`} />;
+  const header = <PageHeader title="Properties" />;
 
   if (probe.isError && isRouteMissing(probe.error)) {
     return (
@@ -443,7 +443,7 @@ function PresetsDialog({ entity, existing, onClose }: { entity: PropertyEntity; 
       ) : (
         <ul className="grid gap-1">
           {offered.map((p) => (
-            <li key={p.key} className="flex items-start justify-between gap-3 rounded-[10px] px-2 py-2 hover:bg-surface-2">
+            <li key={p.key} className="flex items-start justify-between gap-3 rounded-[10px] px-2 py-2 hover:bg-hover">
               <Checkbox
                 checked={picked.includes(p.key)}
                 onChange={() => toggle(p)}

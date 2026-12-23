@@ -1,0 +1,23 @@
+---
+/**
+ * Questions as native <details>, so they open without JavaScript and every
+ * answer is in the HTML. The same pairs go into the page's FAQPage JSON-LD
+ * (faqPage in lib/schema.ts), so the two always match.
+ */
+interface Props {
+  faq: readonly (readonly [question: string, answer: string])[];
+}
+const { faq } = Astro.props;
+---
+
+<div class="divide-y divide-line border-y border-line">
+  {faq.map(([q, a], i) => (
+    <details class="group/faq" open={i === 0}>
+      <summary class="flex min-h-[44px] cursor-pointer list-none items-center justify-between gap-6 py-5 text-left text-[1.0625rem] font-semibold tracking-tight text-ink [&::-webkit-details-marker]:hidden">
+        <h3>{q}</h3>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="flex-none text-ink-faint transition-transform duration-200 group-open/faq:rotate-180" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+      </summary>
+      <p class="pb-6 pr-10 text-[0.975rem] leading-relaxed text-ink-muted">{a}</p>
+    </details>
+  ))}
+</div>

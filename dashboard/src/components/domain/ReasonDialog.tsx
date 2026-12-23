@@ -92,7 +92,7 @@ export function ReasonDialog({
           <Field
             label={
               <>
-                Type <span className="font-mono font-semibold text-ink">{typeToConfirm}</span> to confirm
+                Type <span className="font-semibold text-ink">{typeToConfirm}</span> to confirm
               </>
             }
           >

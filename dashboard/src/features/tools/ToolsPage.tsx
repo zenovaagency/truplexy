@@ -51,7 +51,7 @@ const METHOD_TONE: Record<HttpMethod, string> = {
 };
 
 function MethodTag({ m }: { m: HttpMethod }) {
-  return <span className={cn('rounded-[6px] px-1.5 py-0.5 font-mono text-[0.65rem] font-bold', METHOD_TONE[m])}>{m}</span>;
+  return <span className={cn('rounded-[6px] px-1.5 py-0.5 text-[0.65rem] font-bold', METHOD_TONE[m])}>{m}</span>;
 }
 
 function AccessBadge({ tool }: { tool: Tool }) {
@@ -140,9 +140,9 @@ export default function ToolsPage() {
           </span>
           <span className="grid min-w-0 gap-0.5">
             <span className="flex flex-wrap items-center gap-1.5">
-              <span className="font-mono text-[0.8125rem] font-bold text-ink">{t.name}</span>
+              <span className="text-[0.8125rem] font-bold text-ink">{t.name}</span>
               <BuiltInBadge tool={t} />
-              {!t.available && <Badge tone="danger">Unavailable</Badge>}
+              {!t.available && <Badge tone="danger" dot>Unavailable</Badge>}
             </span>
             <span className="line-clamp-1 max-w-[52ch] text-xs text-ink-faint">{t.available ? t.description : <UnavailableReason tool={t} />}</span>
           </span>
@@ -159,7 +159,7 @@ export default function ToolsPage() {
         ) : (
           <span className="flex min-w-0 max-w-[280px] items-center gap-1.5" title={t.api.url}>
             <MethodTag m={t.api.method} />
-            <span className="truncate font-mono text-xs text-ink-faint">{t.api.url}</span>
+            <span className="truncate text-xs text-ink-faint">{t.api.url}</span>
           </span>
         ),
     },
@@ -189,7 +189,6 @@ export default function ToolsPage() {
     <Page>
       <PageHeader
         title="Tools"
-        description={`Let ${bot.name} look things up or take actions through your own HTTPS APIs, such as an order lookup or a returns endpoint.`}
         actions={
           writable && (
             <Button variant="accent" leading={<Plus />} onClick={() => setEditing('new')}>
@@ -207,7 +206,7 @@ export default function ToolsPage() {
         </Callout>
       )}
 
-      <Card flush title="Tool library" description="Shared by every bot in this business. Each bot picks the ones it may call, above. Select a tool to see its details.">
+      <Card flush title="Tool library" description="Shared by every bot in this business.">
         {tools.isPending ? (
           <SkeletonRows rows={3} className="p-4" />
         ) : tools.isError ? (
@@ -230,15 +229,15 @@ export default function ToolsPage() {
               <div className={cn('flex items-start gap-3', !t.available && 'opacity-60')}>
                 <div className="grid min-w-0 flex-1 gap-1.5">
                   <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="font-mono text-[0.8125rem] font-bold text-ink">{t.name}</span>
+                    <span className="text-[0.8125rem] font-bold text-ink">{t.name}</span>
                     <BuiltInBadge tool={t} />
                     <AccessBadge tool={t} />
-                    {!t.available && <Badge tone="danger">Unavailable</Badge>}
+                    {!t.available && <Badge tone="danger" dot>Unavailable</Badge>}
                   </div>
                   {!t.built_in && (
                     <p className="flex min-w-0 items-center gap-1.5 text-xs text-ink-faint">
                       <MethodTag m={t.api.method} />
-                      <span className="truncate font-mono">{t.api.url}</span>
+                      <span className="truncate">{t.api.url}</span>
                     </p>
                   )}
                   <p className="line-clamp-2 text-xs text-ink-muted">{t.available ? t.description : <UnavailableReason tool={t} />}</p>
@@ -301,7 +300,7 @@ function ToolViewer({
     <Sheet
       open={Boolean(tool)}
       onOpenChange={(o) => !o && onClose()}
-      title={tool ? <span className="font-mono">{tool.name}</span> : 'Tool'}
+      title={tool ? <span className="">{tool.name}</span> : 'Tool'}
       description={tool && (tool.built_in ? "Built in: it can't be changed or deleted." : `Updated ${formatRelative(tool.api.updated_at)}`)}
       footer={
         writable &&
@@ -330,7 +329,7 @@ function ToolViewer({
           <div className="flex flex-wrap items-center gap-1.5">
             <BuiltInBadge tool={tool} />
             <AccessBadge tool={tool} />
-            {!tool.available && <Badge tone="danger">Unavailable</Badge>}
+            {!tool.available && <Badge tone="danger" dot>Unavailable</Badge>}
           </div>
           {!tool.available && tool.unavailable_reason && (
             <Callout
@@ -374,8 +373,8 @@ function ToolViewer({
                 {props.map(([k, s]) => (
                   <li key={k} className="grid gap-1 px-3 py-2.5">
                     <div className="flex flex-wrap items-center gap-1.5">
-                      <code className="font-mono text-xs font-semibold text-ink">{k}</code>
-                      <span className="font-mono text-[0.68rem] text-ink-faint">{typeLabel(s)}</span>
+                      <code className="text-xs font-semibold text-ink">{k}</code>
+                      <span className="text-[0.68rem] text-ink-faint">{typeLabel(s)}</span>
                       {tool.parameters.required?.includes(k) && <Badge tone="outline" className="px-1.5 py-0 text-[0.65rem]">Required</Badge>}
                     </div>
                     {s.description && <p className="text-xs text-ink-muted">{s.description}</p>}
@@ -383,7 +382,7 @@ function ToolViewer({
                       <p className="flex flex-wrap items-center gap-1 text-xs text-ink-faint">
                         One of:
                         {s.enum.map((v) => (
-                          <code key={String(v)} className="rounded-[5px] bg-surface-2 px-1.5 py-0.5 font-mono text-[0.68rem] text-ink-muted">
+                          <code key={String(v)} className="rounded-[5px] bg-surface-2 px-1.5 py-0.5 text-[0.68rem] text-ink-muted">
                             {String(v)}
                           </code>
                         ))}
@@ -546,7 +545,7 @@ function ToolEditor({ tool, onClose }: { tool: Tool | 'new' | null; onClose: () 
       <div className="grid gap-5">
         {error && <Callout tone="danger" icon={<AlertTriangle />} title="The tool wasn't saved">{error}</Callout>}
         <Field label="Name" hint="Lowercase letters, digits and underscores, starting with a letter. The model sees this name." error={reserved ? 'Names starting with shopify_ are kept for the built-in Shopify tools. Pick another name.' : name && !nameOk ? 'Use a-z, 0-9 and _ only, starting with a letter.' : undefined}>
-          <Input value={name} onChange={(e) => setName(e.target.value.toLowerCase().slice(0, 64))} placeholder="lookup_order" className="font-mono" />
+          <Input value={name} onChange={(e) => setName(e.target.value.toLowerCase().slice(0, 64))} placeholder="lookup_order" className="" />
         </Field>
         <Field label="When should the assistant use it?" hint="Describe what it does and when to call it. This is the model's only guide." aside={`${description.length}/1000`}>
           <Textarea rows={3} value={description} onChange={(e) => setDescription(e.target.value.slice(0, 1000))} placeholder="Look up an order's status and tracking link by its order number. Use when a customer asks where their order is." />
@@ -556,7 +555,7 @@ function ToolEditor({ tool, onClose }: { tool: Tool | 'new' | null; onClose: () 
             <Select value={method} onChange={(e) => setMethod(e.target.value as HttpMethod)} options={METHODS.map((m) => ({ value: m, label: m }))} />
           </Field>
           <Field label="URL" error={url.length > 8 && !urlOk ? 'Enter an https:// URL.' : undefined}>
-            <Input value={url} onChange={(e) => setUrl(e.target.value.trim())} className="font-mono text-xs" placeholder="https://api.example.com/orders/{order_id}" />
+            <Input value={url} onChange={(e) => setUrl(e.target.value.trim())} className="text-xs" placeholder="https://api.example.com/orders/{order_id}" />
           </Field>
         </div>
         <Field
@@ -595,7 +594,7 @@ function ToolEditor({ tool, onClose }: { tool: Tool | 'new' | null; onClose: () 
               )}
             </div>
           ) : (
-            <Textarea rows={12} value={schema} onChange={(e) => (setSchema(e.target.value), setModeError(null))} className="font-mono text-xs" spellCheck={false} />
+            <Textarea rows={12} value={schema} onChange={(e) => (setSchema(e.target.value), setModeError(null))} className="text-xs" spellCheck={false} />
           )}
         </Field>
         <Switch
@@ -669,7 +668,7 @@ function ToolTester({ tool, onClose }: { tool: Tool | null; onClose: () => void 
           )}
           {props.length ? (
             props.map(([k, s]) => (
-              <Field key={k} label={<span className="font-mono">{k}</span>} optional={!tool.parameters.required?.includes(k)} hint={s.description}>
+              <Field key={k} label={<span className="">{k}</span>} optional={!tool.parameters.required?.includes(k)} hint={s.description}>
                 {s.enum ? (
                   <Select value={args[k] ?? ''} placeholder="Choose…" onChange={(e) => setArgs({ ...args, [k]: e.target.value })} options={s.enum.map((v) => ({ value: String(v), label: String(v) }))} />
                 ) : s.type === 'boolean' ? (
@@ -698,7 +697,7 @@ function ToolTester({ tool, onClose }: { tool: Tool | null; onClose: () => void 
                 <span className="ml-auto text-xs text-ink-faint">{formatMs(result.latency_ms)}</span>
               </div>
               <p className="text-xs text-ink-faint">What the model would receive:</p>
-              <pre className="max-h-80 overflow-auto whitespace-pre-wrap rounded-[12px] border border-line bg-surface-2 p-3 font-mono text-xs text-ink">{result.output || '(empty)'}</pre>
+              <pre className="max-h-80 overflow-auto whitespace-pre-wrap rounded-[12px] border border-line bg-surface-2 p-3 text-xs text-ink">{result.output || '(empty)'}</pre>
             </div>
           )}
         </div>

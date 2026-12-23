@@ -34,7 +34,7 @@ const faqSchema = {
   heading={c.heading}
   lede={c.lede}
   toc={toc}
-  schema={[techArticle(c.heading, `/compare/${id}`), faqSchema]}
+  schema={[techArticle(c.heading, `/compare/${id}`, c.description), faqSchema]}
 >
   <Fragment slot="hero-actions">
     <Button href={SITE.signupUrl}>Start free trial</Button>

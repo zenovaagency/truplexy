@@ -119,7 +119,7 @@ export function PerformanceView({ q }: { q: UseQueryResult<PerformanceStats> }) 
           }
         >
           {failed.detail}
-          {failed.requestId && <span className="block font-mono text-xs">Request {failed.requestId}</span>}
+          {failed.requestId && <span className="block text-xs">Request {failed.requestId}</span>}
         </Callout>
       )}
 

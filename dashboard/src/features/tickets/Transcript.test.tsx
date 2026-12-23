@@ -122,6 +122,31 @@ describe('the ticket transcript', () => {
   });
 });
 
+describe('messages in a row', () => {
+  const metas = (c: HTMLElement) => (c.textContent!.match(/Customer · /g) ?? []).length;
+  const at = (min: number) => new Date(Date.UTC(2026, 9, 19, 10, min)).toISOString();
+
+  it('share one name and time', async () => {
+    const { container } = await render(ticket([0, 1, 2].map((n) => message(`msg_${n}`, { created_at: at(n) }))));
+    expect(container.querySelectorAll('.bubble-customer')).toHaveLength(3);
+    expect(metas(container)).toBe(1);
+  });
+
+  it('are split by a notice, and by an hour of silence', async () => {
+    const notice = message('msg_n', { role: 'assistant', author: 'system', content: 'Sam has joined.', created_at: at(1) });
+    const split = await render(ticket([message('msg_1', { created_at: at(0) }), notice, message('msg_2', { created_at: at(2) })]));
+    expect(metas(split.container)).toBe(2);
+    await split.show(ticket([message('msg_1', { created_at: at(0) }), message('msg_2', { created_at: at(61) })]));
+    expect(metas(split.container)).toBe(2);
+  });
+
+  it('keep the model and cost on every reply where tokens are visible', async () => {
+    const reply = (n: number) => message(`msg_${n}`, { role: 'assistant', author: 'assistant', created_at: at(n), model: 'openai/gpt-4.1-mini', usage: { input_tokens: 1, output_tokens: 1, total_tokens: 2, cost: 0.01 } } as Partial<TicketDetail['messages'][number]>);
+    const { container } = await render(ticket([reply(1), reply(2)]), undefined, true);
+    expect(container.textContent!.match(/gpt-4\.1-mini/g)).toHaveLength(2);
+  });
+});
+
 describe('background for the assistant', () => {
   it('shows "[Context only]" messages as a note, not as the customer\'s', async () => {
     const { container } = await render(

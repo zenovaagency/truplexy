@@ -36,13 +36,19 @@ check(
   profile.status === 200 && typeof profile.data.business?.name === 'string' && typeof profile.data.bot?.name === 'string',
   profile.text,
 );
-check('profile has only names and pictures', JSON.stringify(Object.keys(profile.data).sort()) === '["bot","business"]', profile.text);
+check('profile has only names, pictures and the look', Object.keys(profile.data).every((k) => ['bot', 'business', 'widget', 'attachments'].includes(k)), profile.text);
 
 const first = await post({ action: 'message', session: null, text: '  how do returns work  ' });
 check('message starts a conversation', first.status === 200 && typeof first.data.session === 'string' && typeof first.data.reply === 'string', first.text);
 check('message passes status and sources', first.data.status === 'answered' && Array.isArray(first.data.sources) && first.data.sources.length === 2, first.text);
 check('web results pass through as sources', first.data.sources?.[1]?.kind === 'web' && first.data.sources[1].document_id === undefined, first.text);
 const session = first.data.session;
+if (mockBase) {
+  const mug = await post({ action: 'message', session: null, text: 'do you have a mug' });
+  check('products pass through', mug.data.products?.[0]?.name === 'Blue mug', mug.text);
+  const past = await post({ action: 'history', session: mug.data.session });
+  check('history keeps the products', past.data.conversation?.messages?.some((m) => m.products?.[0]?.name === 'Blue mug'), past.text);
+}
 check('the first message opens a ticket', typeof first.data.ticket?.id === 'string', first.text);
 
 const named = await post({ action: 'message', session: null, text: 'hello', customer: { name: ' Ada Lovelace ', email: 'ada@example.com' } });
@@ -93,7 +99,7 @@ check('message reuses the session', again.status === 200 && again.data.status ==
 const history = await post({ action: 'history', session: again.data.session ?? session });
 const messages = history.data.conversation?.messages ?? [];
 check('history returns the conversation', history.status === 200 && messages.length === 4 && typeof history.data.session === 'string', history.text);
-check('history has only public message fields', messages.every((m) => Object.keys(m).every((k) => ['id', 'role', 'content', 'author', 'agent', 'created_at'].includes(k))), JSON.stringify(messages[0]));
+check('history has only public message fields', messages.every((m) => Object.keys(m).every((k) => ['id', 'role', 'content', 'author', 'agent', 'products', 'pictures', 'created_at'].includes(k))), JSON.stringify(messages[0]));
 
 if (secret && conv) {
   const nodeToken = await signSession(conv, secret);

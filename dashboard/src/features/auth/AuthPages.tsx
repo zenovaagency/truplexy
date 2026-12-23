@@ -188,8 +188,8 @@ export function SignInPage() {
         )}
         {!authConfigured && (
           <Callout tone="warn" title="Sign-in isn't configured">
-            Set <code className="font-mono text-xs">VITE_SUPABASE_URL</code> and <code className="font-mono text-xs">VITE_SUPABASE_PUBLISHABLE_KEY</code>, or run{' '}
-            <code className="font-mono text-xs">npm run dev:mock</code> for demo mode.
+            Set <code className="text-xs">VITE_SUPABASE_URL</code> and <code className="text-xs">VITE_SUPABASE_PUBLISHABLE_KEY</code>, or run{''}
+            <code className="text-xs">npm run dev:mock</code> for demo mode.
           </Callout>
         )}
 
@@ -319,7 +319,7 @@ export function SignInPage() {
 
         {mode !== 'reset' && (
           <p className="text-center text-[0.8125rem] text-ink-muted">
-            {mode === 'signup' ? 'Already have an account? ' : 'New to Truplexy? '}
+            {mode === 'signup' ? 'Already have an account? ': 'New to Truplexy? '}
             <button type="button" className="font-semibold text-accent hover:underline" onClick={() => setMode(mode === 'signup' ? 'signin' : 'signup')}>
               {mode === 'signup' ? 'Sign in' : 'Create an account'}
             </button>
@@ -562,12 +562,12 @@ export function OnboardingPage() {
                       }}
                       className={cn(
                         'panel grid content-start gap-1.5 p-4 text-left transition-all hover:-translate-y-0.5 hover:shadow-md',
-                        type === t.id && 'border-accent ring-2 ring-accent/25',
+                        type === t.id && 'border-brand ring-2 ring-brand/25',
                       )}
                     >
                       <span className="flex items-center justify-between gap-2">
                         <span className="font-bold text-ink">{t.label}</span>
-                        {type === t.id && <CheckCircle2 className="size-4 text-accent" />}
+                        {type === t.id && <CheckCircle2 className="size-4 text-brand" />}
                       </span>
                       <span className="text-[0.8125rem] leading-snug text-ink-muted">{t.description}</span>
                     </button>
@@ -744,7 +744,7 @@ export function InvitePage() {
               <p className="mono text-accent">Invitation</p>
               <h1 className="text-[1.75rem] font-bold leading-tight text-ink">Join {preview.data.business_name}</h1>
               <p className="text-ink-muted">
-                You're invited as <span className="font-semibold text-ink">{ROLE_LABEL[preview.data.role]}</span>.{' '}
+                You're invited as <span className="font-semibold text-ink">{ROLE_LABEL[preview.data.role]}</span>.{''}
                 {ROLE_DESCRIPTION[preview.data.role]}
               </p>
             </div>

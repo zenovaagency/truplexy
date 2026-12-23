@@ -134,8 +134,8 @@ export function RouteTable({ s }: { s: Stats }) {
     [s.requests.by_route, sort],
   );
   const columns: Column<(typeof rows)[number]>[] = [
-    { key: 'method', header: 'Method', cell: (r) => <span className="font-mono text-xs font-semibold text-ink-muted">{r.method}</span> },
-    { key: 'route', header: 'Route', cell: (r) => <span className="break-all font-mono text-xs text-ink">{r.route}</span> },
+    { key: 'method', header: 'Method', cell: (r) => <span className="text-xs font-semibold text-ink-muted">{r.method}</span> },
+    { key: 'route', header: 'Route', cell: (r) => <span className="break-all text-xs text-ink">{r.route}</span> },
     { key: 'requests', header: 'Requests', align: 'right', cell: (r) => <span className="tabular-nums text-ink">{formatNumber(r.requests)}</span> },
     { key: 'errors', header: 'Error rate', align: 'right', cell: (r) => <Rate value={r.error_rate} limit={ERROR_RATE_WARN} /> },
     { key: 'p50', header: 'p50', align: 'right', cell: (r) => ms(r.p50_ms) },
@@ -195,7 +195,7 @@ function Swatch({ stage }: { stage: string }) {
 function TotalLine({ total }: { total: LatencyStats }) {
   return (
     <p className="text-[0.8125rem] text-ink-muted">
-      <span className="font-semibold text-ink">Total time until the reply was ready</span> · average {formatLatency(total.avg_ms)} · p50 {formatLatency(total.p50_ms)} · p95{' '}
+      <span className="font-semibold text-ink">Total time until the reply was ready</span> · average {formatLatency(total.avg_ms)} · p50 {formatLatency(total.p50_ms)} · p95{''}
       {formatLatency(total.p95_ms)} · p99 {formatLatency(total.p99_ms)}
     </p>
   );
@@ -331,7 +331,7 @@ function Counts({ counts, empty, order }: { counts: Record<string, number> | und
     <ul className="flex flex-wrap gap-1.5">
       {rows.map(([k, n]) => (
         <li key={k} className="rounded-full bg-surface-2 px-2 py-0.5 text-xs text-ink-muted">
-          {k.replace(/_/g, ' ')} <span className="font-semibold tabular-nums text-ink">{formatNumber(n)}</span>
+          {k.replace(/_/g,'')} <span className="font-semibold tabular-nums text-ink">{formatNumber(n)}</span>
         </li>
       ))}
     </ul>
@@ -385,7 +385,7 @@ export function RetrievalQuality({ s }: { s: Stats }) {
 
 export function ModelTable({ s }: { s: Stats }) {
   const columns: Column<Stats['models'][number]>[] = [
-    { key: 'model', header: 'Model', cell: (m) => <span className="break-all font-mono text-xs text-ink">{m.model}</span> },
+    { key: 'model', header: 'Model', cell: (m) => <span className="break-all text-xs text-ink">{m.model}</span> },
     { key: 'attempts', header: 'Calls', align: 'right', cell: (m) => <span className="tabular-nums text-ink">{formatNumber(m.attempts)}</span> },
     {
       key: 'failed',
@@ -403,7 +403,6 @@ export function ModelTable({ s }: { s: Stats }) {
   return (
     <Card
       title="Models"
-      description="Latency and failures of each model call."
       flush={s.recording.model_attempts}
       footer={
         s.recording.model_attempts ? (
@@ -443,7 +442,6 @@ export function BusiestBusinesses({ s }: { s: Stats }) {
   return (
     <Card
       title="Busiest businesses"
-      description="Who is driving load, and who is seeing 5xx."
       flush
       footer={<p className="text-xs text-ink-faint">The 20 businesses with the most requests.</p>}
     >

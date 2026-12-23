@@ -79,7 +79,7 @@ export function WidgetTab() {
   return (
     <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,440px)] xl:grid-cols-[minmax(0,1fr)_minmax(0,500px)]">
       {/* First on a phone, so the look being changed is in view; beside the form from lg up. */}
-      <div className="grid content-start gap-2 lg:sticky lg:top-4 lg:order-last">
+      <div className="grid content-start gap-2 lg:sticky lg:top-[calc(var(--topbar-h)+16px)] lg:order-last">
         <div className="flex items-baseline justify-between gap-3">
           <h2 className="text-[0.8125rem] font-semibold text-ink">Preview</h2>
           <span className="text-xs text-ink-faint">Sample replies only</span>
@@ -137,7 +137,7 @@ export function WidgetTab() {
                 </div>
               </Card>
 
-              <Card title="Brand" description="Shown in the header and on the chat button.">
+              <Card title="Brand">
                 <div className="grid gap-5">
                   <div className="grid gap-1.5">
                     {/* The editor has its own buttons, so it is titled rather than labelled. */}
@@ -240,8 +240,8 @@ export function WidgetTab() {
           flush
           footer={
             <p className="text-xs text-ink-faint">
-              A site with its own server route must pass the profile's <code className="font-mono">widget</code> part on; the guides include it. Anything set directly on a widget, such as an{' '}
-              <code className="font-mono">accent</code> attribute, wins over this page.
+              A site with its own server route must pass the profile's <code className="">widget</code> part on; the guides include it. Anything set directly on a widget, such as an{''}
+              <code className="">accent</code> attribute, wins over this page.
             </p>
           }
         >

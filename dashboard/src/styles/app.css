@@ -7,72 +7,149 @@
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 
 /* ------------------------------------------------------------------ *
- * Dashboard-only tokens. Danger and warning are status pairs like the
- * shared ones: text colour on its tint clears 4.5:1 in both themes.
+ * Aura, the marketing site's theme, for the dashboard's light theme.
+ *
+ * The site re-skins the shared tokens in src/styles/aura.css, which is
+ * site-only (it also holds the hero and nav decoration). The palette is
+ * re-declared here, after the shared tokens, with the same values: keep
+ * the two in step. A cool lavender ground and an indigo-tinged ink.
+ * Contrast (on paper #e9e8ee): ink-muted 6.7:1, ink-faint 5.0:1; ink-faint
+ * still clears 4.5:1 on surface-3.
+ *
+ * Dashboard-only tokens follow. Danger and warning are status pairs like
+ * the shared ones: text colour on its tint clears 4.5:1 in both themes.
  * ------------------------------------------------------------------ */
 @theme {
+  --color-paper: #e9e8ee;
+  --color-surface: #ffffff;
+  --color-surface-2: #f5f4fb;
+  --color-surface-3: #e0deea;
+
+  --color-ink: #12101c;
+  --color-ink-muted: #4f4c66;
+  --color-ink-faint: #625f78;
+
+  --color-line: #dad8e6;
+  --color-line-strong: #c5c2d8;
+
+  --color-accent: #12101c;
+  --color-accent-soft: #ebe8fb;
+  --color-btn: #12101c;
+  --color-btn-hover: #2a2740;
+
+  /* Softer, cooler status tints to sit on the lavender ground. */
+  --color-live-soft: #e3f5ec;
+  --color-resolved-soft: #e3f5ec;
+  --color-ai-soft: #ece8ff;
+  --color-human-soft: #fff0dc;
+
   --color-danger: #b42318;
   --color-danger-soft: #fdeceb;
   --color-warn: #9a4b00;
-  --color-warn-soft: #fff1dd;
+  --color-warn-soft: #fff0dc;
   --color-violet-ink: #5a1fe0;
   --color-violet-soft: #f2ecff;
+
+  /* The brand violet, for what is focused, open or picked, and its washes
+     for hovered and picked rows. See-through, so they tint any surface. */
+  --color-brand: #6d47ea;
+  --color-hover: rgb(109 71 234 / 0.075);
+  --color-selected: rgb(109 71 234 / 0.13);
 
   --text-2xs: 0.6875rem;
   --text-2xs--line-height: 1rem;
 }
 
 :root {
-  --sidebar-w: 264px;
-  --rail-w: 72px;
-  --topbar-h: 60px;
+  /* The floating sidebar card, and the gap between it and the window's edge. */
+  --sidebar-w: 248px;
+  --rail-w: 68px;
+  --shell-gap: 12px;
+  /* Height of the sticky top bar. Tickets sizes its panes from it. */
+  --topbar-h: 64px;
   --page-x: clamp(16px, 3vw, 32px);
-  /* Chart slots, in fixed order: black and white shades only, like the
+  /* Cool shadows, as on the site (aura.css). */
+  --shadow-sm: 0 1px 2px rgb(40 32 100 / 0.05), 0 2px 8px rgb(40 32 100 / 0.05);
+  --shadow-md: 0 2px 4px rgb(40 32 100 / 0.05), 0 12px 32px rgb(40 32 100 / 0.1);
+  --shadow-lg: 0 4px 10px rgb(40 32 100 / 0.06), 0 28px 64px rgb(40 32 100 / 0.14);
+  /* Chart slots, in fixed order: ink and cool greys only, like the
      brand. Ink first, then greys that step apart in lightness; every slot
      clears 3:1 on the card surface. Since shade alone is a weak cue, lines
      add a dash per slot (--chart-dash-*) and every multi-series chart keeps
      its legend. Status colours (deltas, priorities, errors) stay coloured:
      they carry meaning, not identity. */
-  --chart-1: #0a0a0a;
-  --chart-2: #6f6a62;
-  --chart-3: #969087;
-  --chart-4: #4f4b45;
+  --chart-1: #12101c;
+  --chart-2: #6b6884;
+  --chart-3: #8f8ca6;
+  --chart-4: #4f4c66;
   --chart-grid: var(--color-line);
-  --overlay: rgb(10 10 10 / 0.42);
+  --overlay: rgb(30 24 60 / 0.3);
+  --bar-field: rgb(255 255 255 / 0.6);
+  /* Floating cards (.frost): plain frosted glass. */
+  --frost-base: rgb(250 249 255 / 0.72);
+  --frost-solid: rgb(250 249 255 / 0.93);
+  --frost-edge: rgb(255 255 255 / 0.85);
+  --frost-shadow:
+    0 0 0 1px rgb(60 44 140 / 0.08),
+    0 2px 6px rgb(40 32 100 / 0.06),
+    0 24px 56px -12px rgb(40 32 100 / 0.28);
   /* Code panels stay dark in both themes, like a terminal. */
-  --code-bg: #111111;
-  --code-line: #2a2a2a;
-  --code-ink: #ececec;
+  --code-bg: #13121a;
+  --code-line: #2a2836;
+  --code-ink: #ecebf3;
+
+  /* The redesign's canvas, frosted cards, pill controls and pastel tiles,
+     on the Aura palette above: a lavender ground with soft corner glows. */
+  --app-bg:
+    radial-gradient(1100px 720px at 0% 0%, #fbf8f1 0%, transparent 62%),
+    radial-gradient(1100px 720px at 100% 0%, #e4ecff 0%, transparent 62%),
+    radial-gradient(1100px 900px at 100% 100%, #f2dce4 0%, transparent 62%),
+    radial-gradient(1000px 900px at 0% 100%, #ebe5fb 0%, transparent 62%),
+    var(--color-paper);
+  --panel-bg: rgb(255 255 255 / 0.62);
+  --panel-border: rgb(255 255 255 / 0.75);
+  --panel-shadow: 0 1px 2px rgb(40 32 100 / 0.04), 0 10px 30px rgb(40 32 100 / 0.06);
+  --bar-rest: #ffffff;
+  --bar-rest-line: rgb(40 32 100 / 0.07);
+  --radius-panel: 22px;
+  --tile-blue: #d6e5ff;
+  --tile-yellow: #fbf1c8;
+  --tile-green: #d4eed1;
+  --tile-pink: #fadbe3;
+  --tile-violet: #e6defc;
+  --tile-ink: #12101c;
 }
 
+
 /* ------------------------------------------------------------------ *
- * Dark theme: neutral greys with white as the accent and main action,
- * the Soft Triplex brand inverted. The same names, re-pointed:
+ * Dark theme: Aura at night. Indigo-tinged dark greys with near-white
+ * as the accent and main action. The same names, re-pointed:
  * every utility and shared component reads these variables, so nothing
  * else changes. Applied by index.html's boot script (system setting
  * unless the person picked). Unlayered, so it beats the shared tokens'
- * own unlayered :root. Text pairs clear 4.5:1 on surface-2.
+ * own unlayered :root. Text pairs clear 4.5:1 on surface-2 and
+ * surface-3.
  * ------------------------------------------------------------------ */
 :root[data-theme='dark'] {
   color-scheme: dark;
 
-  --color-paper: #0a0a0a;
-  --color-surface: #171717;
-  --color-surface-2: #262626;
-  --color-surface-3: #2e2e2e;
+  --color-paper: #0b0a10;
+  --color-surface: #16151d;
+  --color-surface-2: #25232f;
+  --color-surface-3: #2d2b38;
 
-  --color-ink: #fafafa;
-  --color-ink-muted: #a3a3a3;
-  --color-ink-faint: #8f8f8f;
+  --color-ink: #f7f6fb;
+  --color-ink-muted: #a7a4b8;
+  --color-ink-faint: #9693ab;
 
-  --color-line: #2a2a2a;
-  --color-line-strong: #3d3d3d;
+  --color-line: #2a2835;
+  --color-line-strong: #3d3a4c;
 
-  --color-accent: #fafafa;
-  --color-accent-soft: #262626;
-  --color-btn: #fafafa;
-  --color-btn-hover: #e5e5e5;
-  --color-btn-ink: #0a0a0a;
+  --color-accent: #f7f6fb;
+  --color-accent-soft: #25232f;
+  --color-btn: #f7f6fb;
+  --color-btn-hover: #e4e2ee;
+  --color-btn-ink: #12101c;
 
   --color-live: #4ade80;
   --color-live-soft: #0e2a1c;
@@ -90,18 +167,47 @@
   --color-warn-soft: #2e2009;
   --color-violet-ink: #c2a6ff;
   --color-violet-soft: #241a4a;
+  --color-brand: #b09aff;
+  --color-hover: rgb(176 154 255 / 0.1);
+  --color-selected: rgb(176 154 255 / 0.18);
 
   --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
   --shadow-md: 0 2px 4px rgb(0 0 0 / 0.3), 0 12px 32px rgb(0 0 0 / 0.35);
   --shadow-lg: 0 4px 10px rgb(0 0 0 / 0.35), 0 28px 64px rgb(0 0 0 / 0.45);
-  --overlay: rgb(0 0 0 / 0.6);
-  --code-bg: #0a0a0a;
-  --code-line: #2e2e2e;
-  --code-ink: #e5e5e5;
-  --chart-1: #fafafa;
-  --chart-2: #a3a3a3;
-  --chart-3: #6b6b6b;
-  --chart-4: #d4d4d4;
+  --overlay: rgb(4 3 10 / 0.55);
+  --bar-field: rgb(255 255 255 / 0.05);
+  --frost-base: rgb(25 23 36 / 0.72);
+  --frost-solid: rgb(22 20 31 / 0.95);
+  --frost-edge: rgb(255 255 255 / 0.1);
+  --frost-shadow:
+    0 0 0 1px rgb(0 0 0 / 0.4),
+    0 2px 6px rgb(0 0 0 / 0.3),
+    0 28px 64px -12px rgb(0 0 0 / 0.65);
+  --code-bg: #0b0a10;
+  --code-line: #2d2b38;
+  --code-ink: #e7e5f0;
+  --chart-1: #f7f6fb;
+  --chart-2: #a7a4b8;
+  --chart-3: #6d6a80;
+  --chart-4: #d6d4e2;
+
+  --app-bg:
+    radial-gradient(1100px 720px at 0% 0%, rgb(120 110 70 / 0.10) 0%, transparent 62%),
+    radial-gradient(1100px 720px at 100% 0%, rgb(70 100 190 / 0.16) 0%, transparent 62%),
+    radial-gradient(1100px 900px at 100% 100%, rgb(170 70 110 / 0.13) 0%, transparent 62%),
+    radial-gradient(1000px 900px at 0% 100%, rgb(110 80 190 / 0.13) 0%, transparent 62%),
+    var(--color-paper);
+  --panel-bg: rgb(26 24 36 / 0.62);
+  --panel-border: rgb(255 255 255 / 0.06);
+  --panel-shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 10px 30px rgb(0 0 0 / 0.25);
+  --bar-rest: #2c2a38;
+  --bar-rest-line: rgb(255 255 255 / 0.04);
+  --tile-blue: #1d2a44;
+  --tile-yellow: #3a3219;
+  --tile-green: #1b3320;
+  --tile-pink: #3d1d27;
+  --tile-violet: #2a2145;
+  --tile-ink: #f7f6fb;
 }
 
 @layer base {
@@ -114,7 +220,9 @@
   }
 
   body {
-    background: var(--color-paper);
+    background: var(--app-bg);
+    background-color: var(--color-paper);
+    background-attachment: fixed;
     color: var(--color-ink);
     font-family: var(--font-sans);
     font-size: 0.875rem;
@@ -129,7 +237,7 @@
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-accent);
+    outline: 2px solid var(--color-brand);
     outline-offset: 2px;
     border-radius: 6px;
   }
@@ -166,7 +274,7 @@
 }
 
 @layer components {
-  /* Small uppercase label in the UI sans; monospace is for real code only. */
+  /* Small uppercase label in the UI sans; no monospace fonts anywhere. */
   .mono {
     font-family: var(--font-sans);
     font-size: 0.6875rem;
@@ -189,10 +297,93 @@
 
   /* Surfaces ------------------------------------------------------- */
   .panel {
+    background: var(--panel-bg);
+    border: 1px solid var(--panel-border);
+    border-radius: var(--radius-panel);
+    box-shadow: var(--panel-shadow);
+    -webkit-backdrop-filter: blur(20px) saturate(1.4);
+    backdrop-filter: blur(20px) saturate(1.4);
+  }
+
+  /* Whatever floats over the page: menus, selects, popovers, dialogs. Plain
+     frosted glass, no gradient. frost-solid is for the big ones, which hold
+     forms and long text. */
+  .frost {
+    border: 1px solid var(--frost-edge);
+    background: var(--frost-base);
+    -webkit-backdrop-filter: blur(28px) saturate(1.7);
+    backdrop-filter: blur(28px) saturate(1.7);
+    box-shadow: var(--frost-shadow);
+  }
+  .frost-solid {
+    --frost-base: var(--frost-solid);
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    .frost {
+      --frost-base: var(--color-surface);
+    }
+  }
+
+  /* A solid white row inside a frosted panel (lists, tiles). */
+  .panel-row {
     background: var(--color-surface);
-    border: 1px solid var(--color-line);
-    border-radius: var(--radius-md);
-    box-shadow: var(--shadow-sm);
+    border-radius: 16px;
+  }
+
+  /* Pastel icon tile, as in list rows. */
+  .tile {
+    display: grid;
+    place-items: center;
+    flex: none;
+    border-radius: 12px;
+    color: var(--tile-ink);
+  }
+  .tile-blue { background: var(--tile-blue); }
+  .tile-yellow { background: var(--tile-yellow); }
+  .tile-green { background: var(--tile-green); }
+  .tile-pink { background: var(--tile-pink); }
+  .tile-violet { background: var(--tile-violet); }
+
+  /* Pill buttons: every size is fully rounded in the dashboard. */
+  .btn-sm,
+  .btn-md,
+  .btn-xs {
+    border-radius: 999px;
+  }
+
+  .btn-ghost {
+    border-color: transparent;
+    box-shadow: 0 0 0 1px var(--color-line);
+  }
+
+  /* Page-level pill tabs and filters: white pills, the current one ink. */
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    height: 38px;
+    padding-inline: 16px;
+    border-radius: 999px;
+    background: var(--color-surface);
+    color: var(--color-ink);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    white-space: nowrap;
+    transition: background-color 200ms var(--ease-out-expo), color 200ms var(--ease-out-expo);
+  }
+  .pill:hover {
+    background: color-mix(in oklab, var(--color-surface) 90%, var(--color-brand));
+  }
+  .pill[data-active='true'],
+  .pill[aria-current='page'],
+  .pill[aria-checked='true'] {
+    background: var(--color-btn);
+    color: var(--color-btn-ink);
+  }
+  .pill-sm {
+    height: 30px;
+    padding-inline: 12px;
+    font-size: 0.75rem;
   }
 
   /* Extra-small button for dense rows and toolbars. */
@@ -200,10 +391,22 @@
     --btn-lift: 0px;
     height: 30px;
     padding-inline: 10px;
-    border-radius: 8px;
     font-size: 0.8125rem;
     line-height: 1;
     white-space: nowrap;
+  }
+
+  /* As on the site: pill buttons with a calm hover (no rise). Only the
+     shape changes here; the dashboard keeps its own, denser sizes. Icon
+     buttons become circles. A rounded-* utility at the call site still
+     wins. */
+  .btn {
+    --btn-lift: 0px;
+  }
+  .btn-xs,
+  .btn-sm,
+  .btn-md {
+    border-radius: 999px;
   }
 
   /* Two classes, so these beat the sizes' own padding. */
@@ -234,16 +437,134 @@
     .btn-accent:hover { background-color: var(--color-btn-hover); border-color: var(--color-btn-hover); }
     .btn-danger:hover { background-color: #a5280a; }
     .btn-danger-ghost:hover { background-color: var(--color-danger-soft); }
+    .btn-quiet:hover { background-color: var(--color-hover); }
+    .btn-soft:hover { background-color: var(--color-selected); }
+    .btn-ghost:hover { box-shadow: 0 0 0 1px color-mix(in oklab, var(--color-brand) 45%, transparent); }
+  }
+
+  /* Light theme: the site's two CTA styles (aura.css), look only.
+     These come after the flat rules above, and are one class stronger, so
+     the flat border can't cover the rim. The dark theme keeps the flat
+     near-white action and the surface ghost.
+
+     Main action: a slim black capsule lit from above. A 1px gradient rim,
+     bright at the top and pink at the bottom. No glow. A background-color
+     would sit under the gradients, so hover lightens the face instead. */
+  [data-theme='light'] :is(.btn-accent, .btn-primary) {
+    --cap-face: radial-gradient(120% 150% at 50% 0%, #34313f 0%, #16141d 55%, #0b0a10 100%);
+    --cap-rim: linear-gradient(180deg, rgb(255 255 255 / 0.34), rgb(255 255 255 / 0.06) 45%, rgb(255 255 255 / 0.04) 70%, rgb(255 120 180 / 0.55));
+    border-color: transparent;
+    background: var(--cap-face) padding-box, var(--cap-rim) border-box;
+    color: #fff;
+    font-weight: 500;
+    box-shadow:
+      0 1px 2px rgb(0 0 0 / 0.28),
+      0 8px 20px -10px rgb(18 16 28 / 0.55);
+    transition:
+      transform var(--btn-t-dur, 420ms) var(--btn-t-ease, var(--ease-spring)),
+      box-shadow 300ms var(--ease-out-expo);
+  }
+
+  /* Secondary: frosted white with a hairline indigo ring. No backdrop blur:
+     there are many of these, and most sit on white cards anyway. */
+  [data-theme='light'] .btn-ghost {
+    border-color: rgb(255 255 255 / 0.95);
+    background: linear-gradient(180deg, rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.6));
+    color: var(--color-ink);
+    font-weight: 500;
+    box-shadow:
+      0 0 0 1px rgb(40 32 100 / 0.1),
+      0 1px 2px rgb(40 32 100 / 0.06),
+      0 8px 20px -12px rgb(40 32 100 / 0.22);
+    transition:
+      transform var(--btn-t-dur, 420ms) var(--btn-t-ease, var(--ease-spring)),
+      box-shadow 300ms var(--ease-out-expo),
+      color 250ms var(--ease-out-expo);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    [data-theme='light'] :is(.btn-accent, .btn-primary):hover {
+      --cap-face: radial-gradient(120% 150% at 50% 0%, #46425a 0%, #211e2c 55%, #13111b 100%);
+      border-color: transparent;
+    }
+    [data-theme='light'] .btn-ghost:hover {
+      border-color: rgb(255 255 255 / 0.95);
+      background: linear-gradient(180deg, #fff, rgb(255 255 255 / 0.8));
+      box-shadow:
+        0 0 0 1px color-mix(in oklab, var(--color-brand) 32%, transparent),
+        0 1px 2px rgb(40 32 100 / 0.06),
+        0 14px 28px -14px rgb(40 32 100 / 0.3);
+    }
+  }
+
+  /* The top bar is painted with the page's own background, lined up with it, so
+     the bar itself can't be seen: no tint, and no edge beside the sidebar's
+     rounded corner. What scrolls under it fades out. --shell-x is how far the
+     bar starts from the window's left edge (AppShell). */
+  .topbar::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 -14px;
+    z-index: -1;
+    pointer-events: none;
+    background: var(--app-bg);
+    background-size: 100vw 100dvh;
+    background-position: calc(-1 * var(--shell-x, 0px)) 0;
+    background-repeat: no-repeat;
+    -webkit-mask-image: linear-gradient(to bottom, black 62%, transparent);
+    mask-image: linear-gradient(to bottom, black 62%, transparent);
+  }
+
+  /* Search in the top bar: opens the command palette. */
+  .topbar-search {
+    background: var(--bar-field);
+    box-shadow: inset 0 0 0 1px var(--color-line);
+    transition: background-color 200ms, box-shadow 200ms;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .topbar-search:hover {
+      background: var(--color-surface);
+      box-shadow:
+        inset 0 0 0 1px color-mix(in oklab, var(--color-brand) 45%, transparent),
+        0 0 0 3px var(--color-hover);
+    }
+  }
+
+  /* The sign-in panel's ground: the site hero's faint three-way tint across
+     the top (blue left, lavender middle, pink right), fading to the plain
+     paper. Light theme only. Decoration; never carries text. */
+  .auth-aura {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(62% 560px at 0% 0, #c4dafb 0%, rgb(196 218 251 / 0.55) 45%, transparent 100%),
+      radial-gradient(52% 500px at 50% -6%, #d6cdf6 0%, rgb(214 205 246 / 0.55) 45%, transparent 100%),
+      radial-gradient(62% 560px at 100% 0, #f7d3ea 0%, rgb(247 211 234 / 0.55) 45%, transparent 100%),
+      radial-gradient(34% 120px at 50% 0, rgb(200 140 255 / 0.4), transparent 100%);
+  }
+  [data-theme='dark'] .auth-aura {
+    display: none;
+  }
+
+  /* The second tone of a two-line headline, as on the site: cool
+     grey-violet, 3.4:1 on paper. Large type only. */
+  .tone-2 {
+    color: #7d7a99;
+  }
+  [data-theme='dark'] .tone-2 {
+    color: var(--color-ink-faint);
   }
 
   /* Form controls --------------------------------------------------- */
   .input {
     width: 100%;
-    height: 38px;
-    border-radius: 10px;
+    height: 40px;
+    border-radius: 999px;
     border: 1px solid var(--color-line);
     background: var(--color-surface);
-    padding-inline: 12px;
+    padding-inline: 16px;
     color: var(--color-ink);
     font-size: 0.875rem;
     transition: border-color 150ms, box-shadow 150ms;
@@ -251,32 +572,65 @@
 
   textarea.input {
     height: auto;
+    border-radius: 16px;
     padding-block: 9px;
     line-height: 1.55;
     resize: vertical;
   }
 
-  select.input {
-    appearance: none;
-    padding-right: 34px;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2361688a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
-    background-repeat: no-repeat;
-    background-position: right 10px center;
+  /* The Select trigger: the same pill, with its value on the left and a chevron. */
+  .select-trigger {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-right: 12px;
+    text-align: left;
+    white-space: nowrap;
+  }
+  .select-trigger.input-sm {
+    padding-right: 10px;
+  }
+  .select-trigger[data-state='open'] {
+    border-color: var(--color-brand);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-brand) 18%, transparent);
+  }
+  .select-trigger > svg {
+    flex: none;
+    color: var(--color-ink-faint);
+    transition: transform 260ms var(--ease-out-expo);
+  }
+  .select-trigger[data-state='open'] > svg {
+    transform: rotate(180deg);
+  }
+
+  /* As wide as the longest option, like a native select, so an auto-width
+     filter keeps its size when its value changes. */
+  .select-value {
+    display: grid;
+    flex: 1;
+    grid-template-columns: minmax(0, 1fr);
+    overflow: hidden;
+  }
+  .select-value::after {
+    content: attr(data-sizer);
+    height: 0;
+    overflow: hidden;
+    visibility: hidden;
   }
 
   .input::placeholder {
     color: var(--color-ink-faint);
   }
 
-  .input:hover:not(:disabled) {
-    border-color: var(--color-line-strong);
+  .input:hover:not(:disabled, :focus, [data-state='open'], [aria-invalid='true']) {
+    border-color: color-mix(in oklab, var(--color-brand) 40%, var(--color-line));
   }
 
   .input:focus,
   .input:focus-visible {
     outline: none;
-    border-color: var(--color-accent);
-    box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-accent) 18%, transparent);
+    border-color: var(--color-brand);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-brand) 18%, transparent);
   }
 
   .input:disabled,
@@ -298,9 +652,9 @@
   }
 
   .input-sm {
-    height: 32px;
+    height: 34px;
     font-size: 0.8125rem;
-    border-radius: 8px;
+    padding-inline: 14px;
   }
 
   .checkbox {
@@ -313,7 +667,7 @@
     background: var(--color-surface);
     display: inline-grid;
     place-content: center;
-    transition: background-color 120ms, border-color 120ms;
+    transition: background-color 160ms, border-color 160ms, box-shadow 160ms;
   }
 
   .checkbox:checked {
@@ -328,6 +682,7 @@
     border-left: 2px solid var(--color-btn-ink);
     border-bottom: 2px solid var(--color-btn-ink);
     transform: translateY(-1px) rotate(-45deg);
+    animation: tick-in 220ms var(--ease-out-expo) both;
   }
 
   /* Tables ---------------------------------------------------------- */
@@ -342,22 +697,29 @@
     position: sticky;
     top: 0;
     z-index: 1;
-    background: var(--color-surface-2);
+    background: var(--color-surface);
     color: var(--color-ink-faint);
-    font-size: 0.65rem;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    font-size: 0.8125rem;
+    font-weight: 500;
     font-variant-numeric: tabular-nums;
     text-align: left;
     white-space: nowrap;
-    padding: 9px 14px;
-    border-bottom: 1px solid var(--color-line);
+    padding: 12px 16px;
+  }
+
+  .table th:first-child { border-radius: 14px 0 0 14px; }
+  .table th:last-child { border-radius: 0 14px 14px 0; }
+
+  /* A spacer row's worth of air between the header pill and the first row. */
+  .table thead::after {
+    content: '';
+    display: table-row;
+    height: 6px;
   }
 
   .table td {
-    padding: 11px 14px;
-    border-bottom: 1px solid var(--color-line);
+    padding: 13px 16px;
+    border-bottom: 1px solid color-mix(in oklab, var(--color-line) 70%, transparent);
     vertical-align: middle;
   }
 
@@ -370,8 +732,10 @@
   }
 
   .table tbody tr:hover td {
-    background: color-mix(in oklab, var(--color-surface-2) 60%, transparent);
+    background: var(--color-hover);
   }
+  .table tbody tr:hover td:first-child { border-radius: 14px 0 0 14px; }
+  .table tbody tr:hover td:last-child { border-radius: 0 14px 14px 0; }
 
   /* Chips and badges ------------------------------------------------- */
   .chip {
@@ -397,21 +761,99 @@
     border-bottom-width: 2px;
     background: var(--color-surface);
     color: var(--color-ink-muted);
-    font-family: var(--font-mono);
+    font-family: var(--font-sans);
     font-size: 0.65rem;
   }
 
-  .live-dot {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: var(--color-live);
-    box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-live) 22%, transparent);
-    flex: none;
+  /* A badge's hairline ring, in its own text colour. */
+  .badge {
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, currentColor 16%, transparent);
   }
 
-  .live-dot[data-pulse] {
-    animation: pulse-ring 2s ease-out infinite;
+  /* A status: a white pill with an ink label, where only the icon has colour.
+     No backdrop blur, since tables hold many of these. --badge-surface is
+     also what the marks inside a filled icon are drawn in. */
+  .badge-status {
+    --badge-surface: var(--color-surface);
+    min-height: 2.2em;
+    padding-inline: 0.65em 0.85em;
+    gap: 0.45em;
+    background: var(--badge-surface);
+    color: var(--color-ink);
+    box-shadow:
+      inset 0 0 0 1px rgb(40 32 100 / 0.1),
+      0 1px 2px rgb(40 32 100 / 0.05);
+  }
+  [data-theme='dark'] .badge-status {
+    --badge-surface: var(--color-surface-2);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08);
+  }
+
+  /* A status's icon, a little larger than its text. */
+  .status-glyph {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: 1.1em;
+    height: 1.1em;
+    transition: color 200ms var(--ease-out-expo);
+  }
+  .status-glyph > svg {
+    width: 100%;
+    height: 100%;
+  }
+  .status-glyph[data-glyph='working'] > svg {
+    animation: glyph-spin 1s linear infinite;
+  }
+
+  /* A status dot in the current text colour. data-pulse sends out a slow ring:
+     only for states that are live right now, never for off or closed ones. */
+  .dot {
+    position: relative;
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    flex: none;
+    border-radius: 50%;
+    background: currentColor;
+  }
+  .dot[data-pulse]::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: currentColor;
+    animation: pulse-ring 2.2s ease-out infinite;
+  }
+
+  /* The highlight that slides behind the current item of a nav or a switch. */
+  .slider {
+    position: absolute;
+    left: 0;
+    top: 0;
+    border-radius: 999px;
+    background: var(--color-btn);
+    transition:
+      transform 320ms var(--ease-out-expo),
+      width 320ms var(--ease-out-expo),
+      height 320ms var(--ease-out-expo);
+  }
+
+  /* Menus, selects, popovers and tooltips grow out of what opened them. */
+  .pop {
+    transform-origin: var(
+      --radix-dropdown-menu-content-transform-origin,
+      var(--radix-popover-content-transform-origin, var(--radix-select-content-transform-origin, var(--radix-tooltip-content-transform-origin, center)))
+    );
+    animation: menu-in 200ms var(--ease-out-expo) both;
+  }
+  .pop[data-state='closed'] {
+    animation: menu-out 120ms ease-in both;
+  }
+
+  .bell-ring {
+    transform-origin: 50% 10%;
+    animation: bell-ring 900ms ease-in-out both;
   }
 
   /* Chat bubbles, as on the marketing site. */
@@ -502,7 +944,7 @@
   }
 
   .code {
-    font-family: var(--font-mono);
+    font-family: var(--font-sans);
     font-size: 0.78rem;
     line-height: 1.6;
   }
@@ -521,8 +963,47 @@
 }
 
 @keyframes pulse-ring {
-  0% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--color-live) 45%, transparent); }
-  80%, 100% { box-shadow: 0 0 0 7px transparent; }
+  0% { transform: scale(1); opacity: 0.55; }
+  75%, 100% { transform: scale(3); opacity: 0; }
+}
+
+@keyframes menu-in {
+  from { opacity: 0; transform: scale(0.96) translateY(-3px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes menu-out {
+  from { opacity: 1; transform: none; }
+  to { opacity: 0; transform: scale(0.98); }
+}
+
+@keyframes tick-in {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+
+@keyframes count-pop {
+  0% { transform: scale(0.6); }
+  55% { transform: scale(1.18); }
+  100% { transform: none; }
+}
+
+@keyframes glyph-in {
+  from { opacity: 0; transform: scale(0.5); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes glyph-spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes bell-ring {
+  0%, 100% { transform: rotate(0); }
+  15% { transform: rotate(16deg); }
+  30% { transform: rotate(-14deg); }
+  45% { transform: rotate(10deg); }
+  60% { transform: rotate(-7deg); }
+  78% { transform: rotate(3deg); }
 }
 
 @keyframes fade-in {
@@ -556,6 +1037,14 @@
 
 @utility animate-pop-in {
   animation: pop-in 260ms var(--ease-out-expo) both;
+}
+
+@utility animate-count-pop {
+  animation: count-pop 380ms var(--ease-out-expo) both;
+}
+
+@utility animate-glyph-in {
+  animation: glyph-in 260ms var(--ease-out-expo) both;
 }
 
 @utility animate-slide-in-right {

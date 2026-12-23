@@ -13,20 +13,24 @@ const LEGAL_LINKS = [
   ['Refunds', '/refunds'],
 ] as const;
 
-/** Split screen: the form on white at the right, a cream panel with Bubbly on the left from 1024px. Without the aside, one centered column. */
+/**
+ * Split screen: the form on white at the right, and from 1024px a lavender panel with Bubbly on the left, lit across the top like the
+ * site's hero. Without the aside, one centered column.
+ */
 export function AuthFrame({ children, aside = true }: { children: ReactNode; aside?: boolean }) {
   return (
     <div className={cn('grid min-h-dvh bg-paper', aside && 'lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]')}>
       {aside && (
-        <aside className="relative hidden border-r border-line bg-paper p-12 lg:flex lg:flex-col">
-          <BrandMark className="h-7" />
-          <div className="mx-auto my-auto grid max-w-md justify-items-center gap-10 py-10 text-center">
+        <aside className="relative isolate hidden overflow-hidden border-r border-line bg-paper p-12 lg:flex lg:flex-col">
+          <div className="auth-aura" aria-hidden />
+          <BrandMark className="relative z-[1] h-7" />
+          <div className="relative z-[1] mx-auto my-auto grid max-w-md justify-items-center gap-10 py-10 text-center">
             <Bubbly size={240} />
             <div className="grid gap-3">
               <h2 className="text-[2.25rem] font-bold leading-[1.1] tracking-tight text-ink">
                 Every channel.
                 <br />
-                <span className="text-ink-faint">One platform.</span>
+                <span className="tone-2">One platform.</span>
               </h2>
               <p className="text-[0.9375rem] leading-relaxed text-ink-muted">
                 One assistant answers on your site, WhatsApp, Shopify and more, and hands off to your team when a person is needed.

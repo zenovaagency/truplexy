@@ -86,6 +86,19 @@ export function formatRelative(iso: string | null | undefined, now = Date.now())
   return formatDate(iso);
 }
 
+/** For tight rows: "now", "2m", "3h", "5d", then "Oct 3" (with the year when it isn't this one). */
+export function formatRelativeShort(iso: string | null | undefined, now = Date.now()) {
+  if (!iso) return '—';
+  const date = new Date(iso);
+  const abs = Math.abs(date.getTime() - now) / 1000;
+  if (abs < 45) return 'now';
+  if (abs < 3600) return `${Math.max(1, Math.floor(abs / 60))}m`;
+  if (abs < 86400) return `${Math.floor(abs / 3600)}h`;
+  if (abs < 86400 * 7) return `${Math.floor(abs / 86400)}d`;
+  const sameYear = date.getFullYear() === new Date(now).getFullYear();
+  return formatDate(iso, { month: 'short', day: 'numeric', ...(sameYear ? {} : { year: 'numeric' }) });
+}
+
 /** Short day label for chart axes: "Oct 3". `date` is YYYY-MM-DD. */
 export const formatDay = (date: string) =>
   new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }).format(new Date(`${date}T00:00:00Z`));

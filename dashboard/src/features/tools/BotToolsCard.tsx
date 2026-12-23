@@ -39,6 +39,13 @@ export function BotToolsCard() {
     >
       <div className="grid gap-4">
         <Switch
+          checked={b.productSuggestions !== false}
+          disabled={!canWrite}
+          onCheckedChange={(v) => patchBot({ productSuggestions: v })}
+          label="Suggest products"
+          description="When a customer asks for a product, or sends a photo of one, the assistant searches your catalog, connected stores and website, and shows what fits with its picture, price and link. No tool has to be chosen for it."
+        />
+        <Switch
           checked={Boolean(b.toolsEnabled)}
           disabled={!canWrite}
           onCheckedChange={(v) => patchBot({ toolsEnabled: v })}
@@ -78,11 +85,11 @@ export function BotToolsCard() {
                     onChange={(e) => toggle(t.name, e.target.checked)}
                     label={
                       <span className="grid">
-                        <span className="flex items-center gap-1.5 font-mono text-xs font-semibold text-ink">
+                        <span className="flex items-center gap-1.5 text-xs font-semibold text-ink">
                           {t.name}
                           {t.built_in && <Badge tone="accent" className="px-1.5 py-0 font-sans text-[0.65rem]">{storeToolPlatform(t) ? `Built-in · ${storeToolPlatform(t)}` : 'Built-in'}</Badge>}
                           {!t.read_only && <Badge tone="warn" className="px-1.5 py-0 font-sans text-[0.65rem]">Changes data</Badge>}
-                          {skipped.has(t.name) && <Badge tone="danger" className="px-1.5 py-0 font-sans text-[0.65rem]">Skipped</Badge>}
+                          {skipped.has(t.name) && <Badge tone="danger" glyph="off" className="text-[0.65rem]">Skipped</Badge>}
                         </span>
                         <span className="line-clamp-1 text-xs text-ink-faint">{t.available ? t.description : t.unavailable_reason}</span>
                       </span>
@@ -98,9 +105,9 @@ export function BotToolsCard() {
                     onChange={(e) => toggle(name, e.target.checked)}
                     label={
                       <span className="grid">
-                        <span className="flex items-center gap-1.5 font-mono text-xs font-semibold text-ink">
+                        <span className="flex items-center gap-1.5 text-xs font-semibold text-ink">
                           {name}
-                          <Badge tone="danger" className="px-1.5 py-0 font-sans text-[0.65rem]">Deleted</Badge>
+                          <Badge tone="danger" dot className="text-[0.65rem]">Deleted</Badge>
                         </span>
                         <span className="line-clamp-1 text-xs text-ink-faint">No longer in the library. Untick to remove it.</span>
                       </span>

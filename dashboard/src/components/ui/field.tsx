@@ -71,31 +71,6 @@ export function Textarea({ className, ...rest }: ComponentProps<'textarea'>) {
   return <textarea className={cn('input', className)} {...rest} />;
 }
 
-/** Native select: fast, accessible, and the right picker on phones. */
-export function Select({
-  className,
-  size,
-  options,
-  placeholder,
-  ...rest
-}: Omit<ComponentProps<'select'>, 'size'> & {
-  size?: 'sm' | 'md';
-  options?: { value: string; label: string; disabled?: boolean }[];
-  placeholder?: string;
-}) {
-  return (
-    <select className={cn('input', size === 'sm' && 'input-sm', className)} {...rest}>
-      {placeholder !== undefined && <option value="">{placeholder}</option>}
-      {options?.map((o) => (
-        <option key={o.value} value={o.value} disabled={o.disabled}>
-          {o.label}
-        </option>
-      ))}
-      {rest.children}
-    </select>
-  );
-}
-
 export function Switch({
   checked,
   onCheckedChange,
@@ -187,7 +162,7 @@ export function Slider({
       </RSlider.Track>
       <RSlider.Thumb
         aria-label={label}
-        className="block size-[18px] rounded-full border border-line-strong bg-white shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-accent/50 [@media(pointer:coarse)]:size-6"
+        className="block size-[18px] rounded-full border border-line-strong bg-white shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-brand/50 [@media(pointer:coarse)]:size-6"
       />
     </RSlider.Root>
   );

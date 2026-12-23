@@ -1,7 +1,7 @@
 ---
 import { Check, Sparkles } from 'lucide-react';
 import Button from '../ui/Button.astro';
-import { PLANS, TRIAL_DAYS, USAGE_TERMS, YEARLY_SAVING, signupAttrs, type Billing } from '../../data/pricing';
+import { PLANS, USAGE_TERMS, YEARLY_SAVING, signupAttrs, type Billing } from '../../data/pricing';
 
 interface Props {
   /** Link to the full comparison on /pricing. Off on that page itself. */
@@ -67,7 +67,7 @@ const badge = 'chip save-chip bg-live-soft !px-2 !py-0.5 text-[0.72rem] font-sem
   <!-- Needs the script below, so it only shows once JS has marked the page. -->
   <div class="mt-10 hidden justify-center [.js_&]:flex">
     <div
-      class="relative inline-flex items-center gap-1 rounded-full border border-line bg-paper p-1 shadow-[var(--shadow-sm)]"
+      class="relative inline-flex items-center gap-1 rounded-full border border-white/90 bg-white/70 p-1 shadow-[var(--shadow-sm)]"
       role="group"
       aria-label="Billing period"
       data-billing-toggle
@@ -96,7 +96,7 @@ const badge = 'chip save-chip bg-live-soft !px-2 !py-0.5 text-[0.72rem] font-sem
   </div>
   <p class="sr-only" aria-live="polite" data-billing-status></p>
 
-  <ul class="mt-10 grid items-stretch gap-4 lg:grid-cols-3">
+  <ul class="mt-10 grid items-stretch gap-7 lg:grid-cols-3 lg:gap-4">
     {PLANS.map((plan) => {
       const cols = reels(plan.price);
       // Priced on request: a fixed label that ignores the billing toggle.
@@ -104,14 +104,14 @@ const badge = 'chip save-chip bg-live-soft !px-2 !py-0.5 text-[0.72rem] font-sem
       return (
       <li
         class:list={[
-          // On desktop the cards share seven rows, so each section (and the
+          // On desktop the cards share six rows (one per direct child), so each section (and the
           // button) lines up across all three whatever the copy above it.
-          'card relative flex flex-col p-6 sm:p-8 lg:row-span-7 lg:grid lg:grid-rows-subgrid lg:gap-y-0',
-          plan.featured ? 'plan-featured' : '!bg-paper transition-colors hover:!border-line-strong',
+          'card relative flex flex-col p-6 sm:p-8 lg:row-span-6 lg:grid lg:grid-rows-subgrid lg:gap-y-0',
+          plan.featured && 'plan-featured',
         ]}
       >
         <div class="flex items-center justify-between gap-3">
-          <h3 class="text-xl font-bold tracking-tight">{plan.name}</h3>
+          <h3 class="text-xl font-semibold tracking-tight">{plan.name}</h3>
           {plan.featured && (
             <span class="plan-pill chip">
               <Sparkles size={12} strokeWidth={2.4} aria-hidden="true" />
@@ -124,7 +124,7 @@ const badge = 'chip save-chip bg-live-soft !px-2 !py-0.5 text-[0.72rem] font-sem
         <div class="mt-6">
           <p class="flex items-baseline gap-2">
             {cols && plan.price ? (
-              <span class="text-[2.6rem] font-bold leading-none tracking-[-0.03em] tabular-nums">
+              <span class="text-[3.25rem] font-semibold leading-none tracking-[-0.045em] tabular-nums">
                 <!-- The reels are decoration, drawn entirely in CSS (the "$" and
                      each 0–9 strip are generated content), so the page's text
                      holds only the real price below, never a run of digits. -->
@@ -143,7 +143,7 @@ const badge = 'chip save-chip bg-live-soft !px-2 !py-0.5 text-[0.72rem] font-sem
                 <span class="sr-only hidden group-data-[billing=yearly]/pricing:inline">{usd(plan.price.yearly)}</span>
               </span>
             ) : (
-              <span class="grid text-[2.6rem] font-bold leading-none tracking-[-0.03em] tabular-nums">
+              <span class="grid text-[3.25rem] font-semibold leading-none tracking-[-0.045em] tabular-nums">
                 {variants.map((v) => <span class:list={swap(v.billing)}>{v.amount === null ? 'Custom' : usd(v.amount)}</span>)}
               </span>
             )}
@@ -153,35 +153,34 @@ const badge = 'chip save-chip bg-live-soft !px-2 !py-0.5 text-[0.72rem] font-sem
             {variants.map((v) => <span class:list={swap(v.billing)}>{v.note}</span>)}
           </p>
         </div>
-        <!-- Kept as a blank row on plans without a trial so the rows stay in step. -->
-        <p class:list={['mono mt-4 text-[0.66rem] text-accent', !plan.trial && 'invisible']} aria-hidden={plan.trial ? undefined : 'true'}>
-          {TRIAL_DAYS}-day free trial
-        </p>
-
-        <div class="mt-7">
+        <div class="mt-6">
           <Button href={plan.cta.href} variant={plan.featured ? 'primary' : 'ghost'} arrow={false} class="w-full" {...signupAttrs(plan)}>
             {plan.cta.label}
           </Button>
         </div>
 
-        <dl class="mt-7 grid grid-cols-2 gap-3 rounded-xl border border-line bg-surface-2/60 p-4">
-          <div>
-            <dt class="mono flex items-center gap-1 text-[0.62rem] text-ink-faint">
+        <dl class="mt-6 divide-y divide-line border-t border-line">
+          <div class="flex items-center justify-between gap-3 py-3">
+            <dt class="flex items-center gap-1.5 text-[0.875rem] text-ink-muted">
               {USAGE_TERMS.replies.term}
               <button type="button" class="tip" data-tip={USAGE_TERMS.replies.text} aria-label={`What does ${USAGE_TERMS.replies.term} mean?`} aria-describedby="usage-replies">?</button>
             </dt>
-            <dd class="mt-1 text-[1.05rem] font-bold tracking-tight tabular-nums text-ink">{plan.usage.replies}<span class:list={['text-[0.78rem] font-medium text-ink-faint', plan.usage.replies === 'Unlimited' && 'hidden']}> / mo</span></dd>
+            <dd class="text-[0.95rem] font-semibold tracking-tight tabular-nums text-ink">
+              {plan.usage.replies}{plan.usage.replies !== 'Unlimited' && <span class="text-[0.8rem] font-normal text-ink-faint"> / mo</span>}
+            </dd>
           </div>
-          <div>
-            <dt class="mono flex items-center gap-1 text-[0.62rem] text-ink-faint">
+          <div class="flex items-center justify-between gap-3 py-3">
+            <dt class="flex items-center gap-1.5 text-[0.875rem] text-ink-muted">
               {USAGE_TERMS.tickets.term}
               <button type="button" class="tip" data-tip={USAGE_TERMS.tickets.text} aria-label={`What does ${USAGE_TERMS.tickets.term} mean?`} aria-describedby="usage-tickets">?</button>
             </dt>
-            <dd class="mt-1 text-[1.05rem] font-bold tracking-tight tabular-nums text-ink">{plan.usage.tickets}<span class:list={['text-[0.78rem] font-medium text-ink-faint', plan.usage.tickets === 'Unlimited' && 'hidden']}> / mo</span></dd>
+            <dd class="text-[0.95rem] font-semibold tracking-tight tabular-nums text-ink">
+              {plan.usage.tickets}{plan.usage.tickets !== 'Unlimited' && <span class="text-[0.8rem] font-normal text-ink-faint"> / mo</span>}
+            </dd>
           </div>
         </dl>
 
-        <div class="mt-6 border-t border-line pt-6">
+        <div class="border-t border-line pt-6">
           <p class="text-[0.85rem] font-semibold text-ink">{plan.includes}</p>
           <ul class="mt-4 space-y-3 text-[0.92rem] text-ink-muted">
             {plan.features.map((f) => (
@@ -219,14 +218,18 @@ const badge = 'chip save-chip bg-live-soft !px-2 !py-0.5 text-[0.72rem] font-sem
 </div>
 
 <style>
-  /* The featured card: a 1.5px ink border and a deeper shadow. No lift, so
-     its button stays level with the others. */
+  /* The featured card: white with a faint wash of the hero's light (the .aura
+     colours) across the top, inside a thin violet edge. The edge is a second
+     background showing through a transparent border, as on .btn-primary. */
   .plan-featured {
-    border: 1.5px solid var(--color-ink) !important;
-    background: var(--color-surface) !important;
-    box-shadow:
-      0 0 0 6px rgb(10 10 10 / 0.04),
-      var(--shadow-lg) !important;
+    border: 1.5px solid transparent;
+    background:
+      radial-gradient(75% 230px at 0% 0, rgb(196 218 251 / 0.6), transparent) padding-box,
+      radial-gradient(70% 200px at 50% 0, rgb(214 205 246 / 0.6), transparent) padding-box,
+      radial-gradient(75% 230px at 100% 0, rgb(247 211 234 / 0.6), transparent) padding-box,
+      linear-gradient(#fff, #fff) padding-box,
+      linear-gradient(180deg, var(--color-indigo), var(--color-violet) 45%, #dcd3f8) border-box;
+    box-shadow: var(--shadow-lg);
   }
 
   /* "Most popular": a pill sitting on the top border, centred. */
@@ -242,7 +245,7 @@ const badge = 'chip save-chip bg-live-soft !px-2 !py-0.5 text-[0.72rem] font-sem
     font-size: 0.72rem;
     font-weight: 700;
     letter-spacing: 0.02em;
-    box-shadow: var(--shadow-md);
+    box-shadow: var(--shadow-sm);
   }
 
   /* Toggle thumb. The script measures the pressed button into --l/--t/--r/--b;
@@ -311,21 +314,27 @@ const badge = 'chip save-chip bg-live-soft !px-2 !py-0.5 text-[0.72rem] font-sem
     position: relative;
     display: inline-grid;
     place-items: center;
-    width: 14px;
-    height: 14px;
+    width: 16px;
+    height: 16px;
+    min-height: 0; /* not the 44px every button gets on touch; ::before is the tap area */
     border-radius: 50%;
     border: 1px solid var(--color-line-strong);
     color: var(--color-ink-faint);
-    font-size: 0.56rem;
+    font-size: 0.6rem;
     font-weight: 700;
     line-height: 1;
     cursor: help;
   }
   .tip:hover,
-  .tip:focus-visible {
+  .tip:focus {
     color: var(--color-ink);
     border-color: var(--color-ink);
     outline: none;
+  }
+  .tip::before {
+    content: '';
+    position: absolute;
+    inset: -14px;
   }
   .tip::after {
     content: attr(data-tip);
@@ -355,7 +364,7 @@ const badge = 'chip save-chip bg-live-soft !px-2 !py-0.5 text-[0.72rem] font-sem
     pointer-events: none;
   }
   .tip:hover::after,
-  .tip:focus-visible::after {
+  .tip:focus::after {
     opacity: 1;
     visibility: visible;
     translate: -50% 0;
@@ -424,6 +433,8 @@ const badge = 'chip save-chip bg-live-soft !px-2 !py-0.5 text-[0.72rem] font-sem
         options.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
         place();
         status.textContent = billing === 'yearly' ? 'Showing yearly prices, billed annually.' : 'Showing monthly prices.';
+        // The compare table on /pricing shows the same period.
+        document.querySelectorAll<HTMLElement>('[data-billing-sync]').forEach((el) => (el.dataset.billing = billing));
         // Sign-up buttons (here and in the compare table) carry the chosen period into checkout.
         document.querySelectorAll<HTMLAnchorElement>(`[data-signup-${billing}]`).forEach((a) => {
           a.href = a.dataset[billing === 'yearly' ? 'signupYearly' : 'signupMonthly']!;

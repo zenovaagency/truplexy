@@ -19,11 +19,12 @@ import { SITE } from './src/data/site.ts';
  * @type {Record<string, string[]>}
  */
 const PAGE_SOURCES = {
-  '/': ['src/pages/index.astro', 'src/components/home', 'src/data'],
+  '/': ['src/pages/index.astro', 'src/components/home', 'src/islands', 'src/data'],
+  '/about': ['src/pages/about.astro', 'src/components/home/WhatIs.astro', 'src/components/home/About.astro', 'src/data/legal.ts', 'src/data/channels.ts', 'src/data/site.ts'],
   '/pricing': ['src/pages/pricing.astro', 'src/components/pricing', 'src/data/pricing.ts', 'src/data/site.ts'],
-  '/docs/web-sdk': ['src/pages/docs/web-sdk.astro', 'src/components/docs', 'src/layouts/Docs.astro', 'src/styles/docs.css', 'dashboard/src/features/integrations/snippets/web-sdk.ts'],
-  '/docs': ['src/pages/docs/index.astro', 'src/data/setup-guides.ts'],
-  '/channels': ['src/pages/channels/index.astro', 'src/data/channel-pages.ts', 'src/data/channels.ts'],
+  '/docs/web-sdk': ['src/pages/docs/web-sdk.astro', 'src/components/docs', 'src/layouts/Docs.astro', 'src/styles/docs.css', 'src/data/doc-nav.ts', 'dashboard/src/features/integrations/snippets/web-sdk.ts'],
+  '/docs': ['src/pages/docs/index.astro', 'src/components/docs/DocsSearch.astro', 'src/data/doc-nav.ts', 'src/data/setup-guides.ts', 'src/data/channel-setup.ts'],
+  '/channels': ['src/pages/channels/index.astro', 'src/data/channel-pages.ts', 'src/data/channel-setup.ts', 'src/data/channels.ts'],
   '/changelog': ['src/pages/changelog.astro', 'src/data/changelog.ts'],
   '/privacy': ['src/pages/privacy.astro', 'src/data/legal.ts', 'src/data/site.ts'],
   '/terms': ['src/pages/terms.astro', 'src/data/legal.ts', 'src/data/site.ts'],
@@ -40,9 +41,10 @@ const PREFIX_SOURCES = {
   '/channels/': [
     'src/pages/channels/[id].astro',
     'src/components/channels',
-    'src/layouts/Docs.astro',
-    'src/styles/docs.css',
+    'src/components/ui/FaqList.astro',
     'src/data/channel-pages.ts',
+    'src/data/channel-demos.ts',
+    'src/data/channel-setup.ts',
     'src/data/channels.ts',
     'src/data/pricing.ts',
   ],
@@ -51,6 +53,7 @@ const PREFIX_SOURCES = {
     'src/layouts/Docs.astro',
     'src/styles/docs.css',
     'src/components/docs',
+    'src/data/doc-nav.ts',
     'src/data/setup-guides.ts',
     'src/data/channels.ts',
     'src/data/snippets.ts',

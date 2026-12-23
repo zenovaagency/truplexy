@@ -1,26 +1,132 @@
 ---
 /**
- * One tile of the features bento: a decorative illustration, then the title and a short description. The illustration is aria-hidden —
- * the text carries the meaning.
+ * The shell of one Features card: a scene behind (`backdrop` slot), a looping
+ * illustration, then the title and a short description. The scenes are in
+ * ./features. The illustration is aria-hidden: the text carries the meaning.
+ *
+ * Motion contract for the scenes:
+ * - The styles without animation are the finished picture. Loops sit inside
+ *   `prefers-reduced-motion: no-preference`, so still visitors see that.
+ * - Loops read `animation-play-state: var(--play, running)`. The script below
+ *   pauses every card that is off screen.
+ * - Give a loop a name in the `animation` shorthand, or use longhands: the CSS
+ *   minifier drops a shorthand without a name.
+ * - Loops go on inner elements; the <article> itself has the entrance.
+ *
+ * `layout="side"` puts the text beside the illustration once the card is wide
+ * enough. Scenes can follow with `@container fx (min-width: 544px)`.
  */
-interface Props {
+export interface Props {
   title: string;
   body: string;
+  layout?: 'stack' | 'side';
   class?: string;
+  /** Entrance delay in ms, to ripple a row of cards. */
+  delay?: number;
 }
-const { title, body, class: className = '' } = Astro.props;
+const { title, body, layout = 'stack', class: className = '', delay = 0 } = Astro.props;
 ---
 
-<article
-  class:list={['flex flex-col overflow-hidden rounded-[20px] border border-line bg-ground-cream', className]}
->
-  <div class="relative grid h-[230px] place-items-center overflow-hidden" aria-hidden="true">
-    <div class="relative">
-      <slot />
+<article class:list={['fx-card', layout === 'side' && 'fx-side', className]} style={`--enter-delay: ${delay}ms`} data-fx>
+  <div class="fx-backdrop" aria-hidden="true"><slot name="backdrop" /></div>
+  <div class="fx-inner">
+    <div class="fx-stage" aria-hidden="true"><slot /></div>
+    <div class="fx-text">
+      <h3 class="text-[1.125rem] font-semibold tracking-tight">{title}</h3>
+      <p class="mt-1.5 text-[0.92rem] leading-relaxed text-ink-muted">{body}</p>
     </div>
   </div>
-  <div class="px-6 pb-6">
-    <h3 class="text-[1.0625rem] font-semibold tracking-tight">{title}</h3>
-    <p class="mt-1.5 text-[0.9rem] leading-relaxed text-ink-muted">{body}</p>
-  </div>
 </article>
+
+<style>
+  .fx-card {
+    container: fx / inline-size;
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    overflow: hidden;
+    border-radius: 24px;
+    background: var(--color-surface-2);
+    box-shadow: 0 0 0 1px rgb(40 32 100 / 0.07), var(--shadow-sm);
+    transition: box-shadow 500ms var(--ease-out-expo);
+  }
+  /* A light inner rim, above the scene. */
+  .fx-card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.6);
+    pointer-events: none;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .fx-card:hover { box-shadow: 0 0 0 1px rgb(40 32 100 / 0.09), var(--shadow-md); }
+  }
+
+  .fx-backdrop {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    border-radius: inherit;
+  }
+
+  .fx-inner { display: flex; flex-direction: column; }
+  .fx-stage {
+    position: relative;
+    display: grid;
+    flex: 1;
+    place-items: center;
+    min-height: 272px;
+    padding: 24px 20px 12px;
+  }
+  .fx-text { padding: 8px 24px 24px; }
+
+  @container fx (min-width: 544px) {
+    .fx-side .fx-inner { flex-direction: row-reverse; align-items: stretch; }
+    .fx-side .fx-stage { flex: 1 1 62%; }
+    .fx-side .fx-text { flex: 1 1 38%; align-self: flex-end; padding: 28px 8px 28px 28px; }
+  }
+
+  [data-play='off'] { --play: paused; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    [data-enter='wait'] { opacity: 0; }
+    [data-enter='in'] { animation: fx-enter 800ms var(--ease-out-expo) var(--enter-delay, 0ms) backwards; }
+  }
+  @media print {
+    [data-enter='wait'] { opacity: 1; }
+  }
+  @keyframes fx-enter {
+    from { opacity: 0; transform: translateY(24px); }
+  }
+</style>
+
+<script>
+  // Cards below the fold wait for their entrance; every loop runs only while
+  // its card is on screen. Without this script the cards show and play as is.
+  const cards = document.querySelectorAll<HTMLElement>('[data-fx]');
+
+  const enter = new IntersectionObserver(
+    (entries) => {
+      for (const e of entries) {
+        if (!e.isIntersecting) continue;
+        (e.target as HTMLElement).dataset.enter = 'in';
+        enter.unobserve(e.target);
+      }
+    },
+    { threshold: 0.12 },
+  );
+  const play = new IntersectionObserver((entries) => {
+    for (const e of entries) (e.target as HTMLElement).dataset.play = e.isIntersecting ? 'on' : 'off';
+  });
+
+  cards.forEach((card) => {
+    if (card.getBoundingClientRect().top > window.innerHeight) {
+      card.dataset.enter = 'wait';
+      enter.observe(card);
+    }
+    card.dataset.play = 'off';
+    play.observe(card);
+  });
+</script>

@@ -196,8 +196,8 @@ describe('the public docs cover pictures over plain HTTP', () => {
 
   const snippets = join(process.cwd(), 'src/features/integrations/snippets');
 
-  it('only the packs with a Discord bot, and only that bot, upload pictures; the others are as they were', () => {
-    for (const f of ['php', 'java', 'ruby', 'chat-api', 'types', 'web-sdk', 'wordpress-plugin']) {
+  it('only the packs with a Discord bot, and only that bot, upload pictures; the WordPress plugin does it by itself', () => {
+    for (const f of ['php', 'java', 'ruby', 'chat-api', 'types', 'web-sdk']) {
       expect(readFileSync(join(snippets, `${f}.ts`), 'utf8'), f).not.toMatch(/\/attachments|attachments:|image input|registerImage|uploadImage/i);
     }
     for (const f of ['node', 'python', 'go', 'csharp']) {

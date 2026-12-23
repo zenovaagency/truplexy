@@ -4,7 +4,7 @@ Tags: chat, live chat, support, ai, chatbot
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.8
+Stable tag: 1.0.9
 License: MIT
 
 AI customer support that keeps one conversation going, with handoff to your team. Your chat key stays on your server.
@@ -87,6 +87,10 @@ If your site is behind Cloudflare or another proxy, every visitor may seem to co
 
 == Changelog ==
 
+= 1.0.9 =
+* Product suggestions: when a customer asks for a product, the reply shows cards with its picture, price, stock and description, linked to the product page. The assistant reads them from your store as it answers.
+* Customers can send a photo, such as a product they want to find, when your plan includes image input. The photo is shrunk in their browser, goes to Truplexy, and isn't kept on your site.
+
 = 1.0.8 =
 * A new look: the chat window is frosted glass with a soft blue, violet and pink glow, in light and dark. On phones it is solid.
 * The chat button grows into the window when the chat opens, and the window shrinks back into it when it closes. The button is hidden while the chat is open; the window has its own close button.
@@ -146,6 +150,9 @@ If your site is behind Cloudflare or another proxy, every visitor may seem to co
 * First release.
 
 == Upgrade Notice ==
+
+= 1.0.9 =
+Product cards in replies, and customers can send a photo to find a product.
 
 = 1.0.8 =
 A new frosted-glass chat window that grows out of the chat button. Your colour no longer fills the window's header.

@@ -80,7 +80,7 @@ export function NotFoundState({ title, description, back, size = 'lg', className
         description ?? (
           <>
             <p>Nothing lives at this address. It may have moved, or the link has a typo.</p>
-            <code className="mt-3 inline-block max-w-full break-all rounded-lg border border-line bg-surface-2 px-2.5 py-1 font-mono text-xs text-ink-muted">
+            <code className="mt-3 inline-block max-w-full break-all rounded-lg border border-line bg-surface-2 px-2.5 py-1 text-xs text-ink-muted">
               {pathname}
             </code>
           </>

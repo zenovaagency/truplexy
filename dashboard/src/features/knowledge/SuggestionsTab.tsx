@@ -184,7 +184,7 @@ function SuggestionCard({ suggestion: s, writable }: { suggestion: KnowledgeSugg
               <Input value={title} onChange={(e) => setTitle(e.target.value.slice(0, 160))} autoFocus />
             </Field>
             <Field label="Content" aside={`${formatNumber(content.length)}/50,000`}>
-              <Textarea value={content} onChange={(e) => setContent(e.target.value.slice(0, 50_000))} rows={10} className="font-mono text-[0.8125rem]" />
+              <Textarea value={content} onChange={(e) => setContent(e.target.value.slice(0, 50_000))} rows={10} className="text-[0.8125rem]" />
             </Field>
           </>
         ) : (

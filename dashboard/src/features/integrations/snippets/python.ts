@@ -201,7 +201,7 @@ async def api(method: str, path: str, body: dict | None = None, retry: bool = Tr
 
 def public(conv: dict) -> dict:
     """What the visitor may see: no background "[Context only" messages."""
-    keep = ("id", "role", "content", "author", "agent", "created_at")
+    keep = ("id", "role", "content", "author", "agent", "products", "created_at")
     messages = [
         {k: m[k] for k in keep if k in m}
         for m in conv["messages"]
@@ -310,7 +310,7 @@ async def truplexy(request: Request):
                     raise
                 conv, ticket = await start_conversation(body.get("customer"), request)
                 r = await api("POST", f"/conversations/{conv}/messages", {"message": text})
-            return {"session": sign(conv), "message": r["message"], "reply": r["reply"], "status": r["status"], "sources": r.get("sources", []), **({"ticket": ticket} if ticket else {})}
+            return {"session": sign(conv), "message": r["message"], "reply": r["reply"], "status": r["status"], "sources": r.get("sources", []), "products": r.get("products", []), **({"ticket": ticket} if ticket else {})}
         if action == "history":
             if not conv:
                 return {"session": None}

@@ -85,13 +85,12 @@ import { WEB_SDK_DOCS, type IntegrationCode, type Lang, type LangPack } from './
 const SHOPIFY_SWITCH_NOTE = "Turning it back on doesn't restore the store's tools after an uninstall in Shopify; Reconnect does.";
 
 export default function IntegrationsPage() {
-  const { href, bot } = useScopeCtx();
+  const { href } = useScopeCtx();
   const webhook = useWebhook();
   return (
     <Page>
       <PageHeader
         title="Integrations"
-        description={`Connect ${bot.name} to the places your customers already talk to you. Every channel uses the same assistant, knowledge and ticket queue.`}
       />
       <SubNav
         items={[
@@ -188,7 +187,7 @@ export function CatalogTab() {
               aria-pressed={group === g}
               className={cn(
                 'chip h-8 border transition-colors',
-                group === g ? 'border-accent bg-accent-soft text-accent' : 'border-line bg-surface text-ink-muted hover:border-line-strong',
+                group === g ? 'border-brand bg-accent-soft text-accent' : 'border-line bg-surface text-ink-muted hover:border-brand/40',
               )}
             >
               {g === 'all' ? 'All' : g === 'connected' ? `Connected · ${connectedCount}` : GROUP_LABEL[g as IntegrationGroup]}
@@ -270,7 +269,7 @@ export function CatalogTab() {
                     </div>
                   </>
                 );
-                const cls = cn(CARD, 'transition-all hover:-translate-y-0.5 hover:border-line-strong hover:shadow-md');
+                const cls = cn(CARD, 'transition-all hover:-translate-y-0.5 hover:border-brand/40 hover:shadow-md');
                 return i.id === 'webhooks' ? (
                   <Link key={i.id} to={href('integrations/webhook')} className={cls}>
                     {card}
@@ -488,7 +487,7 @@ function GuideSheet({ integration: i, onClose }: { integration?: Integration; on
           <div className="flex items-center gap-3 rounded-[14px] border border-line bg-surface-2/50 p-3.5">
             <IntegrationIcon i={i} size={44} />
             <p className="text-[0.8125rem] text-ink-muted">
-              <span className="font-semibold text-ink">How it works:</span>{' '}
+              <span className="font-semibold text-ink">How it works:</span>{''}
               {i.widget ? (
                 <>
                   The Truplexy widget on your site sends each message to one route on your server, which asks Truplexy with a chat key. When your team replies from Tickets, the reply shows up in the widget by itself.
@@ -535,7 +534,7 @@ function GuideSheet({ integration: i, onClose }: { integration?: Integration; on
                     <li key={k.id} className="flex items-center gap-2 text-[0.8125rem]">
                       <KeyRound className="size-3.5 text-live" />
                       <span className="font-medium text-ink">{k.name}</span>
-                      <code className="font-mono text-xs text-ink-faint">{k.key_prefix}…</code>
+                      <code className="text-xs text-ink-faint">{k.key_prefix}…</code>
                       <span className="ml-auto text-xs text-ink-faint">{k.last_used_at ? `used ${formatRelative(k.last_used_at)}` : 'never used'}</span>
                     </li>
                   ))}
@@ -552,7 +551,7 @@ function GuideSheet({ integration: i, onClose }: { integration?: Integration; on
                 {i.download ? (
                   'Paste it on the plugin’s settings page in WordPress (Settings → Truplexy Chat).'
                 ) : (
-                  <>Set it as <code className="font-mono">TRUPLEXY_CHAT_KEY</code> on your server.</>
+                  <>Set it as <code className="">TRUPLEXY_CHAT_KEY</code> on your server.</>
                 )}{' '}
                 Manage keys under{' '}
                 <Link to={href('api-keys')} className="text-accent hover:underline">API keys</Link>.
@@ -571,7 +570,7 @@ function GuideSheet({ integration: i, onClose }: { integration?: Integration; on
                     <a href={i.download.url} target="_blank" rel="noopener noreferrer">{i.download.label}</a>
                   </Button>
                   <p className="text-xs text-ink-faint">
-                    Prefer to keep the key out of the database? Add <code className="font-mono">define('TRUPLEXY_CHAT_KEY', 'tpx_…');</code> to wp-config.php instead of pasting it.
+                    Prefer to keep the key out of the database? Add <code className="">define('TRUPLEXY_CHAT_KEY', 'tpx_…');</code> to wp-config.php instead of pasting it.
                   </p>
                 </div>
               ) : i.id === 'web' ? (
@@ -609,7 +608,7 @@ function GuideSheet({ integration: i, onClose }: { integration?: Integration; on
                       <li key={c.id} className="flex items-center gap-2 text-[0.8125rem]">
                         <CheckCircle2 className={cn('size-3.5', c.active ? 'text-live' : 'text-ink-faint')} />
                         <span className="font-medium text-ink">{c.name}</span>
-                        <code className="truncate font-mono text-xs text-ink-faint">{c.external_id}</code>
+                        <code className="truncate text-xs text-ink-faint">{c.external_id}</code>
                         <span className="ml-auto shrink-0 text-xs text-ink-faint">{!c.enabled ? 'off' : c.active ? (wooLost ? 'access lost' : 'connected') : 'unavailable'}</span>
                       </li>
                     ))}
@@ -641,18 +640,18 @@ function GuideSheet({ integration: i, onClose }: { integration?: Integration; on
                 <p className="text-[0.8125rem] text-ink-muted">
                   {i.teamSide ? (
                     <>
-                      When a ticket is escalated, Truplexy calls your webhook with <code className="font-mono text-xs">ticket.updated</code>. Verify the signature, then post it for your team.
+                      When a ticket is escalated, Truplexy calls your webhook with <code className="text-xs">ticket.updated</code>. Verify the signature, then post it for your team.
                     </>
                   ) : (
                     <>
-                      When someone replies from Tickets, Truplexy calls your webhook with <code className="font-mono text-xs">message.created</code>. Verify the signature, then deliver it.
+                      When someone replies from Tickets, Truplexy calls your webhook with <code className="text-xs">message.created</code>. Verify the signature, then deliver it.
                     </>
                   )}
                 </p>
                 {webhook.data ? (
                   <p className="flex items-center gap-2 text-[0.8125rem]">
                     <span className={cn('size-2 rounded-full', webhook.data.enabled ? 'bg-live' : 'bg-warn')} />
-                    <span className="truncate font-mono text-xs text-ink">{webhook.data.url}</span>
+                    <span className="truncate text-xs text-ink">{webhook.data.url}</span>
                     <Link to={href('integrations/webhook')} className="ml-auto shrink-0 text-xs font-semibold text-accent hover:underline">Manage</Link>
                   </p>
                 ) : (
@@ -739,11 +738,11 @@ function WebWidgetCode() {
       <RecipePicker label="Your site" recipes={list} value={recipe?.id ?? pick} onChange={setPick} />
       {recipe ? <RecipeCode recipe={recipe} /> : <CodeLoading error={recipes.isError} />}
       <p className="text-xs text-ink-faint">
-        Set <code className="font-mono">endpoint</code> to your route from step 2. The title, greeting, colour, picture and position come from{' '}
+        Set <code className="">endpoint</code> to your route from step 2. The title, greeting, colour, picture and position come from{''}
         <Link to={href('integrations/widget')} className="font-semibold text-accent hover:underline">
           Chat widget
         </Link>
-        , shared by every site you add the chat to. An attribute you set here, such as <code className="font-mono">accent</code>, wins over it.
+        , shared by every site you add the chat to. An attribute you set here, such as <code className="">accent</code>, wins over it.
       </p>
     </>
   );
@@ -767,11 +766,11 @@ function GuideChannel({ integration: i, channels, value, onChange }: { integrati
               <label
                 className={cn(
                   'flex items-center gap-2.5 rounded-[10px] border px-3 py-2 text-[0.8125rem]',
-                  value === c.id ? 'border-accent bg-accent-soft/50' : 'border-line',
+                  value === c.id ? 'border-brand bg-hover' : 'border-line',
                   c.active ? 'cursor-pointer' : 'opacity-60',
                 )}
               >
-                <input type="radio" name="guide-channel" className="accent-[var(--color-accent)]" checked={value === c.id} disabled={!c.active} onChange={() => onChange(c.id)} />
+                <input type="radio" name="guide-channel" className="accent-brand" checked={value === c.id} disabled={!c.active} onChange={() => onChange(c.id)} />
                 <span className="flex-1 truncate font-medium text-ink">{c.name}</span>
                 <span className="text-xs text-ink-faint">{pluralize(c.api_keys, 'key')}</span>
                 <ChannelStatusBadge channel={c} />
@@ -921,7 +920,7 @@ export function ChannelsTab() {
               {c.external_id && (
                 <>
                   {' · '}
-                  <span className="font-mono">{c.external_id}</span>
+                  <span className="">{c.external_id}</span>
                 </>
               )}
             </span>
@@ -1070,7 +1069,6 @@ export function ChannelsTab() {
       <Card
         flush
         title={`Channels of ${bot.name}`}
-        description="Each place customers reach the assistant, such as a Discord server or your website's chat. Tickets show which channel they came from."
         actions={
           writable && (
             <span className="flex items-center gap-2">
@@ -1258,7 +1256,7 @@ function ChannelSheet({ channel, onClose }: { channel: Channel | 'new' | { type:
         </Field>
         {!connected && (
           <Field label="External ID" optional hint="The platform's own ID for it, such as a Discord server ID or a phone number." aside={`${c.external_id.length}/128`}>
-            <Input value={c.external_id} onChange={(e) => set('external_id', e.target.value.slice(0, 128))} className="font-mono text-xs" />
+            <Input value={c.external_id} onChange={(e) => set('external_id', e.target.value.slice(0, 128))} className="text-xs" />
           </Field>
         )}
         <Switch
@@ -1427,7 +1425,7 @@ export function WebhookTab() {
         <Card
           title={`Webhook for ${bot.name}`}
           description="Truplexy calls this URL when your team replies to or updates a ticket from a chat API conversation (message.created, ticket.updated)."
-          actions={w && <Badge tone={w.enabled ? 'live' : 'warn'} dot>{w.enabled ? 'Active' : 'Paused'}</Badge>}
+          actions={w && <Badge tone={w.enabled ? 'live' : 'warn'} glyph={w.enabled ? 'done' : 'waiting'}>{w.enabled ? 'Active' : 'Paused'}</Badge>}
         >
           <div className="grid gap-5">
             {secret && (
@@ -1457,7 +1455,7 @@ export function WebhookTab() {
                       onChange={(e) => (setUrl(e.target.value.trim()), setUrlError(null))}
                       placeholder="https://your-server.com/truplexy-webhook"
                       aria-label="Endpoint URL"
-                      className="font-mono text-xs"
+                      className="text-xs"
                     />
                   </Field>
                   {writable && (
@@ -1482,8 +1480,8 @@ export function WebhookTab() {
                 <DescList
                   items={[
                     { label: 'Deliveries', value: w.enabled ? 'On' : 'Paused' },
-                    { label: 'Events', value: <span className="flex flex-wrap gap-1.5">{w.events.map((e) => <Badge key={e} tone="outline" className="font-mono">{e}</Badge>)}</span> },
-                    { label: 'Signing secret', value: <code className="font-mono text-xs">{w.secret_hint}</code> },
+                    { label: 'Events', value: <span className="flex flex-wrap gap-1.5">{w.events.map((e) => <Badge key={e} tone="outline" className="">{e}</Badge>)}</span> },
+                    { label: 'Signing secret', value: <code className="text-xs">{w.secret_hint}</code> },
                     { label: 'Created', value: formatDateTime(w.created_at) },
                   ]}
                 />
@@ -1517,7 +1515,7 @@ export function WebhookTab() {
               {delivery.ok ? <CheckCircle2 className="mt-0.5 size-5 text-live" /> : <XCircle className="mt-0.5 size-5 text-danger" />}
               <div className="grid gap-1 text-[0.8125rem]">
                 <p className="font-semibold text-ink">
-                  {delivery.ok ? 'Delivered' : 'Failed'} · <span className="font-mono text-xs">{delivery.event}</span>
+                  {delivery.ok ? 'Delivered' : 'Failed'} · <span className="text-xs">{delivery.event}</span>
                 </p>
                 <p className="text-ink-muted">
                   {delivery.status ? `Your server answered ${delivery.status}` : 'No answer'}
@@ -1540,7 +1538,7 @@ export function WebhookTab() {
             items={[
               { label: 'X-Truplexy-Event', value: 'message.created, ticket.updated or ping' },
               { label: 'X-Truplexy-Delivery', value: 'Event ID; a retry reuses it' },
-              { label: 'X-Truplexy-Signature', value: <code className="font-mono text-xs">t=…,v1=…</code> },
+              { label: 'X-Truplexy-Signature', value: <code className="text-xs">t=…,v1=…</code> },
             ]}
           />
           <WebhookCode />

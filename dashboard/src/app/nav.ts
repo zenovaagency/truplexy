@@ -80,16 +80,26 @@ export interface NavSection {
 
 export const BUSINESS_NAV: NavSection[] = [
   {
-    label: 'Workspace',
+    label: 'Home',
     items: [
       { id: 'overview', label: 'Overview', path: 'overview', icon: LayoutDashboard, permission: 'usage.read', key: 'o', prefetch: pages.overview, keywords: ['dashboard', 'stats', 'usage', 'metrics'] },
       { id: 'usage', label: 'Usage', path: 'usage', icon: BarChart3, permission: 'usage.read', key: 'u', prefetch: pages.usage, keywords: ['costs', 'replies', 'spend', 'limits', 'plan', 'model', 'billing'] },
+    ],
+  },
+  {
+    label: 'Support',
+    items: [
       { id: 'tickets', label: 'Tickets', path: 'tickets', icon: Inbox, permission: 'tickets.read', key: 't', prefetch: pages.tickets, keywords: ['inbox', 'support', 'conversations', 'handoffs'] },
       { id: 'customers', label: 'Customers', path: 'customers', icon: UserRound, permission: 'customers.read', key: 'c', prefetch: pages.customers, keywords: ['people', 'contacts', 'visitors', 'email', 'users'] },
-      { id: 'products', label: 'Products', path: 'products', icon: Package, permission: 'products.read', key: 'r', prefetch: pages.products, feature: 'products', keywords: ['catalog', 'inventory', 'prices', 'stock', 'import', 'csv', 'shop'] },
       { id: 'queries', label: 'Queries', path: 'queries', icon: ClipboardList, permission: 'queries.read', key: 'q', prefetch: pages.queries, feature: 'queries', keywords: ['requests', 'payments', 'orders', 'delivery', 'refunds', 'cases', 'forms', 'query types', 'types', 'statuses'] },
-      { id: 'properties', label: 'Properties', path: 'properties', icon: SlidersHorizontal, permission: 'properties.read', key: 'f', prefetch: pages.properties, feature: 'properties', keywords: ['custom fields', 'fields', 'attributes', 'customer data'] },
+    ],
+  },
+  {
+    label: 'Knowledge',
+    items: [
       { id: 'knowledge', label: 'Knowledge base', path: 'knowledge', icon: BookOpen, permission: 'knowledge.read', key: 'k', prefetch: pages.knowledge, keywords: ['documents', 'articles', 'upload', 'rag'] },
+      { id: 'products', label: 'Products', path: 'products', icon: Package, permission: 'products.read', key: 'r', prefetch: pages.products, feature: 'products', keywords: ['catalog', 'inventory', 'prices', 'stock', 'import', 'csv', 'shop'] },
+      { id: 'properties', label: 'Properties', path: 'properties', icon: SlidersHorizontal, permission: 'properties.read', key: 'f', prefetch: pages.properties, feature: 'properties', keywords: ['custom fields', 'fields', 'attributes', 'customer data'] },
     ],
   },
   {

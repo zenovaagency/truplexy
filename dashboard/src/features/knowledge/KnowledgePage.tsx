@@ -52,7 +52,7 @@ interface Ctx {
 const DEFAULT_ACCEPT = ['.md', '.markdown', '.txt', '.text', '.csv', '.json', '.html', '.htm', '.pdf', '.docx'];
 
 export default function KnowledgePage() {
-  const { can, href, bot } = useScopeCtx();
+  const { can, href } = useScopeCtx();
   const [params, setParams] = useSearchParams();
   const [editing, setEditing] = useState<KnowledgeDocument | null>(null);
   const confirmDelete = useConfirmDeleteDocument();
@@ -120,7 +120,6 @@ export default function KnowledgePage() {
     <Page>
       <PageHeader
         title="Knowledge base"
-        description={`What ${bot.name} knows. Answers are drawn from these documents and cite them.`}
         actions={
           can('knowledge.write') && (
             <>
@@ -227,7 +226,7 @@ export function DocumentsTab() {
       header: 'Status',
       cell: (d) =>
         d.status === 'processing' && d.chunk_count ? (
-          <span className="grid w-28 gap-1">
+          <span className="grid w-28 justify-items-start gap-1">
             <DocStatusBadge status={d.status} />
             <Progress value={d.embedded_count / d.chunk_count} />
           </span>
@@ -396,7 +395,7 @@ export function SearchTab() {
             <Textarea rows={3} value={query} onChange={(e) => setQuery(e.target.value.slice(0, 4000))} placeholder="e.g. Can I return an opened coffee grinder?" />
           </Field>
           <Field label="Passages to return" aside={topK}>
-            <input type="range" min={1} max={20} value={topK} onChange={(e) => setTopK(Number(e.target.value))} className="w-full accent-[var(--color-btn)]" />
+            <input type="range" min={1} max={20} value={topK} onChange={(e) => setTopK(Number(e.target.value))} className="w-full accent-brand" />
           </Field>
           <div className="grid grid-cols-2 gap-3">
             {(['knowledge_base_id', 'locale', 'product', 'version'] as const).map((k) => (
@@ -460,7 +459,7 @@ export function SearchTab() {
                     <li key={p.id} className="grid gap-1.5 rounded-[12px] border border-line p-3.5">
                       <div className="flex items-center gap-2">
                         <span className="grid size-6 place-items-center rounded-[7px] bg-accent-soft text-xs font-bold tabular-nums text-accent">{i + 1}</span>
-                        <button type="button" onClick={() => openDoc(p.document_id)} className="truncate text-[0.8125rem] font-semibold text-ink hover:text-accent hover:underline">
+                        <button type="button" onClick={() => openDoc(p.document_id)} className="truncate text-[0.8125rem] font-semibold text-ink hover:text-violet-ink hover:underline">
                           {p.title}
                         </button>
                         {p.section && <span className="truncate text-xs text-ink-faint">› {p.section}</span>}

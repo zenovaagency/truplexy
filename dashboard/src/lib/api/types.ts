@@ -437,6 +437,8 @@ export interface BotConfig {
   topK?: number;
   toolsEnabled?: boolean;
   tools?: string[];
+  /** false stops the assistant from searching the business's products by itself. Unset means on. */
+  productSuggestions?: boolean;
   /** Search the web when the knowledge base has no confident answer, or always (v2). Needs ragEnabled. */
   webSearch?: WebSearchConfig;
   routing?: BotRouting;
@@ -829,6 +831,8 @@ export interface TicketMessage {
   usage?: Usage;
   /** The customer's pictures (image input). Their `url` expires after an hour: reload the ticket, never keep it. */
   attachments?: Attachment[];
+  /** The products an assistant reply suggested. */
+  products?: SuggestedProduct[];
   created_at: string;
 }
 
@@ -1072,6 +1076,31 @@ export interface ProductList {
   next_cursor?: string;
 }
 
+/** A product as the customer sees it under a reply. What the store didn't state is left out. */
+export interface SuggestedProduct {
+  name: string;
+  description?: string;
+  price?: string;
+  /** Set when variants' prices differ; `price` is then the lowest. */
+  price_max?: string;
+  currency?: string;
+  in_stock?: boolean;
+  url?: string;
+  image_url?: string;
+  sku?: string;
+  source?: string;
+}
+
+/** The bot's Meta product catalog. `available` is false when the server can't connect one. */
+export interface MetaCatalog {
+  connected: boolean;
+  available: boolean;
+  catalog_id?: string;
+  name?: string;
+  product_count?: number;
+  connected_at?: string;
+}
+
 /** A product an import read, before review. */
 export interface ProductDraft {
   name: string;
@@ -1097,9 +1126,10 @@ export interface ProductImport {
   /** The file's name or the page's link. */
   name: string;
   status: ImportStatus;
-  /** csv/json: by columns; json_ld: the page's structured data; ai: read by a model. */
-  method?: 'csv' | 'json' | 'json_ld' | 'ai';
+  /** csv/json: by columns; json_ld: the page's structured data; ai: read by a model; store: a whole store, read in steps. */
+  method?: 'csv' | 'json' | 'json_ld' | 'ai' | 'store';
   items?: ProductDraft[];
+  /** How many were found; while a store is still being read, how many so far. */
   item_count: number;
   truncated: boolean;
   error?: string;
@@ -1608,6 +1638,7 @@ export interface PlaygroundRunInput {
   history?: { role: 'user' | 'assistant'; content: string }[];
   rag_enabled?: boolean;
   tools_enabled?: boolean;
+  product_suggestions?: boolean;
   tools?: string[];
   filters?: SearchFilters;
   debug?: boolean;
@@ -1621,6 +1652,8 @@ export interface PlaygroundMessage {
   usage?: Usage | null;
   status?: ReplyStatus;
   sources?: Source[] | null;
+  /** The products a reply suggested. */
+  products?: SuggestedProduct[];
   tool_calls?: ToolRun[];
   latency_ms?: number;
   /** The pictures a user message carried (image input). Their `url` expires: never keep it. */
@@ -1637,6 +1670,7 @@ export interface PlaygroundRunResult {
   tool_calls: ToolRun[];
   status: ReplyStatus;
   sources: Source[] | null;
+  products?: SuggestedProduct[];
   context_tokens: number;
   conversation_id?: string;
   user_message?: PlaygroundMessage;

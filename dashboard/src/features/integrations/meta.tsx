@@ -157,7 +157,7 @@ export function MetaConnectSheet({ provider, onClose }: { provider: MetaProvider
               hint={ig ? 'The Facebook Page your Instagram account is linked to.' : 'A long number, not the Page’s name or address.'}
               error={errors.page_id ?? local('page_id') ?? undefined}
             >
-              <Input value={v.page_id} onChange={(e) => set('page_id', e.target.value.slice(0, 40))} inputMode="numeric" autoComplete="off" className="font-mono text-xs" aria-label="Page ID" />
+              <Input value={v.page_id} onChange={(e) => set('page_id', e.target.value.slice(0, 40))} inputMode="numeric" autoComplete="off" className="text-xs" aria-label="Page ID" />
             </Field>
             <Field label="Access token" hint="The system user's token that never expires, or the Page's access token." error={errors.access_token ?? local('access_token') ?? undefined}>
               <Input
@@ -165,12 +165,12 @@ export function MetaConnectSheet({ provider, onClose }: { provider: MetaProvider
                 autoComplete="new-password" data-1p-ignore data-lpignore="true"
                 value={v.access_token}
                 onChange={(e) => set('access_token', e.target.value.slice(0, 1000))}
-                className="font-mono text-xs"
+                className="text-xs"
                 aria-label="Access token"
               />
             </Field>
             <Field label="App secret" hint="App settings → Basic in the same app." error={errors.app_secret ?? local('app_secret') ?? undefined}>
-              <Input type="password" autoComplete="new-password" data-1p-ignore data-lpignore="true" value={v.app_secret} onChange={(e) => set('app_secret', e.target.value.slice(0, 64))} className="font-mono text-xs" aria-label="App secret" />
+              <Input type="password" autoComplete="new-password" data-1p-ignore data-lpignore="true" value={v.app_secret} onChange={(e) => set('app_secret', e.target.value.slice(0, 64))} className="text-xs" aria-label="App secret" />
             </Field>
             <Field
               label="Channel name"
@@ -208,7 +208,7 @@ function WebhookStatus({ account }: { account?: MetaConnection }) {
       </Badge>
     );
   return (
-    <Badge tone="warn" dot>
+    <Badge tone="warn" glyph="waiting">
       Waiting for Meta to check the webhook
     </Badge>
   );
@@ -253,10 +253,10 @@ export function MetaPanel({ provider, channel }: { provider: MetaProvider; chann
       <div className="grid gap-0.5">
         <span className="font-semibold text-ink">{metaAccountLabel(n)}</span>
         <span className="text-xs text-ink-faint">
-          Page ID <span className="font-mono">{n.page_id}</span>
+          Page ID <span className="">{n.page_id}</span>
           {provider === 'instagram' && (
             <>
-              {' · '}Instagram account ID <span className="font-mono">{n.account_id}</span>
+              {' ·'}Instagram account ID <span className="">{n.account_id}</span>
             </>
           )}
         </span>
@@ -297,10 +297,10 @@ function UpdateCredentials({ provider, id, onDone }: { provider: MetaProvider; i
     <div className="grid gap-3">
       {formError && <Callout tone="danger" icon={<AlertTriangle />} title={formError} />}
       <Field label="New access token" error={errors.access_token ?? local('access_token', token) ?? undefined}>
-        <Input type="password" autoComplete="new-password" data-1p-ignore data-lpignore="true" value={token} onChange={(e) => (setToken(e.target.value.slice(0, 1000)), setErrors({}))} className="font-mono text-xs" aria-label="New access token" />
+        <Input type="password" autoComplete="new-password" data-1p-ignore data-lpignore="true" value={token} onChange={(e) => (setToken(e.target.value.slice(0, 1000)), setErrors({}))} className="text-xs" aria-label="New access token" />
       </Field>
       <Field label="App secret" hint="Of the app that made the token." error={errors.app_secret ?? local('app_secret', secret) ?? undefined}>
-        <Input type="password" autoComplete="new-password" data-1p-ignore data-lpignore="true" value={secret} onChange={(e) => (setSecret(e.target.value.slice(0, 64)), setErrors({}))} className="font-mono text-xs" aria-label="App secret" />
+        <Input type="password" autoComplete="new-password" data-1p-ignore data-lpignore="true" value={secret} onChange={(e) => (setSecret(e.target.value.slice(0, 64)), setErrors({}))} className="text-xs" aria-label="App secret" />
       </Field>
       <div className="flex gap-2">
         <Button size="sm" variant="ghost" onClick={onDone}>

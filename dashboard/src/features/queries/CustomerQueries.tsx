@@ -30,11 +30,11 @@ export function CustomerQueries({ customerId }: { customerId: string }) {
         <ul className="divide-y divide-line rounded-[12px] border border-line">
           {rows.map((q) => (
             <li key={q.id}>
-              <Link to={href(`queries/${q.id}`)} className="flex items-center gap-3 px-3 py-2.5 text-[0.8125rem] hover:bg-surface-2/60">
+              <Link to={href(`queries/${q.id}`)} className="flex items-center gap-3 px-3 py-2.5 text-[0.8125rem] hover:bg-hover">
                 <ClipboardList className="size-4 shrink-0 text-ink-faint" />
                 <span className="mono shrink-0 text-xs text-ink-faint">{q.reference}</span>
                 <span className="min-w-0 flex-1 truncate font-medium text-ink">{q.subject || q.type_name}</span>
-                <Badge tone={CATEGORY[q.status_category].tone}>{q.status_label}</Badge>
+                <Badge tone={CATEGORY[q.status_category].tone} glyph={CATEGORY[q.status_category].glyph}>{q.status_label}</Badge>
                 <span className="whitespace-nowrap text-xs text-ink-faint">{formatRelative(q.updated_at)}</span>
               </Link>
             </li>

@@ -18,7 +18,7 @@ export function OpenRouterPicker({ onPick, onlyVision }: { onPick: (m: OpenRoute
         <ChevronDown className="size-4 text-ink-faint" />
       </PopoverTrigger>
       <PopoverContent align="start" className="w-[min(440px,calc(100vw-32px))] p-0">
-        <Command className="[&_[cmdk-item]]:flex [&_[cmdk-item]]:cursor-pointer [&_[cmdk-item]]:items-center [&_[cmdk-item]]:gap-3 [&_[cmdk-item]]:rounded-[9px] [&_[cmdk-item]]:px-2.5 [&_[cmdk-item]]:py-2 [&_[cmdk-item]]:text-[0.8125rem] [&_[cmdk-item][data-selected=true]]:bg-surface-2">
+        <Command className="[&_[cmdk-item]]:flex [&_[cmdk-item]]:cursor-pointer [&_[cmdk-item]]:items-center [&_[cmdk-item]]:gap-3 [&_[cmdk-item]]:rounded-[9px] [&_[cmdk-item]]:px-2.5 [&_[cmdk-item]]:py-2 [&_[cmdk-item]]:text-[0.8125rem] [&_[cmdk-item][data-selected=true]]:bg-hover">
           <Command.Input autoFocus placeholder="gemini, claude, gpt…" className="h-10 w-full border-b border-line bg-transparent px-3 text-[0.8125rem] outline-none placeholder:text-ink-faint" />
           <Command.List className="max-h-80 overflow-y-auto p-1.5">
             {q.isPending ? (
@@ -41,7 +41,7 @@ export function OpenRouterPicker({ onPick, onlyVision }: { onPick: (m: OpenRoute
                   >
                     <span className="grid min-w-0 flex-1">
                       <span className="truncate font-medium text-ink">{m.name}</span>
-                      <span className="truncate font-mono text-[0.68rem] text-ink-faint">{m.id}</span>
+                      <span className="truncate text-[0.68rem] text-ink-faint">{m.id}</span>
                     </span>
                     <span className="grid shrink-0 text-right text-[0.68rem] tabular-nums text-ink-muted">
                       <span>

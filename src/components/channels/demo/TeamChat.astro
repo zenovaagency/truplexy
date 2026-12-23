@@ -2,26 +2,26 @@
 import { getImage } from 'astro:assets';
 import { Bell, CircleCheck, Hash, MessageSquare, Plus, Reply, Search, SmilePlus, Users } from 'lucide-react';
 import bubbly from '../../../assets/brand/bubbly-avatar.png';
-import type { ChannelDemoData, DemoLine } from '../../../data/channel-pages';
+import type { DemoLine, Scenario } from '../../../data/channel-demos';
 import { initials, times, type TeamVariant } from './shared';
 
 /**
- * A desktop workspace app. On Discord it's the store's community server, where
- * customers and the store's bot talk in a channel. On Slack and Teams it's the
+ * A desktop workspace app. On Discord it's a private ticket in the store's server, where
+ * a member, the bot and the team talk. On Slack and Teams it's the
  * team's own workspace: Truplexy posts the escalation, a teammate replies in
  * the thread, and the reply goes back to the customer.
  */
 
 interface Props {
   variant: TeamVariant;
-  demo: ChannelDemoData;
+  demo: Scenario;
 }
 const { variant, demo } = Astro.props;
 const at = times(demo.lines.length);
 const logo = await getImage({ src: bubbly, width: 72, format: 'webp' });
 
 const SIDEBAR: Record<TeamVariant, { title: string; items: string[]; active: string }> = {
-  discord: { title: 'Loom & Lane', items: ['welcome', 'announcements', 'help', 'new-arrivals'], active: 'help' },
+  discord: { title: 'Loom & Lane', items: ['welcome', 'new-arrivals', 'support', 'ticket-0042'], active: 'ticket-0042' },
   slack: { title: 'Loom & Lane', items: ['general', 'support', 'sales', 'random'], active: 'support' },
   teams: { title: 'Support', items: ['General', 'Escalations', 'Returns'], active: 'Escalations' },
 };
@@ -83,7 +83,7 @@ const timeLabel = (t: string) => (variant === 'discord' ? `Today at ${t} AM` : `
             <p class="tc-sys" data-line>{l.text}</p>
           ) : (
             <div class="tc-msg" data-line>
-              {l.from === 'ai' ? <img class="tc-ava tc-logo" src={logo.src} width="40" height="40" alt="" /> : <span class={`tc-ava from-${l.from}`} aria-hidden="true">{initials(demo.customer)}</span>}
+              {l.from === 'ai' ? <img class="tc-ava tc-logo" src={logo.src} width="40" height="40" alt="" /> : <span class={`tc-ava from-${l.from}`} aria-hidden="true">{initials(l.from === 'agent' ? nameOf(l) : demo.customer)}</span>}
               <div class="tc-msg-body">
                 <p class="tc-meta"><b>{nameOf(l)}</b>{tagOf(l) && <span class="tc-tag">{tagOf(l)}</span>}<span class="tc-time">{timeLabel(l.time)}</span></p>
                 <p class="tc-text whitespace-pre-line">{l.text}</p>

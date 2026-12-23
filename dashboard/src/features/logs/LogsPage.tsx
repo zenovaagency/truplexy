@@ -31,7 +31,7 @@ function auditCsv(rows: AuditEvent[], actorName: (e: AuditEvent) => string) {
 }
 
 export default function LogsPage() {
-  const { businessName, scope } = useScopeCtx();
+  const { scope } = useScopeCtx();
   const q = useAudit();
   const members = useMembers();
   const [category, setCategory] = useState<AuditCategory | ''>('');
@@ -80,7 +80,6 @@ export default function LogsPage() {
     <Page>
       <PageHeader
         title="Logs"
-        description={`Who changed what in ${businessName}: members, invitations, roles, bots, API keys, plan and business details. Conversations and documents aren't logged here.`}
         actions={
           <Button leading={<Download />} onClick={download} disabled={!rows.length}>
             Export CSV
@@ -125,7 +124,7 @@ export default function LogsPage() {
                       type="button"
                       onClick={() => setOpen(expanded ? null : e.id)}
                       aria-expanded={expanded}
-                      className="flex w-full items-start gap-3 px-4 py-3 text-left transition-colors hover:bg-surface-2/60 sm:items-center sm:px-5"
+                      className="flex w-full items-start gap-3 px-4 py-3 text-left transition-colors hover:bg-hover sm:items-center sm:px-5"
                     >
                       <Avatar name={name} email={e.actor_email} size={28} className="mt-0.5 sm:mt-0" />
                       <span className="grid min-w-0 flex-1 gap-1 sm:flex sm:items-center sm:gap-3">
@@ -148,18 +147,18 @@ export default function LogsPage() {
                     <li className="bg-surface-2/50 px-4 py-4 sm:px-5 sm:pl-[60px]">
                       <dl className="grid gap-2 text-xs sm:grid-cols-[140px_minmax(0,1fr)]">
                         <dt className="text-ink-faint">Action</dt>
-                        <dd className="font-mono text-ink">{e.action}</dd>
+                        <dd className="text-ink">{e.action}</dd>
                         <dt className="text-ink-faint">Target</dt>
-                        <dd className="break-all font-mono text-ink">{e.target}</dd>
+                        <dd className="break-all text-ink">{e.target}</dd>
                         <dt className="text-ink-faint">Actor</dt>
-                        <dd className="break-all font-mono text-ink">{e.actor}{e.actor_email && ` · ${e.actor_email}`}</dd>
+                        <dd className="break-all text-ink">{e.actor}{e.actor_email &&` · ${e.actor_email}`}</dd>
                         <dt className="text-ink-faint">Time</dt>
                         <dd className="text-ink">{formatDateTime(e.created_at)}</dd>
                         {e.details && (
                           <>
                             <dt className="text-ink-faint">Details</dt>
                             <dd>
-                              <pre className="overflow-x-auto rounded-[10px] border border-line bg-surface p-3 font-mono text-[0.7rem] text-ink">{JSON.stringify(e.details, null, 2)}</pre>
+                              <pre className="overflow-x-auto rounded-[10px] border border-line bg-surface p-3 text-[0.7rem] text-ink">{JSON.stringify(e.details, null, 2)}</pre>
                             </dd>
                           </>
                         )}

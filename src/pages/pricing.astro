@@ -6,7 +6,6 @@ import FinalCta from '../components/home/FinalCta.astro';
 import PlanCards from '../components/pricing/PlanCards.astro';
 import CompareTable from '../components/pricing/CompareTable.astro';
 import { SITE } from '../data/site';
-
 ---
 
 <Base
@@ -16,20 +15,22 @@ import { SITE } from '../data/site';
 >
   <Nav />
   <main id="main" class="relative overflow-x-clip">
-    <section class="relative bg-ground-cream pb-[var(--section-y)] pt-[calc(var(--nav-h)+clamp(3rem,6vw,5.5rem))]" aria-labelledby="pricing-title">
-      <div class="container-t relative">
-        <div class="mx-auto max-w-[760px] text-center">
-          <p class="eyebrow">Pricing</p>
-          <h1 id="pricing-title" class="display mt-5 text-balance text-[clamp(2.3rem,1.5rem+3vw,3.75rem)]">
+    <!-- The home hero's light and headline, then straight to the plans. -->
+    <section class="relative isolate overflow-hidden bg-paper pb-[var(--section-y)] pt-[calc(var(--nav-h)+36px)] sm:pt-[calc(var(--nav-h)+44px)]" aria-labelledby="pricing-title">
+      <div class="aura" aria-hidden="true"></div>
+      <div class="container-t relative z-[1]">
+        <div class="mx-auto max-w-[860px] text-center">
+          <h1 id="pricing-title" class="hero-in bg-[linear-gradient(180deg,#1b1926_0%,#2c2a38_55%,#4a4760_100%)] bg-clip-text pb-[0.08em] text-balance text-[clamp(2.5rem,1.3rem+4vw,4.25rem)] font-semibold leading-[1] tracking-[-0.055em] text-transparent forced-colors:bg-none forced-colors:text-[CanvasText]">
             Simple plans for every conversation.
           </h1>
-          <p class="lede mx-auto mt-6 max-w-[600px] text-pretty">
+          <p class="hero-in mx-auto mt-4 max-w-[600px] text-pretty text-[clamp(1rem,0.95rem+0.25vw,1.125rem)] leading-[1.55] text-[#3f3c54]" style="--d:70ms">
             Try Starter or Pro free for 7 days. Upgrade for the integrations your team already uses, or talk to us about Enterprise.
           </p>
         </div>
 
-        <PlanCards compareLink={false} />
-
+        <div class="hero-in" style="--d:140ms">
+          <PlanCards compareLink={false} />
+        </div>
       </div>
     </section>
 
@@ -44,7 +45,6 @@ import { SITE } from '../data/site';
         <div class="mt-12">
           <CompareTable />
         </div>
-
 
         <p class="mt-8 text-center text-[0.9rem] text-ink-faint">
           Not sure which plan fits? <a href={SITE.demoUrl} class="font-semibold text-accent hover:underline">Book a demo</a> and we’ll walk you through it.

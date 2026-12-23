@@ -47,7 +47,7 @@ export function codeTabs(id: ChannelId): Tab[] {
         label: LANG_LABEL[lang],
         files: [
           { name: code.file ?? pack.files.server, code: code.handler },
-          ...(code.standalone ? [] : [{ name: pack.files.helper, code: pack.helper }]),
+          ...(code.standalone ? [] : [{ name: pack.files.helper, code: pack.helper, ...(codeId(id) !== 'api' && { fold: 'You need this file too. It calls the chat API and is the same on every channel.' }) }]),
         ],
         note: pack.note,
       },
@@ -71,7 +71,7 @@ export function webhookTabs(id: ChannelId): Tab[] {
         label: LANG_LABEL[lang],
         files: [
           { name: code.receiver ? `${code.file ?? pack.files.server}` : pack.files.webhook, code: receiver },
-          { name: pack.files.verify, code: pack.verify },
+          { name: pack.files.verify, code: pack.verify, fold: 'You need this file too. It checks the signature and is the same for every receiver.' },
         ],
       },
     ];

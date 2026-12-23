@@ -99,7 +99,7 @@ export function DiscordConnectButton({
             The bot asks to manage channels and roles for ticket channels, and to kick, ban, time out and delete messages for the moderation commands. Tickets and AI replies need an active plan; moderation works without one.
           </p>
           {guildId && (
-            <p className="font-mono text-xs text-ink-faint">Server {guildId}</p>
+            <p className="text-xs text-ink-faint">Server {guildId}</p>
           )}
         </div>
       </Dialog>
@@ -132,7 +132,7 @@ export function DiscordCard({
   return (
     <div className={className}>
       {head}
-      <button type="button" onClick={onGuide} className="mt-2 self-start text-xs font-semibold text-ink-muted hover:text-accent hover:underline">
+      <button type="button" onClick={onGuide} className="mt-2 self-start text-xs font-semibold text-ink-muted hover:text-violet-ink hover:underline">
         Running your own bot? Use the chat API →
       </button>
       <div className="mt-auto flex items-center justify-between gap-3 pt-3">
@@ -169,7 +169,7 @@ export function DiscordCommands() {
       <ul className="grid gap-1 text-xs text-ink-muted">
         {DISCORD_COMMANDS.map((c) => (
           <li key={c.name} className="flex gap-2">
-            <code className="shrink-0 font-mono text-ink">{c.name}</code>
+            <code className="shrink-0 text-ink">{c.name}</code>
             <span>{c.does}</span>
           </li>
         ))}

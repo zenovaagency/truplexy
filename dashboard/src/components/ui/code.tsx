@@ -28,7 +28,7 @@ export function CodeBlock({
   return (
     <div className={cn('overflow-hidden rounded-[14px] border border-[var(--code-line)] bg-[var(--code-bg)] text-[var(--code-ink)]', className)}>
       <div className="flex items-center gap-1 border-b border-white/10 py-1 pl-2 pr-1">
-        {title && !samples && <span className="px-2 font-mono text-[0.7rem] text-white/50">{title}</span>}
+        {title && !samples && <span className="px-2 text-[0.7rem] text-white/50">{title}</span>}
         {samples && (
           <div className="flex flex-1 gap-0.5 overflow-x-auto [scrollbar-width:none]" role="tablist">
             {list.map((s, idx) => (
@@ -39,7 +39,7 @@ export function CodeBlock({
                 aria-selected={idx === i}
                 onClick={() => setI(idx)}
                 className={cn(
-                  'h-7 whitespace-nowrap rounded-md px-2.5 font-mono text-[0.7rem] transition-colors [@media(pointer:coarse)]:min-h-0',
+                  'h-7 whitespace-nowrap rounded-md px-2.5 text-[0.7rem] transition-colors [@media(pointer:coarse)]:min-h-0',
                   idx === i ? 'bg-white/10 text-white' : 'text-white/50 hover:text-white/80',
                 )}
               >
@@ -60,5 +60,5 @@ export function CodeBlock({
 }
 
 export function InlineCode({ children }: { children: ReactNode }) {
-  return <code className="rounded-[5px] border border-line bg-surface-2 px-1 py-px font-mono text-[0.78em] text-ink">{children}</code>;
+  return <code className="rounded-[5px] border border-line bg-surface-2 px-1 py-px text-[0.78em] text-ink">{children}</code>;
 }

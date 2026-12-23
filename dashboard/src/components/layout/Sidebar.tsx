@@ -1,143 +1,127 @@
-import type { ReactNode } from 'react';
-import { Link, NavLink, useMatch, useResolvedPath } from 'react-router';
+import { useRef, type ComponentProps, type ReactNode } from 'react';
+import { Link, useLocation } from 'react-router';
 import { PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import { cn } from '@/lib/cn';
 import type { NavItem, NavSection } from '@/app/nav';
-import { Count, Tip } from '@/components/ui';
+import { useActiveBox } from '@/hooks';
+import { Count, Dot, SlidingHighlight, Tip } from '@/components/ui';
 import { BrandMark, LogoMark } from './Brand';
 
 export interface SidebarProps {
+  /** Sections already filtered to what this person may open; empty sections are skipped. */
   sections: NavSection[];
   hrefFor: (item: NavItem) => string;
   counts?: Record<string, number | undefined>;
+  /** The icon rail. */
   collapsed: boolean;
   onToggleCollapsed?: () => void;
   onNavigate?: () => void;
   footer?: ReactNode;
   homeHref: string;
-  badge?: ReactNode;
+  /** Right of the logo; hidden in the rail. */
+  aside?: ReactNode;
 }
 
-export function Sidebar({ sections, hrefFor, counts, collapsed, onToggleCollapsed, onNavigate, footer, homeHref, badge }: SidebarProps) {
+/** The item the current URL belongs to: the longest matching path wins. */
+function useActiveItem(sections: NavSection[], hrefFor: (item: NavItem) => string): string | undefined {
+  const { pathname } = useLocation();
+  let best: { id: string; len: number } | undefined;
+  for (const item of sections.flatMap((s) => s.items)) {
+    const h = hrefFor(item).replace(/\/+$/, '');
+    if ((pathname === h || pathname.startsWith(`${h}/`)) && (!best || h.length > best.len)) best = { id: item.id, len: h.length };
+  }
+  return best?.id;
+}
+
+export function Sidebar({ sections, hrefFor, counts, collapsed, onToggleCollapsed, onNavigate, footer, homeHref, aside }: SidebarProps) {
+  const shown = sections.filter((s) => s.items.length);
+  const active = useActiveItem(shown, hrefFor);
+  const list = useRef<HTMLDivElement>(null);
+  const box = useActiveBox(list, '[aria-current="page"]', `${active}|${collapsed}|${shown.map((s) => s.items.length).join()}`);
+
   return (
     <div className="flex h-full flex-col">
-      <div className={cn('flex h-[var(--topbar-h)] shrink-0 items-center gap-2', collapsed ? 'justify-center px-2' : 'px-5')}>
-        <NavLink to={homeHref} onClick={onNavigate} className="flex items-center gap-2 rounded-lg" aria-label="Truplexy home">
-          {collapsed ? <LogoMark className="h-7" /> : <BrandMark className="h-[26px]" />}
-        </NavLink>
-        {!collapsed && badge}
+      <div className={cn('flex h-16 shrink-0 items-center gap-2', collapsed ? 'justify-center px-2' : 'px-5')}>
+        <Link to={homeHref} onClick={onNavigate} className="flex items-center gap-2 rounded-lg" aria-label="Truplexy home">
+          {collapsed ? <LogoMark className="h-6" /> : <BrandMark className="h-[26px]" />}
+        </Link>
+        {!collapsed && aside && <div className="ml-auto flex items-center gap-2">{aside}</div>}
       </div>
 
-      <nav className={cn('flex-1 overflow-y-auto pb-4', collapsed ? 'px-2.5' : 'px-3')} aria-label="Main">
-        {sections.map((s) =>
-          s.items.length ? (
-            <div key={s.label} className="mt-4 first:mt-1">
+      <nav className={cn('min-h-0 flex-1 overflow-y-auto pb-6 [mask-image:linear-gradient(to_bottom,black_calc(100%-24px),transparent)] [scrollbar-width:none]', collapsed ? 'px-3' : 'px-2.5')} aria-label="Main">
+        <div ref={list} className="relative">
+          <SlidingHighlight box={box} className="shadow-sm" />
+          {shown.map((s, i) => (
+            <div key={s.label} className={cn(i > 0 && (collapsed ? 'mt-2' : 'mt-3'))}>
               {collapsed ? (
-                <div className="mx-auto mb-2 h-px w-6 bg-line" aria-hidden />
+                i > 0 && <div className="mx-auto mb-2 h-px w-5 bg-line" aria-hidden />
               ) : (
-                <p className="mono mb-1.5 px-3 text-[0.62rem] text-ink-faint">{s.label}</p>
+                <p className="mb-1 px-3.5 text-xs font-medium text-ink-faint">{s.label}</p>
               )}
-              <ul className="grid gap-0.5">
+              <ul className="grid gap-0.5" aria-label={s.label}>
                 {s.items.map((item) => {
-                  const Icon = item.icon;
                   const n = counts?.[item.id];
-                  const link = (
-                    <NavItemLink
-                      to={hrefFor(item)}
-                      onNavigate={onNavigate}
-                      onPrefetch={item.prefetch}
-                      collapsed={collapsed}
-                      icon={<Icon className="size-[18px] shrink-0" />}
-                      label={item.label}
-                      count={n}
-                    />
-                  );
                   return (
                     <li key={item.id}>
-                      {collapsed ? (
-                        <Tip content={n ? `${item.label} · ${n}` : item.label} side="right">
-                          {link}
-                        </Tip>
-                      ) : (
-                        link
-                      )}
+                      <SidebarLink
+                        to={hrefFor(item)}
+                        icon={<item.icon />}
+                        label={item.label}
+                        count={n}
+                        collapsed={collapsed}
+                        active={active === item.id}
+                        onClick={onNavigate}
+                        onMouseEnter={() => void item.prefetch?.()}
+                        onFocus={() => void item.prefetch?.()}
+                      />
                     </li>
                   );
                 })}
               </ul>
             </div>
-          ) : null,
-        )}
+          ))}
+        </div>
       </nav>
 
-      {footer && <div className={cn('shrink-0 border-t border-line', collapsed ? 'p-2' : 'p-3')}>{footer}</div>}
-      {onToggleCollapsed && (
-        <div className={cn('shrink-0 border-t border-line p-2', collapsed ? 'flex justify-center' : '')}>
-          <Tip content={collapsed ? 'Expand sidebar' : 'Collapse sidebar'} side="right">
-            <button
-              type="button"
-              onClick={onToggleCollapsed}
-              className={cn('btn btn-quiet btn-xs [&_svg]:size-4', collapsed ? 'btn-icon' : 'w-full justify-start gap-2.5 px-3')}
-              aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-            >
+      <div className={cn('grid shrink-0 gap-1 border-t border-line/70', collapsed ? 'justify-items-center p-3' : 'p-2.5')}>
+        {footer}
+        {onToggleCollapsed && (
+          <Tip content={collapsed ? 'Expand sidebar' : 'Show icons only'} side="right">
+            <button type="button" onClick={onToggleCollapsed} className={cn(rowCls, 'text-ink-muted hover:bg-hover hover:text-ink', collapsed ? 'w-10 justify-center' : 'w-full px-3.5')} aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}>
               {collapsed ? <PanelLeftOpen /> : <PanelLeftClose />}
-              {!collapsed && <span className="text-xs">Collapse</span>}
+              {!collapsed && 'Collapse'}
             </button>
           </Tip>
-        </div>
-      )}
+        )}
+      </div>
     </div>
   );
 }
 
-/**
- * A nav link with a plain string className. (A NavLink's function className
- * doesn't survive Radix's Slot, which the rail's tooltips wrap it in.)
- */
-function NavItemLink({
-  to,
-  onNavigate,
-  onPrefetch,
-  collapsed,
+const rowCls = 'group relative flex h-[34px] items-center gap-3 rounded-full text-[0.8125rem] font-medium transition-colors duration-200 [&>svg]:size-[18px] [&>svg]:shrink-0 [@media(pointer:coarse)]:h-11';
+
+/** One row of the sidebar: icon and label, or in the rail the icon with its label as a tooltip. */
+export function SidebarLink({
   icon,
   label,
   count,
+  collapsed,
+  active,
   ...rest
-}: {
-  to: string;
-  onNavigate?: () => void;
-  onPrefetch?: () => Promise<unknown>;
-  collapsed: boolean;
-  icon: ReactNode;
-  label: string;
-  count?: number;
-  onFocus?: React.FocusEventHandler<HTMLAnchorElement>;
-  onMouseEnter?: React.MouseEventHandler<HTMLAnchorElement>;
-  onClick?: React.MouseEventHandler<HTMLAnchorElement>;
-}) {
-  const path = useResolvedPath(to);
-  const active = Boolean(useMatch({ path: path.pathname, end: false }));
+}: Omit<ComponentProps<typeof Link>, 'children' | 'className'> & { icon: ReactNode; label: string; count?: number; collapsed: boolean; active?: boolean }) {
   return (
-    <Link
-      {...rest}
-      to={to}
-      // Compose with the tooltip trigger's handlers, which arrive in rest.
-      onClick={(e) => (rest.onClick?.(e), onNavigate?.())}
-      onMouseEnter={(e) => (rest.onMouseEnter?.(e), void onPrefetch?.())}
-      onFocus={(e) => (rest.onFocus?.(e), void onPrefetch?.())}
-      aria-current={active ? 'page' : undefined}
-      aria-label={collapsed ? label : undefined}
-      className={cn(
-        'group relative flex h-9 items-center gap-3 rounded-[10px] text-[0.8125rem] font-semibold transition-colors [@media(pointer:coarse)]:h-11',
-        collapsed ? 'justify-center px-0' : 'px-3',
-        active ? 'bg-surface text-ink shadow-sm ring-1 ring-line [&>svg]:text-accent' : 'text-ink-muted hover:bg-surface-2 hover:text-ink [&>svg]:text-ink-faint',
-      )}
-    >
-      {active && <span className="absolute inset-y-2 left-0 w-[3px] rounded-r-full bg-ink" aria-hidden />}
-      {icon}
-      {!collapsed && <span className="flex-1 truncate">{label}</span>}
-      {!collapsed && <Count n={count} tone="accent" />}
-      {collapsed && count ? <span className="absolute right-1.5 top-1.5 size-2 rounded-full bg-btn ring-2 ring-paper" /> : null}
-    </Link>
+    <Tip content={count ? `${label} · ${count}` : label} side="right" disabled={!collapsed}>
+      <Link
+        {...rest}
+        aria-current={active ? 'page' : undefined}
+        aria-label={collapsed ? (count ? `${label}, ${count} waiting` : label) : undefined}
+        className={cn(rowCls, collapsed ? 'mx-auto w-10 justify-center' : 'px-3.5', active ? 'text-btn-ink' : 'text-ink-muted hover:bg-hover hover:text-ink')}
+      >
+        {icon}
+        {!collapsed && <span className="flex-1 truncate">{label}</span>}
+        {!collapsed && <Count n={count} tone="accent" className={active ? 'bg-btn-ink/20 text-btn-ink' : undefined} />}
+        {collapsed && count ? <Dot pulse className={cn('!absolute right-1.5 top-1.5 size-2', active ? 'text-btn-ink' : 'text-ink')} aria-hidden /> : null}
+      </Link>
+    </Tip>
   );
 }

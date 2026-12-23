@@ -1,0 +1,173 @@
+---
+import FeatureCard, { type Props } from '../FeatureCard.astro';
+import { BUSINESS_HOURS, DAY, type TeamState } from '../../../data/demo';
+
+/**
+ * Continuous support: one day, from 6 AM to 6 AM, on a 24s loop. The sun (then
+ * the moon) crosses an arc and stops at each moment of DAY; the panel and the
+ * sky crossfade with it. At 6 AM the marker fades out on the right and back in
+ * on the left. The still picture is the evening, with the team offline.
+ *
+ * The arc is part of a circle, and the marker sits on a wheel around its
+ * centre, so moving along the arc is one rotation.
+ */
+const W = 300;
+const R = 180;
+const CX = W / 2;
+const CY = 208;
+const HALF = 46; // degrees either side of noon-ish
+
+/** Share of the 6 AM to 6 AM day that has passed at an hour (0–24). */
+const dayPart = (hour: number) => ((hour - 6 + 24) % 24) / 24;
+const deg = (p: number) => -HALF + 2 * HALF * p;
+const at = (p: number) => {
+  const a = (deg(p) * Math.PI) / 180;
+  return [CX + R * Math.sin(a), CY - R * Math.cos(a)].map((n) => n.toFixed(2)).join(' ');
+};
+const arc = (from: number, to: number) => `M${at(from)} A${R} ${R} 0 0 1 ${at(to)}`;
+
+const stops = DAY.map((d) => ({ ...d, p: dayPart(d.hour) }));
+const angles = stops.map((s, i) => `--a${i}: ${deg(s.p).toFixed(2)}deg`).join('; ');
+
+const TEAM: Record<TeamState, { label: string; tone: string }> = {
+  online: { label: 'Team online', tone: 'bg-live-soft text-live' },
+  busy: { label: 'Team busy', tone: 'bg-human-soft text-human' },
+  offline: { label: 'Team offline', tone: 'bg-surface-3 text-ink-muted' },
+};
+
+// The keyframes below are written for these five moments, in this order.
+const ORDER = ['morning', 'handoff', 'busy', 'evening', 'overnight'];
+if (DAY.map((d) => d.id).join() !== ORDER.join()) throw new Error('DayScene: DAY changed; update its keyframes (fx-day-*).');
+---
+
+<FeatureCard {...Astro.props as Props}>
+  <Fragment slot="backdrop">
+    <div class="sky day"></div>
+    <div class="sky dusk"></div>
+    <div class="sky night"><span class="stars"></span></div>
+  </Fragment>
+
+  <div class="scene" style={angles}>
+    <svg viewBox={`0 0 ${W} 96`} fill="none">
+      <path d={arc(0, 1)} stroke="#fff" stroke-opacity="0.85" stroke-width="3" stroke-linecap="round" />
+      <path d={arc(dayPart(BUSINESS_HOURS.start), dayPart(BUSINESS_HOURS.end))} stroke="#3fae74" stroke-width="3" stroke-linecap="round" />
+      <g class="wheel">
+        <g class="sun">
+          <circle cx={CX} cy={CY - R} r="19" fill="#ffc163" fill-opacity="0.3" />
+          <circle cx={CX} cy={CY - R} r="11" fill="#ffb444" stroke="#fff" stroke-width="3" />
+        </g>
+        <g class="moon">
+          <circle cx={CX} cy={CY - R} r="19" fill="#fff" fill-opacity="0.4" />
+          <circle cx={CX} cy={CY - R} r="11" fill="#6f6bd0" stroke="#fff" stroke-width="3" />
+          <circle cx={CX + 4} cy={CY - R - 3} r="6.5" fill="#dcdcff" />
+        </g>
+      </g>
+    </svg>
+    <span class="hours">Team hours</span>
+
+    <div class="panel">
+      <div class="stack">
+        {stops.map((s, i) => (
+          <div class={`moment moment-${i}`}>
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[1.4rem] font-semibold leading-none tracking-tight tabular-nums">{s.time}</span>
+              <span class:list={['chip !px-2.5 !py-1 text-[0.68rem]', TEAM[s.team].tone]}>{TEAM[s.team].label}</span>
+            </div>
+            <p class="mt-2 text-[0.78rem] leading-snug text-ink-muted">{s.title}</p>
+          </div>
+        ))}
+      </div>
+      <p class="always"><span class="live-dot"></span>Truplexy is online</p>
+    </div>
+  </div>
+</FeatureCard>
+
+<style>
+  .sky { position: absolute; inset: 0; }
+  .day { background: radial-gradient(90% 60% at 20% 0%, #fff3cf, transparent), linear-gradient(180deg, #bfe0ff 0%, #dcecff 48%, #f1f5fd 82%); }
+  .dusk { background: radial-gradient(100% 55% at 85% 8%, #ffcfa6, transparent), linear-gradient(180deg, #f9c4d8 0%, #f3d5ef 46%, #f7eff9 82%); }
+  .night { background: radial-gradient(90% 60% at 80% 0%, #c9c2ff, transparent), linear-gradient(180deg, #a9b2f2 0%, #cdcdf8 48%, #edecfb 82%); opacity: 0; }
+  .stars {
+    position: absolute;
+    inset: 0 0 45%;
+    background:
+      radial-gradient(circle, #fff 1.2px, transparent 1.8px) 10px 14px / 74px 62px,
+      radial-gradient(circle, rgb(255 255 255 / 0.8) 0.9px, transparent 1.5px) 46px 40px / 58px 71px,
+      radial-gradient(circle, rgb(255 255 255 / 0.7) 0.8px, transparent 1.3px) 30px 4px / 91px 47px;
+    mask-image: linear-gradient(#000 40%, transparent);
+  }
+
+  .scene { position: relative; width: min(100%, 320px); }
+  .scene svg { width: 100%; height: auto; overflow: visible; }
+  .wheel { transform-origin: 150px 208px; transform: rotate(var(--a3)); }
+  .moon { opacity: 0; }
+  .hours {
+    position: absolute;
+    left: 34%;
+    top: 58px;
+    translate: -50% 0;
+    font-size: 0.68rem;
+    font-weight: 600;
+    color: var(--color-ink-muted);
+    white-space: nowrap;
+  }
+
+  .panel { position: relative; padding: 14px 16px 12px; border-radius: 18px; background: rgb(255 255 255 / 0.94); box-shadow: var(--shadow-md); }
+  .stack { display: grid; }
+  .moment { grid-area: 1 / 1; opacity: 0; }
+  .moment-3 { opacity: 1; }
+  .always {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 10px;
+    padding: 10px 0 0 3px;
+    border-top: 1px solid rgb(40 32 100 / 0.08);
+    font-size: 0.78rem;
+    font-weight: 600;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .wheel, .sun, .moon, .dusk, .night, .moment {
+      animation-duration: 24s;
+      animation-timing-function: ease-in-out;
+      animation-iteration-count: infinite;
+      animation-play-state: var(--play, running);
+    }
+    .wheel { animation-name: fx-day-wheel; }
+    .sun { animation-name: fx-day-sun; }
+    .moon { animation-name: fx-day-moon; }
+    .dusk { animation-name: fx-day-dusk; }
+    .night { animation-name: fx-day-night; }
+    .moment-0 { animation-name: fx-day-m0; }
+    .moment-1 { animation-name: fx-day-m1; }
+    .moment-2 { animation-name: fx-day-m2; }
+    .moment-3 { animation-name: fx-day-m3; }
+    .moment-4 { animation-name: fx-day-m4; }
+  }
+
+  /* The marker is invisible at 0% and 100%, where it jumps from the right end
+     of the arc back to the left. */
+  @keyframes fx-day-wheel {
+    0% { transform: rotate(-46deg); opacity: 0; }
+    3% { opacity: 1; }
+    8%, 18% { transform: rotate(var(--a0)); }
+    24%, 34% { transform: rotate(var(--a1)); }
+    40%, 50% { transform: rotate(var(--a2)); }
+    57%, 68% { transform: rotate(var(--a3)); }
+    76%, 89% { transform: rotate(var(--a4)); opacity: 1; }
+    97%, 100% { transform: rotate(46deg); opacity: 0; }
+  }
+  @keyframes fx-day-sun { 0%, 68% { opacity: 1; } 74%, 98% { opacity: 0; } 98.01%, 100% { opacity: 1; } }
+  @keyframes fx-day-moon { 0%, 68% { opacity: 0; } 74%, 98% { opacity: 1; } 98.01%, 100% { opacity: 0; } }
+  /* Dusk clears while the opaque night covers it, so night opens onto day. */
+  @keyframes fx-day-dusk { 0%, 48% { opacity: 0; } 57%, 80% { opacity: 1; } 80.01%, 100% { opacity: 0; } }
+  @keyframes fx-day-night { 0%, 67% { opacity: 0; } 76%, 90% { opacity: 1; } 99%, 100% { opacity: 0; } }
+
+  /* The leaving copy goes first, so two texts never sit on each other. */
+  @keyframes fx-day-m0 { 0%, 19% { opacity: 1; } 20.5%, 97% { opacity: 0; } 98.5%, 100% { opacity: 1; } }
+  @keyframes fx-day-m1 { 0%, 20.5% { opacity: 0; } 22%, 35% { opacity: 1; } 36.5%, 100% { opacity: 0; } }
+  @keyframes fx-day-m2 { 0%, 36.5% { opacity: 0; } 38%, 51.5% { opacity: 1; } 53%, 100% { opacity: 0; } }
+  @keyframes fx-day-m3 { 0%, 53% { opacity: 0; } 54.5%, 70% { opacity: 1; } 71.5%, 100% { opacity: 0; } }
+  @keyframes fx-day-m4 { 0%, 71.5% { opacity: 0; } 73%, 95.5% { opacity: 1; } 97%, 100% { opacity: 0; } }
+</style>

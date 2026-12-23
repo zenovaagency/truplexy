@@ -1,0 +1,110 @@
+---
+import FeatureCard, { type Props } from '../FeatureCard.astro';
+import ChannelIcon from '../../ui/ChannelIcon';
+import { INBOX, type InboxThread } from '../../../data/demo';
+import { avatarBackground, avatarSeed, AVATAR_INK } from '../../../islands/dashboard-demo/avatar';
+
+/**
+ * One inbox: the hero dashboard's tickets arrive at the top, one at a time,
+ * and the list steps down. The first rows are repeated at the end, so the
+ * last step lands on the picture the loop starts from.
+ */
+const STEPS = 8; // the steps written in fx-inbox-step
+if (INBOX.length !== STEPS) throw new Error(`InboxScene: fx-inbox-step has ${STEPS} steps, INBOX has ${INBOX.length} tickets.`);
+const rows = [...INBOX, ...INBOX.slice(0, 6)];
+
+const status = (t: InboxThread) => {
+  if (t.escalation === 'waiting') return { label: 'Waiting for team', tone: 'bg-human-soft text-human' };
+  if (t.escalation === 'taken_over' && t.assignee) return { label: `With ${t.assignee.split(' ')[0]}`, tone: 'bg-ai-soft text-ai' };
+  return { label: 'Handled by AI', tone: 'bg-live-soft text-live' };
+};
+const initials = (name: string) => name.split(' ').map((w) => w[0]).join('');
+---
+
+<FeatureCard layout="side" {...Astro.props as Props}>
+  <Fragment slot="backdrop">
+    <div class="ground"></div>
+    <svg class="wave wave-a" viewBox="0 0 400 100" preserveAspectRatio="none"><path d="M0 40 Q50 12 100 40 T200 40 T300 40 T400 40 V100 H0Z" /></svg>
+    <svg class="wave wave-b" viewBox="0 0 400 100" preserveAspectRatio="none"><path d="M0 40 Q50 66 100 40 T200 40 T300 40 T400 40 V100 H0Z" /></svg>
+    <div class="veil"></div>
+  </Fragment>
+
+  <div class="view">
+    <ul class="track">
+      {rows.map((t) => {
+        const s = status(t);
+        return (
+          <li class="row">
+            <span class="face">
+              <span class="letters" style={`background: ${avatarBackground(avatarSeed(t.name))}; color: ${AVATAR_INK}`}>{initials(t.name)}</span>
+              <span class="via"><ChannelIcon id={t.channel} size={11} strokeWidth={2.4} /></span>
+            </span>
+            <span class="min-w-0 flex-1">
+              <span class="block truncate text-[0.82rem] font-semibold leading-tight text-ink">{t.name}</span>
+              <span class="block truncate text-[0.76rem] leading-snug text-ink-muted" data-demo>{t.subject}</span>
+            </span>
+            <span class:list={['chip flex-none !px-2.5 text-[0.68rem]', s.tone]}>{s.label}</span>
+          </li>
+        );
+      })}
+    </ul>
+  </div>
+</FeatureCard>
+
+<style>
+  .ground, .veil { position: absolute; inset: 0; }
+  .ground { background: radial-gradient(70% 80% at 100% 0%, #b5ecdd, transparent), linear-gradient(180deg, #c4f0df 0%, #c9eef1 55%, #e6f7f6 100%); }
+  /* Two wave periods across twice the width: half its own width is a full period. */
+  .wave { position: absolute; left: 0; width: 200%; max-width: none; }
+  .wave-a { top: 18%; height: 82%; fill: rgb(255 255 255 / 0.34); }
+  .wave-b { top: 42%; height: 58%; fill: rgb(152 224 226 / 0.34); }
+  /* Pale under the text: the foot of a stacked card, the left of a wide one. */
+  .veil { background: linear-gradient(0deg, #f0faf8 22%, transparent 55%); }
+  @container fx (min-width: 544px) {
+    .veil { background: linear-gradient(90deg, #f0faf8 18%, transparent 60%); }
+  }
+
+  .view {
+    --row: 62px;
+    width: min(100%, 480px);
+    height: calc(var(--row) * 4 + 22px);
+    margin-block: -12px;
+    overflow: hidden;
+    /* Top padding within the 8px row gap: no sliver of the row above, which is missing at the end of the loop. */
+    padding: 8px 10px 14px;
+    mask-image: linear-gradient(transparent, #000 4%, #000 80%, transparent);
+  }
+  .row {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    height: calc(var(--row) - 8px);
+    margin-bottom: 8px;
+    padding-inline: 12px;
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 1px 2px rgb(10 70 70 / 0.05), 0 6px 16px rgb(10 70 70 / 0.07);
+  }
+  .face { position: relative; flex: none; }
+  .letters { display: grid; width: 32px; height: 32px; place-items: center; border-radius: 50%; font-size: 0.68rem; font-weight: 600; }
+  .via { position: absolute; right: -5px; bottom: -3px; display: grid; width: 18px; height: 18px; place-items: center; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px rgb(40 32 100 / 0.08); }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .wave-a { animation: fx-inbox-wave 26s linear infinite; animation-play-state: var(--play, running); }
+    .wave-b { animation: fx-inbox-wave 38s linear infinite reverse; animation-play-state: var(--play, running); }
+    .track { animation: fx-inbox-step 22s cubic-bezier(0.65, 0, 0.2, 1) infinite; animation-play-state: var(--play, running); }
+  }
+  @keyframes fx-inbox-wave { to { transform: translateX(-50%); } }
+  @keyframes fx-inbox-step {
+    0%, 8.5% { transform: translateY(calc(var(--row) * -8)); }
+    12.5%, 21% { transform: translateY(calc(var(--row) * -7)); }
+    25%, 33.5% { transform: translateY(calc(var(--row) * -6)); }
+    37.5%, 46% { transform: translateY(calc(var(--row) * -5)); }
+    50%, 58.5% { transform: translateY(calc(var(--row) * -4)); }
+    62.5%, 71% { transform: translateY(calc(var(--row) * -3)); }
+    75%, 83.5% { transform: translateY(calc(var(--row) * -2)); }
+    87.5%, 96% { transform: translateY(calc(var(--row) * -1)); }
+    100% { transform: translateY(0); }
+  }
+</style>

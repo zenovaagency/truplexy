@@ -1,13 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
-import { ArrowRightLeft, Download, Filter, Hand, Inbox, MessagesSquare, Plus, Search, X } from 'lucide-react';
+import { ArrowRightLeft, Download, Filter, Hand, Inbox, MessagesSquare, MoreHorizontal, Plus, Search, UserRound, X } from 'lucide-react';
 import { useChannelIcon, useChannels } from '@/lib/api/endpoints/channels';
 import { useCreateTicket, useHandoffs, usePrefetchTicket, useTickets } from '@/lib/api/endpoints/tickets';
-import type { SupportCategory, TicketCounts, TicketQuery, TicketStatus, TicketView } from '@/lib/api/types';
-import { SUPPORT_CATEGORIES } from '@/lib/support';
-import { CATEGORY_OPTIONS, CategoryBadge, useTeamAssignment } from '@/components/domain/support';
+import type { SupportCategory, Ticket, TicketCounts, TicketQuery, TicketStatus, TicketView } from '@/lib/api/types';
+import { CATEGORY_LABEL, CATEGORY_SHORT, SUPPORT_CATEGORIES } from '@/lib/support';
+import { CATEGORY_OPTIONS, useTeamAssignment } from '@/components/domain/support';
 import { cn } from '@/lib/cn';
-import { formatRelative } from '@/lib/format';
+import { formatDateTime, formatRelative, formatRelativeShort } from '@/lib/format';
 import { downloadBlob } from '@/lib/export';
 import { notifyError, notifySuccess } from '@/lib/notify';
 import { useScopeCtx } from '@/lib/session/scope-context';
@@ -23,20 +23,26 @@ import {
   ErrorState,
   Field,
   Input,
+  Menu,
+  MenuContent,
+  MenuItem,
+  MenuTrigger,
   Page,
   PageHeader,
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
   Segmented,
   Select,
   SkeletonRows,
   Switch,
-  Tip,
 } from '@/components/ui';
-import { TICKET_STATUS, TICKET_STATUSES, TicketStatusBadge } from '@/components/domain/badges';
+import { TICKET_STATUS, TICKET_STATUSES } from '@/components/domain/badges';
 import { ChannelBadge } from '@/components/domain/ChannelBadge';
 import { useCustomer } from '@/lib/api/endpoints/customers';
 import { customerLabel } from '@/lib/customers';
 import { exportTickets, type TicketExportFormat, type TicketExportProgress } from './export';
-import { EscalatedBadge, useAssignees } from './shared';
+import { EscalatedText, sourceLabel, ticketEscalation, useAssignees } from './shared';
 import { TicketDetail } from './TicketDetail';
 
 const VIEWS: { value: TicketView; label: string; count: keyof TicketCounts }[] = [
@@ -82,7 +88,6 @@ export default function TicketsPage() {
   const { filters, set, params, setParams } = useTicketFilters();
   const [search, setSearch] = useState(filters.q ?? '');
   const q = useDebounce(search, 350);
-  const [showFilters, setShowFilters] = useState(Boolean(filters.status || filters.assignee || filters.channel || filters.customer || filters.category));
   const assignees = useAssignees();
   const handoffs = useHandoffs();
   const channels = useChannels();
@@ -103,11 +108,19 @@ export default function TicketsPage() {
   const qs = params.toString() ? `?${params.toString()}` : '';
   const open = (id: string) => nav(href(`tickets/${id}`) + qs);
 
-  const extraFilters = [filters.status, filters.assignee, filters.channel, filters.customer, filters.category].filter(Boolean).length;
   const teamAssignment = useTeamAssignment();
-  // Category and Channel share a row; whichever is alone takes the full width.
-  const showCategory = Boolean(teamAssignment || filters.category);
-  const showChannel = Boolean(channels.data?.length || filters.channel);
+  const chips = [
+    filters.status && { key: 'status' as const, label: TICKET_STATUS[filters.status].label },
+    filters.assignee && {
+      key: 'assignee' as const,
+      label: filters.assignee === 'me' ? 'Assigned to me' : filters.assignee === 'none' ? 'Unassigned' : (assignees.find((m) => m.user_id === filters.assignee)?.name ?? 'One assignee'),
+    },
+    filters.category && { key: 'category' as const, label: CATEGORY_LABEL[filters.category] },
+    filters.channel && { key: 'channel' as const, label: filters.channel === 'none' ? 'No channel' : (channels.data?.find((c) => c.id === filters.channel)?.name ?? 'One channel') },
+    // Set only by links from a customer: its chip is where it shows and clears.
+    filters.customer && { key: 'customer' as const, label: `From ${customer.data ? customerLabel(customer.data) : filters.customer}` },
+  ].filter((c) => !!c);
+  const extraFilters = chips.length;
   const newOpen = params.get('new') === '1';
   const [exportOpen, setExportOpen] = useState(false);
   // Without search or extra filters, the view's own count is the export's size.
@@ -130,9 +143,9 @@ export default function TicketsPage() {
   }
 
   const listPane = (
-    <div className="flex min-h-0 flex-col">
-      <div className="grid gap-3 border-b border-line p-3">
-        <div className="flex gap-2">
+    <div className="flex min-h-0 flex-1 flex-col">
+      <div className="grid gap-2.5 px-3 pb-2 pt-3">
+        <div className="flex items-center gap-1.5">
           <div className="relative flex-1">
             <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ink-faint" />
             <Input
@@ -144,58 +157,63 @@ export default function TicketsPage() {
               aria-label="Search tickets"
             />
           </div>
-          <Tip content="Filters">
-            <Button
-              size="sm"
-              icon
-              variant={showFilters || extraFilters ? 'soft' : 'ghost'}
-              onClick={() => setShowFilters((s) => !s)}
-              aria-label="Filters"
-              aria-expanded={showFilters}
-              className="relative"
-            >
-              <Filter />
-              {extraFilters > 0 && <Count n={extraFilters} tone="accent" className="absolute -right-1.5 -top-1.5" />}
-            </Button>
-          </Tip>
+          <Popover>
+            <PopoverTrigger asChild>
+              <Button size="sm" icon variant={extraFilters ? 'soft' : 'quiet'} aria-label="Filters" title="Filters" className="relative">
+                <Filter />
+                {extraFilters > 0 && <Count n={extraFilters} tone="accent" className="absolute -right-1 -top-1" />}
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent align="end" className="grid w-80 gap-2.5 p-4" aria-label="Filter tickets">
+              <FilterRow label="Status">
+                <Select size="sm" aria-label="Status" value={filters.status ?? ''} onChange={(e) => set({ status: e.target.value || undefined, ...(e.target.value === 'closed' && filters.view !== 'all' ? { view: 'all' } : {}) })} placeholder="Any status"
+                  options={TICKET_STATUSES.map((s) => ({ value: s, label: TICKET_STATUS[s].label }))} />
+              </FilterRow>
+              <FilterRow label="Assignee">
+                <Select size="sm" aria-label="Assignee" value={filters.assignee ?? ''} onChange={(e) => set({ assignee: e.target.value || undefined })} placeholder="Anyone"
+                  options={[{ value: 'me', label: 'Assigned to me' }, { value: 'none', label: 'Unassigned' }, ...assignees.map((m) => ({ value: m.user_id, label: m.name }))]} />
+              </FilterRow>
+              {(teamAssignment || filters.category) && (
+                <FilterRow label="Category">
+                  <Select size="sm" aria-label="Category" value={filters.category ?? ''} onChange={(e) => set({ category: e.target.value || undefined })} placeholder="Any category" options={CATEGORY_OPTIONS} />
+                </FilterRow>
+              )}
+              {Boolean(channels.data?.length || filters.channel) && (
+                <FilterRow label="Channel">
+                  <Select size="sm" aria-label="Channel" value={filters.channel ?? ''} onChange={(e) => set({ channel: e.target.value || undefined })} placeholder="Any channel"
+                    options={[{ value: 'none', label: 'No channel' }, ...(channels.data ?? []).map((c) => ({ value: c.id, label: `${c.name} · ${c.type_label}` }))]} />
+                </FilterRow>
+              )}
+            </PopoverContent>
+          </Popover>
         </div>
-        <Segmented
-          size="xs"
-          label="View"
+        <ViewTabs
           value={filters.view ?? 'open'}
+          counts={counts}
           // Closed tickets live in All, so any other view drops a "Closed" status instead of showing nothing.
           onChange={(v) => set({ view: v === 'open' ? undefined : v, ...(v !== 'all' && filters.status === 'closed' ? { status: undefined } : {}) })}
-          // Counts only where they ask for action; "Open" and "All" totals sit in the header.
-          options={VIEWS.map((v) => ({ value: v.value, label: v.label, count: v.value === 'open' || v.value === 'all' ? undefined : counts?.[v.count] }))}
-          stretch
         />
-        {showFilters && (
-          <div className="grid grid-cols-2 gap-2 animate-fade-in">
-            <Select size="sm" aria-label="Status" value={filters.status ?? ''} onChange={(e) => set({ status: e.target.value || undefined, ...(e.target.value === 'closed' && filters.view !== 'all' ? { view: 'all' } : {}) })} placeholder="Any status"
-              options={TICKET_STATUSES.map((s) => ({ value: s, label: TICKET_STATUS[s].label }))} />
-            <Select size="sm" aria-label="Assignee" value={filters.assignee ?? ''} onChange={(e) => set({ assignee: e.target.value || undefined })} placeholder="Anyone"
-              options={[{ value: 'me', label: 'Assigned to me' }, { value: 'none', label: 'Unassigned' }, ...assignees.map((m) => ({ value: m.user_id, label: m.name }))]} />
-            {showCategory && (
-              <Select size="sm" className={showChannel ? undefined : 'col-span-2'} aria-label="Category" value={filters.category ?? ''} onChange={(e) => set({ category: e.target.value || undefined })} placeholder="Any category"
-                options={CATEGORY_OPTIONS} />
-            )}
-            {showChannel && (
-              <Select size="sm" className={showCategory ? undefined : 'col-span-2'} aria-label="Channel" value={filters.channel ?? ''} onChange={(e) => set({ channel: e.target.value || undefined })} placeholder="Any channel"
-                options={[{ value: 'none', label: 'No channel' }, ...(channels.data ?? []).map((c) => ({ value: c.id, label: `${c.name} · ${c.type_label}` }))]} />
-            )}
-            {filters.customer && (
-              <span className="col-span-2 inline-flex min-w-0 max-w-full items-center gap-1.5 justify-self-start rounded-full border border-line bg-surface-2/60 py-1 pl-2.5 pr-1.5 text-xs">
-                <span className="text-ink-faint">From</span>
-                <span className="truncate font-semibold text-ink">{customer.data ? customerLabel(customer.data) : filters.customer}</span>
-                <button type="button" className="grid size-4 shrink-0 place-items-center rounded-full text-ink-faint hover:text-ink" aria-label="Show tickets from everyone" onClick={() => set({ customer: undefined })}>
-                  <X className="size-3" />
-                </button>
-              </span>
-            )}
-            {extraFilters > 0 && (
-              <button type="button" className="col-span-2 inline-flex items-center gap-1 justify-self-start text-xs font-semibold text-accent hover:underline"
-                onClick={() => set({ status: undefined, assignee: undefined, channel: undefined, customer: undefined, category: undefined })}>
-                <X className="size-3" /> Clear filters
+        {chips.length > 0 && (
+          <div className="flex flex-wrap items-center gap-1.5 animate-fade-in">
+            {chips.map((c) => (
+              <button
+                key={c.key}
+                type="button"
+                onClick={() => set({ [c.key]: undefined })}
+                aria-label={`Remove filter: ${c.label}`}
+                className="group inline-flex h-7 max-w-full items-center gap-1 rounded-full bg-selected pl-2.5 pr-1.5 text-xs font-medium text-ink"
+              >
+                <span className="truncate">{c.label}</span>
+                <X className="size-3 shrink-0 text-ink-faint group-hover:text-ink" />
+              </button>
+            ))}
+            {chips.length > 1 && (
+              <button
+                type="button"
+                className="px-1.5 text-xs font-medium text-ink-faint hover:text-ink"
+                onClick={() => set({ status: undefined, assignee: undefined, channel: undefined, customer: undefined, category: undefined })}
+              >
+                Clear all
               </button>
             )}
           </div>
@@ -215,43 +233,24 @@ export default function TicketsPage() {
             description={filters.q || extraFilters ? 'Try another search or clear the filters.' : 'New tickets appear here the moment they open.'}
           />
         ) : (
-          <ul ref={listRef} className="divide-y divide-line" role="listbox" aria-label="Tickets">
-            {tickets.map((t) => {
-              const active = t.id === ticketId;
-              return (
-                <li key={t.id} data-id={t.id} role="option" aria-selected={active}>
-                  <Link
-                    to={href(`tickets/${t.id}`) + qs}
-                    onMouseEnter={() => void prefetch(t.id)}
-                    className={cn(
-                      'relative grid gap-1.5 px-4 py-3 transition-colors',
-                      active ? 'bg-accent-soft/70' : 'hover:bg-surface-2/70',
-                    )}
-                  >
-                    {active && <span className="absolute inset-y-0 left-0 w-[3px] bg-btn" />}
-                    <div className="flex items-start gap-2">
-                      <span className={cn('mt-[7px] size-2 shrink-0 rounded-full', t.needs_reply ? 'bg-btn' : 'bg-transparent')} title={t.needs_reply ? 'Needs reply' : undefined} />
-                      <p className={cn('line-clamp-2 flex-1 text-[0.8125rem] leading-snug', t.needs_reply ? 'font-bold text-ink' : 'font-medium text-ink')}>{t.subject}</p>
-                      <span className="shrink-0 text-[0.7rem] text-ink-faint tabular-nums">{formatRelative(t.updated_at)}</span>
-                    </div>
-                    <div className="flex flex-wrap items-center gap-1.5 pl-4">
-                      <TicketStatusBadge status={t.status} />
-                      <EscalatedBadge ticket={t} />
-                      {t.category && t.category !== 'general' && <CategoryBadge category={t.category} />}
-                      {t.channel_name && <ChannelBadge name={t.channel_name} icon={iconOf(t.channel_type)} className="max-w-[140px] text-[0.7rem] text-ink-faint" />}
-                      <span className="ml-auto flex items-center gap-1.5 text-[0.7rem] text-ink-faint">
-                        {t.assignee_name ? <Avatar name={t.assignee_name} size={18} /> : 'Unassigned'}
-                      </span>
-                    </div>
-                  </Link>
-                </li>
-              );
-            })}
+          <ul ref={listRef} className="grid gap-0.5 px-2 pb-2" role="listbox" aria-label="Tickets">
+            {tickets.map((t) => (
+              <li key={t.id} data-id={t.id} role="option" aria-selected={t.id === ticketId}>
+                <TicketRow
+                  ticket={t}
+                  to={href(`tickets/${t.id}`) + qs}
+                  active={t.id === ticketId}
+                  hideEscalated={filters.view === 'escalated'}
+                  channelIcon={iconOf(t.channel_type)}
+                  onHover={() => void prefetch(t.id)}
+                />
+              </li>
+            ))}
           </ul>
         )}
         {list.hasNextPage && (
-          <div className="p-3">
-            <Button size="xs" className="w-full" loading={list.isFetchingNextPage} onClick={() => list.fetchNextPage()}>
+          <div className="p-3 pt-1">
+            <Button size="xs" variant="quiet" className="w-full" loading={list.isFetchingNextPage} onClick={() => list.fetchNextPage()}>
               Load more
             </Button>
           </div>
@@ -262,9 +261,18 @@ export default function TicketsPage() {
 
   const headerActions = (
     <>
-      <Button variant="ghost" leading={<Download />} onClick={() => setExportOpen(true)}>
-        Export
-      </Button>
+      <Menu>
+        <MenuTrigger asChild>
+          <Button icon variant="quiet" aria-label="More">
+            <MoreHorizontal />
+          </Button>
+        </MenuTrigger>
+        <MenuContent>
+          <MenuItem onSelect={() => setExportOpen(true)}>
+            <Download /> Export tickets
+          </MenuItem>
+        </MenuContent>
+      </Menu>
       <Button asChild variant="ghost" leading={<Hand />}>
         <Link to={href('tickets/handoffs')}>
           Handoffs <Count n={handoffs.data?.length} tone="accent" />
@@ -309,17 +317,17 @@ export default function TicketsPage() {
   }
 
   return (
-    <div className="flex h-[calc(100dvh-var(--topbar-h))] flex-col">
-      <div className="flex items-center justify-between gap-4 border-b border-line px-[var(--page-x)] py-3.5">
+    <div className="mx-auto flex h-[calc(100dvh-var(--topbar-h))] w-full max-w-[1600px] flex-col gap-4 px-[var(--page-x)] pb-[var(--page-x)] pt-4">
+      <div className="flex items-center justify-between gap-4">
         <div className="flex items-baseline gap-3">
-          <h1 className="text-xl font-bold text-ink">Tickets</h1>
+          <h1 className="text-[1.75rem] font-semibold leading-tight tracking-[-0.025em] text-ink">Tickets</h1>
           {counts && <span className="text-[0.8125rem] text-ink-faint">{counts.open} open · {counts.unassigned} unassigned</span>}
         </div>
         <div className="flex items-center gap-2">{headerActions}</div>
       </div>
-      <div className="grid min-h-0 flex-1 grid-cols-[400px_minmax(0,1fr)] 2xl:grid-cols-[440px_minmax(0,1fr)]">
-        <div className="flex min-h-0 flex-col border-r border-line bg-surface">{listPane}</div>
-        <div className="min-h-0 overflow-hidden">
+      <div className="grid min-h-0 flex-1 grid-cols-[380px_minmax(0,1fr)] gap-4 min-[1680px]:grid-cols-[400px_minmax(0,1fr)]">
+        <div className="panel flex min-h-0 flex-col overflow-hidden">{listPane}</div>
+        <div className="panel min-h-0 overflow-hidden">
           {ticketId ? (
             <TicketDetail key={ticketId} id={ticketId} />
           ) : (
@@ -329,7 +337,7 @@ export default function TicketsPage() {
               title="Pick a ticket"
               description={
                 <>
-                  Choose one from the queue. Press <kbd className="kbd">J</kbd> and <kbd className="kbd">K</kbd> to move through it.
+                  Press <kbd className="kbd">J</kbd> and <kbd className="kbd">K</kbd> to move through the queue.
                 </>
               }
             />
@@ -339,6 +347,92 @@ export default function TicketsPage() {
       {newDialog}
       {exportDialog}
     </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+
+function FilterRow({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className="grid grid-cols-[72px_minmax(0,1fr)] items-center gap-3">
+      <span className="text-[0.8125rem] text-ink-muted" aria-hidden>{label}</span>
+      {children}
+    </div>
+  );
+}
+
+/** The queue's views as quiet text tabs. Counts only where they ask for action (on a phone, where there is
+ * room for one, only Needs reply); the open total sits in the header. */
+function ViewTabs({ value, counts, onChange }: { value: TicketView; counts?: TicketCounts; onChange: (v: TicketView) => void }) {
+  return (
+    <div role="radiogroup" aria-label="View" className="flex items-center justify-between">
+      {VIEWS.map((v) => {
+        const on = v.value === value;
+        const n = v.value === 'open' || v.value === 'all' ? undefined : counts?.[v.count];
+        return (
+          <button
+            key={v.value}
+            type="button"
+            role="radio"
+            aria-checked={on}
+            onClick={() => onChange(v.value)}
+            className={cn(
+              'inline-flex h-7 shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-1.5 text-xs font-medium transition-colors duration-200 sm:px-2',
+              on ? 'bg-selected text-ink' : 'text-ink-muted hover:bg-hover hover:text-ink',
+            )}
+          >
+            {v.label}
+            {Boolean(n) && <span className={cn('font-normal text-ink-faint tabular-nums', v.value !== 'needs_reply' && 'max-sm:hidden')} title={String(n)}>{n! > 99 ? '99+' : n}</span>}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+/** One ticket in the queue: two lines, and only what sets it apart from its neighbours. */
+function TicketRow({ ticket: t, to, active, hideEscalated, channelIcon, onHover }: {
+  ticket: Ticket;
+  to: string;
+  active: boolean;
+  /** In the Escalated view every row is, so saying so adds nothing. */
+  hideEscalated: boolean;
+  channelIcon?: string;
+  onHover: () => void;
+}) {
+  return (
+    <Link to={to} onMouseEnter={onHover} className={cn('grid gap-1 rounded-[14px] py-2.5 pl-2 pr-3 transition-colors', active ? 'bg-selected' : 'hover:bg-hover')}>
+      <span className="flex items-center gap-2">
+        {/* A dot and bold mean it needs a reply, as in a mail inbox. */}
+        <span className={cn('size-1.5 shrink-0 rounded-full', t.needs_reply && 'bg-brand')} aria-hidden />
+        <span title={t.subject} className={cn('flex-1 truncate text-[0.8125rem] text-ink', t.needs_reply ? 'font-semibold' : 'font-normal')}>
+          {t.needs_reply && <span className="sr-only">Needs reply: </span>}
+          {t.subject}
+        </span>
+        <time dateTime={t.updated_at} title={formatDateTime(t.updated_at)} className="shrink-0 text-xs text-ink-faint tabular-nums">
+          {formatRelativeShort(t.updated_at)}
+        </time>
+      </span>
+      <span className="flex h-5 items-center gap-2 pl-3.5 text-xs text-ink-faint">
+        <span className="flex flex-1 items-center gap-1.5 overflow-hidden whitespace-nowrap [&>*+*]:before:mr-1.5 [&>*+*]:before:font-normal [&>*+*]:before:text-ink-faint [&>*+*]:before:content-['·']">
+          {t.channel_name ? <ChannelBadge name={t.channel_name} icon={channelIcon} /> : <span className="truncate">{sourceLabel(t)}</span>}
+          {t.category && t.category !== 'general' && <span className="shrink-0">{CATEGORY_SHORT[t.category]}</span>}
+          {!hideEscalated && ticketEscalation(t) && <EscalatedText ticket={t} className="shrink-0" />}
+          {t.status === 'closed' && <span className="shrink-0">Closed</span>}
+        </span>
+        {t.assignee_name ? (
+          <span title={`Assigned to ${t.assignee_name}`} className="shrink-0">
+            <Avatar name={t.assignee_name} size={20} />
+            <span className="sr-only">Assigned to {t.assignee_name}</span>
+          </span>
+        ) : (
+          <span title="Unassigned" className="grid size-5 shrink-0 place-items-center rounded-full border border-dashed border-line-strong">
+            <UserRound className="size-3" aria-hidden />
+            <span className="sr-only">Unassigned</span>
+          </span>
+        )}
+      </span>
+    </Link>
   );
 }
 
@@ -469,7 +563,6 @@ function ExportDialog({ open, onOpenChange, query, viewCount, allCount }: {
       open={open}
       onOpenChange={onOpenChange}
       title="Export tickets"
-      description="Download tickets to keep, share or open in a spreadsheet."
       footer={
         running ? (
           <>
@@ -535,7 +628,7 @@ export function HandoffsPage() {
       <PageHeader
         eyebrow={<Link to={href('tickets')} className="hover:text-ink">← Tickets</Link>}
         title="Handoffs"
-        description="Conversations the assistant flagged for a person, with no ticket yet. It keeps replying until someone takes over."
+        description="The assistant keeps replying until someone takes over."
       />
       <Card flush>
         {q.isPending ? (
@@ -555,7 +648,7 @@ export function HandoffsPage() {
                   <p className="truncate text-[0.875rem] font-semibold text-ink">{h.title}</p>
                   <p className="text-xs text-ink-faint">
                     <Badge tone="outline" className="mr-1.5 px-1.5 py-0 text-[0.68rem]">{h.channel}</Badge>
-                    flagged {formatRelative(h.updated_at)} · <span className="font-mono">{h.conversation_id.slice(0, 16)}…</span>
+                    flagged {formatRelative(h.updated_at)} · <span className="">{h.conversation_id.slice(0, 16)}…</span>
                   </p>
                 </div>
                 {can('tickets.write') && (

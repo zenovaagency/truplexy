@@ -1,6 +1,6 @@
 ---
-import { ArrowRight, Lock, RotateCcw, ShoppingBag, X } from 'lucide-react';
-import type { ChannelDemoData } from '../../../data/channel-pages';
+import { ArrowUp, Lock, RotateCcw, ShoppingBag, X } from 'lucide-react';
+import type { Scenario } from '../../../data/channel-demos';
 import type { SiteVariant } from './shared';
 import { getImage } from 'astro:assets';
 import bubbly from '../../../assets/brand/bubbly-avatar.png';
@@ -8,13 +8,13 @@ import bubbly from '../../../assets/brand/bubbly-avatar.png';
 /**
  * A page of the store's own site with the Truplexy chat widget open on it,
  * drawn from the widget's real styles (sdk/packages/web/src/styles.ts) and
- * default labels (sdk/packages/web/src/labels.ts), in the site's ink theme
- * (the colours the home page's own chat uses), with Bubbly as the avatar.
+ * default labels (sdk/packages/web/src/labels.ts): the same frosted glass, with
+ * the site's ink as its accent and Bubbly as the avatar.
  */
 
 interface Props {
   variant: SiteVariant;
-  demo: ChannelDemoData;
+  demo: Scenario;
 }
 const { variant, demo } = Astro.props;
 const url = `loomandlane.example${demo.page ?? '/'}`;
@@ -70,7 +70,7 @@ const product = variant === 'shopify' ? { name: 'Atlas Jacket', tone: '#2f3a33' 
     <div class="tx">
       <div class="tx-panel">
         <div class="tx-head">
-          <img class="tx-avatar" src={avatar.src} width="34" height="34" alt="" />
+          <img class="tx-avatar" src={avatar.src} width="38" height="38" alt="" />
           <span class="tx-heading">
             <span class="tx-title">Loom &amp; Lane</span>
             <span class="tx-sub">Ask us anything. We usually reply in seconds.</span>
@@ -92,7 +92,7 @@ const product = variant === 'shopify' ? { name: 'Atlas Jacket', tone: '#2f3a33' 
         </div>
         <div class="tx-composer" aria-hidden="true">
           <span class="tx-input">Write a message…</span>
-          <span class="tx-send"><ArrowRight size={19} /></span>
+          <span class="tx-send"><ArrowUp size={17} strokeWidth={2.4} /></span>
         </div>
         <p class="tx-brand" aria-hidden="true">Powered by Truplexy</p>
       </div>
@@ -184,14 +184,14 @@ const product = variant === 'shopify' ? { name: 'Atlas Jacket', tone: '#2f3a33' 
   .pg-buy { display: block; padding: 9px; border-radius: 8px; background: #2a2a2a; color: #fff; font-size: 12px; text-align: center; }
   .v-woocommerce .pg-buy { background: #7f54b3; }
 
-  /* The widget: the SDK's stylesheet with the site's theme (see
-     BubblyChat.astro): ink accent on warm neutrals. */
+  /* The widget: the SDK's stylesheet (styles.ts) with the site's ink accent. */
   .tx {
-    --tx-accent: #0a0a0a;
-    --tx-surface: #f3efe8;
-    --tx-ink: #0a0a0a;
-    --tx-muted: #55514b;
-    --tx-line: #e7e2d9;
+    --tx-accent: #12101c;
+    --tx-surface: rgb(255 255 255 / 0.72);
+    --tx-ink: #12101c;
+    --tx-muted: #4c4a5c;
+    --tx-line: rgb(30 20 70 / 0.12);
+    --tx-lit: inset 0 1px 0 rgb(255 255 255 / 0.24);
     position: absolute;
     top: 16px;
     right: 20px;
@@ -212,31 +212,36 @@ const product = variant === 'shopify' ? { name: 'Atlas Jacket', tone: '#2f3a33' 
     flex: 1;
     flex-direction: column;
     overflow: hidden;
-    border: 1px solid var(--tx-line);
-    border-radius: 18px;
-    background: #fff;
-    box-shadow: 0 24px 60px -12px rgb(14 18 34 / 0.28), 0 4px 14px rgb(14 18 34 / 0.08);
+    border: 1px solid rgb(255 255 255 / 0.75);
+    border-radius: 22px;
+    background:
+      radial-gradient(95% 260px at 0 0, rgb(120 175 255 / 0.36), transparent),
+      radial-gradient(95% 260px at 100% 0, rgb(255 150 210 / 0.3), transparent),
+      radial-gradient(90% 220px at 50% 100%, rgb(165 140 255 / 0.24), transparent),
+      rgb(255 255 255 / 0.82);
+    -webkit-backdrop-filter: blur(22px) saturate(1.8);
+    backdrop-filter: blur(22px) saturate(1.8);
+    box-shadow: 0 0 0 1px var(--tx-line), 0 28px 70px -16px rgb(30 20 70 / 0.38), 0 6px 18px rgb(30 20 70 / 0.1);
   }
   .tx-head {
     display: flex;
     align-items: center;
     gap: 10px;
-    padding: 12px 10px 12px 14px;
-    background: var(--tx-accent);
-    color: #fff;
+    padding: 14px 10px 10px 14px;
   }
   .tx-avatar {
     display: grid;
     flex: none;
-    width: 34px;
-    height: 34px;
+    width: 38px;
+    height: 38px;
     border-radius: 50%;
     object-fit: cover;
+    box-shadow: 0 0 0 1px rgb(255 255 255 / 0.75), 0 4px 12px -4px rgb(30 20 70 / 0.4);
   }
   .tx-heading { display: flex; min-width: 0; flex: 1; flex-direction: column; }
-  .tx-title { font-size: 15px; font-weight: 700; line-height: 1.25; }
-  .tx-sub { overflow: hidden; font-size: 12px; opacity: 0.85; text-overflow: ellipsis; white-space: nowrap; }
-  .tx-icon { display: grid; width: 28px; height: 28px; place-items: center; opacity: 0.85; }
+  .tx-title { font-size: 15px; font-weight: 650; letter-spacing: -0.01em; line-height: 1.25; }
+  .tx-sub { overflow: hidden; font-size: 12px; color: var(--tx-muted); text-overflow: ellipsis; white-space: nowrap; }
+  .tx-icon { display: grid; width: 28px; height: 28px; place-items: center; color: var(--tx-muted); }
   .tx-log {
     display: flex;
     flex: 1;
@@ -251,42 +256,41 @@ const product = variant === 'shopify' ? { name: 'Atlas Jacket', tone: '#2f3a33' 
   .tx-who { padding: 0 4px; font-size: 11.5px; font-weight: 600; color: var(--tx-muted); }
   .tx-bubble {
     padding: 9px 13px;
-    border-radius: 16px;
+    border-radius: 18px;
     border-bottom-left-radius: 6px;
     background: var(--tx-surface);
+    box-shadow: inset 0 0 0 1px var(--tx-line);
     overflow-wrap: anywhere;
   }
-  .user .tx-bubble { border-radius: 16px; border-bottom-right-radius: 6px; background: var(--tx-accent); color: #fff; }
-  .agent .tx-bubble { box-shadow: inset 3px 0 0 var(--tx-accent); }
+  .user .tx-bubble { border-radius: 18px; border-bottom-right-radius: 6px; background: var(--tx-accent); box-shadow: var(--tx-lit), 0 6px 16px -8px rgb(30 20 70 / 0.5); color: #fff; }
   .tx-notice {
-    padding: 8px 12px;
-    border-radius: 12px;
-    background: var(--tx-surface);
-    font-size: 12.5px;
+    padding: 2px 8px;
+    font-size: 12px;
     color: var(--tx-muted);
     text-align: center;
   }
   .tx-composer {
     display: flex;
     align-items: center;
-    gap: 8px;
-    padding: 10px 12px 6px;
-    border-top: 1px solid var(--tx-line);
+    gap: 6px;
+    margin: 6px 12px 8px;
+    padding: 4px 4px 4px 16px;
+    border-radius: 24px;
+    background: var(--tx-surface);
+    box-shadow: inset 0 0 0 1px var(--tx-line), 0 8px 20px -12px rgb(30 20 70 / 0.35);
   }
   .tx-input {
     flex: 1;
-    padding: 10px 14px;
-    border: 1px solid var(--tx-line);
-    border-radius: 14px;
     color: var(--tx-muted);
   }
   .tx-send {
     display: grid;
-    width: 42px;
-    height: 42px;
+    width: 36px;
+    height: 36px;
     place-items: center;
     border-radius: 50%;
     background: var(--tx-accent);
+    box-shadow: var(--tx-lit);
     color: #fff;
   }
   .tx-brand { padding: 2px 12px 9px; font-size: 11px; color: var(--tx-muted); text-align: center; }
@@ -298,7 +302,7 @@ const product = variant === 'shopify' ? { name: 'Atlas Jacket', tone: '#2f3a33' 
     border-radius: 50%;
     background: var(--tx-accent);
     color: #fff;
-    box-shadow: 0 24px 60px -12px rgb(14 18 34 / 0.28), 0 4px 14px rgb(14 18 34 / 0.08);
+    box-shadow: var(--tx-lit), 0 0 0 5px rgb(255 255 255 / 0.4), 0 28px 70px -16px rgb(30 20 70 / 0.38);
   }
 
   /* On a phone the widget fills the screen, as the real one does. */

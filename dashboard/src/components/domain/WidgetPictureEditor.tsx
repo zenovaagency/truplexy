@@ -83,7 +83,7 @@ export function WidgetPictureEditor({
         setOver(false);
         if (!disabled) void choose(e.dataTransfer.files[0]);
       }}
-      className={cn('flex flex-wrap items-center gap-4 rounded-[14px] border border-dashed p-3 transition-colors', over ? 'border-accent bg-accent-soft' : 'border-line-strong')}
+      className={cn('flex flex-wrap items-center gap-4 rounded-[14px] border border-dashed p-3 transition-colors', over ? 'border-brand bg-accent-soft' : 'border-line-strong')}
     >
       {src ? (
         <Avatar name="Chat" src={src} size={56} className="shrink-0" />

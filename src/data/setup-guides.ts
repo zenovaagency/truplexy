@@ -37,6 +37,10 @@ export interface FlowNodeText {
   text: string;
 }
 
+/** One thing to do. With `code`, the command or address to copy is shown under it. `backticks` become code. */
+export type GuideStep = string | { text: string; name: string; code: string };
+export const stepText = (s: GuideStep) => (typeof s === 'string' ? s : s.text);
+
 export interface SetupGuide {
   kind: SetupKind;
   /** The guide's name in lists and breadcrumbs. */
@@ -55,7 +59,7 @@ export interface SetupGuide {
   /** The Truplexy channel type to add in Integrations, where one exists. */
   channelType?: string;
   /** The platform's side of the setup, in order. */
-  steps: string[];
+  steps: GuideStep[];
   /** Environment variables the code reads, besides TRUPLEXY_CHAT_KEY. */
   env: [name: string, what: string][];
   troubleshooting: [problem: string, fix: string][];
@@ -95,12 +99,12 @@ export const GUIDES: Record<DocId, SetupGuide> = {
     contactType: 'telegram',
     channelType: 'telegram',
     steps: [
-      'Message @BotFather in Telegram and run /newbot. Keep the token it gives you as a server secret.',
-      'Point Telegram at your server by opening https://api.telegram.org/bot<TOKEN>/setWebhook?url=https://your-server.com/telegram in a browser, with your token and your server’s address.',
+      { text: 'Message [@BotFather](https://t.me/BotFather) in Telegram, send this command and follow its questions. Keep the token it gives you on your server as `TELEGRAM_TOKEN`.', name: 'Message to @BotFather', code: '/newbot' },
+      { text: 'Point Telegram at your server: put your token and your server’s address in this link and open it in a browser. If the address changes later, open it again with the new one.', name: 'setWebhook link', code: 'https://api.telegram.org/bot<TOKEN>/setWebhook?url=https://your-server.com/telegram' },
     ],
     env: [['TELEGRAM_TOKEN', 'The bot token from @BotFather.']],
     troubleshooting: [
-      ['The bot never answers', 'Check that setWebhook succeeded and that its URL is the public https address of your /telegram route. Telegram only delivers to a webhook that answers.'],
+      ['The bot never answers', 'Check that `setWebhook` succeeded and that its URL is the public https address of your /telegram route. Telegram only delivers to a webhook that answers.'],
       ['It answers privately but not in a group', 'The handler ignores messages without text and messages sent as a channel. Check how the bot is added to the group.'],
     ],
     planLabel: 'Telegram',
@@ -128,7 +132,7 @@ export const GUIDES: Record<DocId, SetupGuide> = {
     steps: [
       'Route your support address to an inbound email webhook (Postmark, SendGrid, Mailgun or similar) that posts to your server. The sample code uses Postmark’s field names.',
       'Use the thread’s Message-ID or the sender’s address to keep one conversation per thread.',
-      'Choose how replies are sent (the code calls a sendEmail function you provide) and add it to the handler.',
+      'Choose how replies are sent. The code calls a `sendEmail` function you provide: add it to the handler.',
     ],
     env: [],
     troubleshooting: [
@@ -154,7 +158,7 @@ export const GUIDES: Record<DocId, SetupGuide> = {
     flowLabel: 'The chat on your WordPress site talks to a route added by the plugin, which calls Truplexy with your chat key.',
     channelType: 'website',
     steps: [
-      'In WordPress, open Plugins → Add New → Upload Plugin, choose truplexy-chat.zip (download it from https://truplexy.com/downloads/truplexy-chat.zip) and activate it.',
+      'In WordPress, open Plugins → Add New → Upload Plugin, choose [truplexy-chat.zip](/downloads/truplexy-chat.zip) and activate it.',
       'Paste your chat key on the Truplexy Chat settings page that opens, then save. It says Connected when the key works.',
       'Style the chat under Integrations → Chat widget in the Truplexy dashboard: heading, greeting, colour and position.',
     ],
@@ -186,9 +190,9 @@ export const GUIDES: Record<DocId, SetupGuide> = {
     contactType: 'app',
     channelType: 'custom',
     steps: [
-      'Identify the sender with PUT /customer, then create a conversation with customer_id for each customer thread.',
+      'Identify the sender with `PUT /customer`, then create a conversation with `customer_id` for each customer thread.',
       'Send the customer’s message to the conversation.',
-      'Render the reply according to its status.',
+      'Show the reply according to its `status`.',
     ],
     env: [],
     troubleshooting: COMMON_TROUBLESHOOTING,
@@ -209,7 +213,7 @@ export const GUIDES: Record<DocId, SetupGuide> = {
     ],
     flowLabel: 'When your team acts in Truplexy, a signed webhook is sent to your server, which verifies it and delivers the reply or posts the escalation.',
     steps: [
-      'In the dashboard, open Integrations → Webhook and save an https URL. The first save creates the signing secret and shows it once; keep it as TRUPLEXY_WEBHOOK_SECRET.',
+      'In the dashboard, open Integrations → Webhook and save an https URL. The first save creates the signing secret and shows it once; keep it as `TRUPLEXY_WEBHOOK_SECRET`.',
       'Handle the events in your receiver: verify the signature over the raw body, answer 2xx within 2.5 seconds, then do the work.',
       'Use “Send test” to deliver a ping, even while deliveries are paused.',
     ],

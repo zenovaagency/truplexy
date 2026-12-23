@@ -1,7 +1,7 @@
 import { useContext, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { useQueryClient } from '@tanstack/react-query';
-import { FlaskConical, ImagePlus, LogOut, UserRound, RotateCcw, Shield, ShieldCheck, UserCog } from 'lucide-react';
+import { FlaskConical, ImagePlus, LogOut, UserRound, RotateCcw, ShieldCheck, UserCog } from 'lucide-react';
 import { useMe, useRemoveMyAvatar, useSetMyAvatar } from '@/lib/api/endpoints/account';
 import { MyStatus } from '@/components/layout/MyStatus';
 import { ImageUploader } from '@/components/domain/ImageUploader';
@@ -78,22 +78,16 @@ export function UserMenu() {
     <>
     <Menu>
       <MenuTrigger className="rounded-full outline-offset-2 [@media(pointer:coarse)]:min-h-0" aria-label="Account menu">
-        <Avatar name={name} email={email} src={avatarUrl} size={32} />
+        <Avatar name={name} email={email} src={avatarUrl} size={36} className="ring-2 ring-surface" />
       </MenuTrigger>
-      <MenuContent className="w-[272px]">
-        <div className="flex items-center gap-3 px-2.5 py-2">
-          <Avatar name={name} email={email} src={avatarUrl} size={36} />
+      <MenuContent className="w-[284px]">
+        <div className="flex items-center gap-3 px-2 pb-3 pt-2">
+          <Avatar name={name} email={email} src={avatarUrl} size={44} className="ring-2 ring-surface" />
           <div className="grid min-w-0">
-            <p className="truncate text-[0.8125rem] font-semibold text-ink">{name}</p>
+            <p className="truncate text-[0.9375rem] font-semibold tracking-[-0.01em] text-ink">{name}</p>
             <p className="truncate text-xs text-ink-faint">{email}</p>
           </div>
         </div>
-        {scopeCtx && (scopeCtx.role || scopeCtx.isPlatformAdmin) && (
-          <p className="mx-2.5 mb-1 flex items-center gap-1.5 text-xs text-ink-muted">
-            <Shield className="size-3.5 text-ink-faint" />
-            {scopeCtx.role ? `${ROLE_LABEL[scopeCtx.role]} in ${scopeCtx.businessName}` : 'Visiting as platform admin'}
-          </p>
-        )}
         {scopeCtx?.membership && <MyStatus />}
         <MenuSeparator />
 
@@ -162,7 +156,7 @@ export function UserMenu() {
       open={pictureOpen}
       onOpenChange={setPictureOpen}
       title="Profile picture"
-      description="Teammates see it next to your name. It is public, so pick one you are happy to share."
+      description="Your picture is public."
       footer={<Button onClick={() => setPictureOpen(false)}>Done</Button>}
     >
       <ImageUploader

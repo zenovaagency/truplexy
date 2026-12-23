@@ -1,40 +1,37 @@
 import { useMemo, useState } from 'react';
-import { AlertTriangle, ChevronDown, ExternalLink, Search } from 'lucide-react';
+import { ChevronDown, ExternalLink, Search } from 'lucide-react';
 import type { KnowledgeSite, SitePage, SitePageStatus, SiteRefresh, SiteStatus } from '@/lib/api/types';
 import { cn } from '@/lib/cn';
 import { formatNumber } from '@/lib/format';
-import { Badge, Button, Input, Progress, Select, Tip, type Tone } from '@/components/ui';
-import { Loader } from '@/components/ui/loader';
+import { Badge, Button, Input, Progress, Select, Tip, type Glyph, type Tone } from '@/components/ui';
 
 /* Pieces shared by the Add website dialog, the Websites tab and a website's drawer. */
 
-const SITE_STATUS: Record<SiteStatus, { label: string; tone: Tone }> = {
-  mapping: { label: 'Finding pages', tone: 'accent' },
-  review: { label: 'Waiting for import', tone: 'warn' },
-  syncing: { label: 'Syncing', tone: 'accent' },
-  ready: { label: 'Up to date', tone: 'live' },
-  failed: { label: 'Failed', tone: 'danger' },
-  deleting: { label: 'Removing', tone: 'neutral' },
+const SITE_STATUS: Record<SiteStatus, { label: string; tone: Tone; glyph: Glyph }> = {
+  mapping: { label: 'Finding pages', tone: 'accent', glyph: 'working' },
+  review: { label: 'Waiting for import', tone: 'warn', glyph: 'waiting' },
+  syncing: { label: 'Syncing', tone: 'accent', glyph: 'working' },
+  ready: { label: 'Up to date', tone: 'live', glyph: 'done' },
+  failed: { label: 'Failed', tone: 'danger', glyph: 'failed' },
+  deleting: { label: 'Removing', tone: 'neutral', glyph: 'working' },
 };
 
 export function SiteStatusBadge({ site }: { site: Pick<KnowledgeSite, 'status' | 'last_synced_at'> }) {
   const s = SITE_STATUS[site.status];
-  const busy = site.status === 'mapping' || site.status === 'syncing' || site.status === 'deleting';
   return (
-    <Badge tone={s.tone}>
-      {busy ? <Loader size={12} label={null} /> : site.status === 'failed' ? <AlertTriangle className="size-3" /> : <span className="size-1.5 rounded-full bg-current" />}
+    <Badge tone={s.tone} glyph={s.glyph}>
       {site.status === 'syncing' && !site.last_synced_at ? 'Importing' : s.label}
     </Badge>
   );
 }
 
-const PAGE_STATUS: Record<SitePageStatus, { label: string; tone: Tone }> = {
-  new: { label: 'Not added', tone: 'outline' },
-  indexing: { label: 'Indexing', tone: 'accent' },
-  indexed: { label: 'Learned', tone: 'live' },
-  failed: { label: 'Failed', tone: 'danger' },
-  gone: { label: 'Gone', tone: 'warn' },
-  skipped: { label: 'Skipped', tone: 'neutral' },
+const PAGE_STATUS: Record<SitePageStatus, { label: string; tone: Tone; glyph: Glyph }> = {
+  new: { label: 'Not added', tone: 'outline', glyph: 'draft' },
+  indexing: { label: 'Indexing', tone: 'accent', glyph: 'working' },
+  indexed: { label: 'Learned', tone: 'live', glyph: 'done' },
+  failed: { label: 'Failed', tone: 'danger', glyph: 'failed' },
+  gone: { label: 'Gone', tone: 'warn', glyph: 'alert' },
+  skipped: { label: 'Skipped', tone: 'neutral', glyph: 'off' },
 };
 
 export const REFRESH_OPTIONS: { value: SiteRefresh; label: string }[] = [
@@ -131,7 +128,7 @@ export function PageList({
                   aria-expanded={open}
                 >
                   <ChevronDown className={cn('size-4 shrink-0 text-ink-faint transition-transform', !open && '-rotate-90')} />
-                  <span className="truncate font-mono text-[0.8125rem] font-semibold text-ink">{key === '/' ? 'Main pages' : key}</span>
+                  <span className="truncate text-[0.8125rem] font-semibold text-ink">{key === '/' ? 'Main pages' : key}</span>
                   <span className="shrink-0 text-xs tabular-nums text-ink-faint">
                     {ticked} of {list.length}
                   </span>
@@ -161,7 +158,7 @@ export function PageList({
                       />
                       <span className="grid min-w-0 flex-1">
                         <span className={cn('truncate text-[0.8125rem] font-medium', p.selected ? 'text-ink' : 'text-ink-muted')}>{p.title || pathOf(p.url)}</span>
-                        <a href={p.url} target="_blank" rel="noreferrer" className="inline-flex min-w-0 items-center gap-1 text-xs text-ink-faint hover:text-accent">
+                        <a href={p.url} target="_blank" rel="noreferrer" className="inline-flex min-w-0 items-center gap-1 text-xs text-ink-faint hover:text-violet-ink">
                           <span className="truncate">{pathOf(p.url)}</span>
                           <ExternalLink className="size-3 shrink-0" />
                         </a>
@@ -182,11 +179,11 @@ export function PageList({
 
 function PageStatus({ page }: { page: SitePage }) {
   const s = PAGE_STATUS[page.status];
+  const waiting = page.status === 'new' && page.selected;
   const badge = (
-    <Badge tone={s.tone}>
-      {page.status === 'failed' && <AlertTriangle className="size-3" />}
-      {page.status === 'new' && page.selected ? 'Waiting' : s.label}
-      {page.renderer === 'browser' && page.status === 'indexed' && ' · JS'}
+    <Badge tone={s.tone} glyph={waiting ? 'waiting' : s.glyph}>
+      {waiting ? 'Waiting' : s.label}
+      {page.renderer === 'browser' && page.status === 'indexed' && '· JS'}
     </Badge>
   );
   return page.error ? (
@@ -206,7 +203,7 @@ export function CapacityMeter({ used, adding, max }: { used: number; adding: num
     <div className="grid gap-1.5">
       <div className="flex items-baseline justify-between gap-3 text-xs">
         <span className="text-ink-muted">
-          <span className={cn('font-semibold tabular-nums', over ? 'text-danger' : 'text-ink')}>{formatNumber(total)}</span> of {formatNumber(max)} documents{adding > 0 ? ' after import' : ''}
+          <span className={cn('font-semibold tabular-nums', over ? 'text-danger' : 'text-ink')}>{formatNumber(total)}</span> of {formatNumber(max)} documents{adding > 0 ? 'after import' : ''}
         </span>
         {over && <span className="font-medium text-danger">Untick {formatNumber(total - max)} pages</span>}
       </div>

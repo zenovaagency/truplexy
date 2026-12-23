@@ -1,13 +1,22 @@
 ---
-import Docs from '../../layouts/Docs.astro';
+import Base from '../../layouts/Base.astro';
+import Nav from '../../components/chrome/Nav.astro';
+import Footer from '../../components/chrome/Footer.astro';
+import Breadcrumbs from '../../components/chrome/Breadcrumbs.astro';
+import FinalCta from '../../components/home/FinalCta.astro';
 import Button from '../../components/ui/Button.astro';
 import ChannelIcon from '../../components/ui/ChannelIcon';
-import Flow from '../../components/docs/Flow.astro';
+import FaqList from '../../components/ui/FaqList.astro';
 import ChannelDemo from '../../components/channels/ChannelDemo.astro';
 import { SITE } from '../../data/site';
-import { GROUP_LABEL, channel } from '../../data/channels';
-import { OVERVIEW_IDS, PAGES, SEO_TITLES, SOON_SEO, type OverviewId } from '../../data/channel-pages';
+import { channel } from '../../data/channels';
+import { CHANNEL_POST, HEADINGS, OVERVIEW_IDS, PAGES, SEO_TITLES, SOON_SEO, TINTS, type OverviewId } from '../../data/channel-pages';
+import { setupFor } from '../../data/channel-setup';
 import { availability, setupHref } from '../../data/setup-guides';
+import { SOLUTIONS, SOLUTION_IDS } from '../../data/solutions';
+import { postBySlug } from '../../data/blog';
+import { inline } from '../../lib/inline';
+import { faqPage } from '../../lib/schema';
 
 export function getStaticPaths() {
   return OVERVIEW_IDS.map((id) => ({ params: { id } }));
@@ -17,109 +26,290 @@ const id = Astro.params.id as OverviewId;
 const ch = channel(id);
 const page = PAGES[id];
 const plan = availability(page.planLabel);
-const live = ch.status === 'live';
-// Platforms with an app marketplace connect from the dashboard in one click; the rest have a setup guide.
+const soon = ch.status === 'soon';
+// The answer, steps and limits: only for a channel that works today.
+const how = soon ? undefined : setupFor(id);
+// Connected from the dashboard; the rest have a guide with code or a plugin under /docs.
 const connect = ch.connect === true;
 const guide = setupHref(id);
-// WhatsApp, Messenger and Instagram go through the customer's own Meta app: a guide, not one click.
-const meta = ['whatsapp', 'messenger', 'instagram'].includes(id);
-const soon = !live;
-
-const toc: [string, string][] = [
-  ['demo', 'See it in action'],
-  ['what', 'What it does'],
-  ['how', 'How it works'],
-  ['glance', 'At a glance'],
-];
-if (page.faq.length) toc.push(['faq', 'Questions']);
-toc.push(['related', 'Works well with']);
 
 const glance: [string, string][] = [
-  ['Available on', live ? (plan.detail ? `${plan.text} (${plan.detail})` : plan.text) : `Coming soon, planned for ${plan.text}`],
+  ['Available on', soon ? `Coming soon, planned for ${plan.text}` : plan.detail ? `${plan.text} (${plan.detail})` : plan.text],
+  ['Setup', how?.effort ?? 'Not available yet'],
   ['Customers recognised by', page.recognisedBy],
   ['Your team replies from', page.teamRepliesFrom],
-  ['Setting it up', live ? page.setup : 'Not available yet'],
 ];
+
+// Use cases that name this channel, and the blog guide written for it.
+const uses = SOLUTION_IDS.filter((s) => SOLUTIONS[s].channels.includes(id)).slice(0, 3);
+const slug = CHANNEL_POST[id];
+const post = slug ? postBySlug(slug) : undefined;
+// The name inside a sentence.
+const named = id === 'web' ? 'website chat' : id === 'email' ? 'email' : ch.name;
+const crumbs = [{ name: 'Channels', path: '/channels' }, { name: ch.name, path: `/channels/${id}` }];
 ---
 
-<Docs
-  title={live ? SEO_TITLES[id] : (SOON_SEO[id]?.title ?? `${ch.name} (Coming Soon) | Truplexy`)}
-  description={live ? page.summary : (SOON_SEO[id]?.description ?? `Coming soon: ${page.summary}`)}
-  breadcrumbs={[{ name: 'Channels', path: '/channels' }, { name: ch.name, path: `/channels/${id}` }]}
-  eyebrow={GROUP_LABEL[ch.group]}
-  heading={ch.name}
-  lede={page.summary}
-  toc={toc}
+<Base
+  title={soon ? (SOON_SEO[id]?.title ?? `${ch.name} (Coming Soon) | Truplexy`) : SEO_TITLES[id]}
+  description={soon ? (SOON_SEO[id]?.description ?? `Coming soon: ${page.summary}`) : page.summary}
+  breadcrumbs={crumbs}
+  schema={how ? [faqPage(`/channels/${id}`, [[how.question, how.answer], ...page.faq])] : undefined}
 >
-  <Fragment slot="hero-top">
-    <div class="mb-5 flex items-center gap-3">
-      <span class="grid h-12 w-12 place-items-center rounded-2xl border border-line bg-surface shadow-sm" aria-hidden="true">
-        <ChannelIcon id={id} size={24} />
-      </span>
-      {live
-        ? <span class="inline-flex items-center gap-2 text-[0.875rem] font-medium text-ink-muted"><span class="live-dot" aria-hidden="true"></span>Live now</span>
-        : <span class="soon-tag">Coming soon</span>}
-    </div>
-  </Fragment>
-  <Fragment slot="hero-actions">
-    <Button href={SITE.signupUrl}>Start free trial</Button>
-    {live
-      ? <Button href={guide} variant="ghost" arrow={false}>{connect ? `Connect ${ch.name}` : `Set up ${ch.name}`}</Button>
-      : <Button href="/channels" variant="ghost" arrow={false}>See what works today</Button>}
-  </Fragment>
+  <Nav />
+  <main id="main" class="relative overflow-x-clip" style={`--tint:${TINTS[id]}`}>
+    <section class="relative isolate overflow-hidden bg-paper pb-20 pt-[calc(var(--nav-h)+clamp(1.5rem,2.5vw,2.25rem))]" aria-labelledby="channel-title">
+      <div class="aura" aria-hidden="true"></div>
+      <div class="hero-foot" aria-hidden="true"></div>
+      <div class="container-t relative z-[1]">
+        <Breadcrumbs items={crumbs} class="hero-in" />
+        <div class="hero-in mt-7 grid items-end gap-x-14 gap-y-6 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]" style="--d:60ms">
+          <div>
+            <div class="flex items-center gap-3">
+              <span class="grid h-12 w-12 place-items-center rounded-2xl bg-white shadow-md" aria-hidden="true"><ChannelIcon id={id} size={24} /></span>
+              {soon
+                ? <span class="soon-tag">Coming soon</span>
+                : <span class="inline-flex items-center gap-2 text-[0.875rem] font-medium text-ink-muted"><span class="live-dot" aria-hidden="true"></span>Live now</span>}
+            </div>
+            <h1 id="channel-title" class="mt-5 bg-[linear-gradient(180deg,#1b1926_0%,#2c2a38_55%,#4a4760_100%)] bg-clip-text pb-[0.1em] text-balance text-[clamp(2.4rem,1.5rem+2.9vw,3.75rem)] font-semibold leading-[1.02] tracking-[-0.05em] text-transparent forced-colors:bg-none forced-colors:text-[CanvasText]">{HEADINGS[id]}</h1>
+          </div>
+          <div class="lg:pb-2">
+            <p class="max-w-[540px] text-pretty text-[clamp(1rem,0.95rem+0.25vw,1.125rem)] leading-[1.6] text-[#3f3c54]">{soon ? `Planned: ${page.summary.charAt(0).toLowerCase()}${page.summary.slice(1)}` : page.summary}</p>
+            <div class="mt-5 flex flex-wrap gap-3">
+              <Button href={SITE.signupUrl}>Start free trial</Button>
+              {soon
+                ? <Button href="/channels" variant="ghost" arrow={false}>See what works today</Button>
+                : <Button href="#setup" variant="ghost" arrow={false}>How to set it up</Button>}
+            </div>
+          </div>
+        </div>
 
-  <h2 id="demo">{soon ? 'A preview of the plan' : 'See it in action'} {soon && <span class="soon-tag">Coming soon</span>}</h2>
-  <ChannelDemo id={id} demo={page.demo} />
+        <div id="demo" class="hero-in mt-10 scroll-mt-[calc(var(--nav-h)+1rem)]" style="--d:140ms">
+          <h2 class="sr-only">{soon ? `A preview of the plan for ${ch.name} (coming soon)` : `Sample conversations: ${named}`}</h2>
+          <ChannelDemo id={id} />
+        </div>
+      </div>
+    </section>
 
-  <h2 id="what">{soon ? 'What it will do' : 'What it does'} {soon && <span class="soon-tag">Coming soon</span>}</h2>
-  <ul>
-    {page.capabilities.map((c) => <li>{c}</li>)}
-  </ul>
+    <section id="answer" class="bg-ground-white pb-[var(--section-y)] pt-8" aria-labelledby="answer-title">
+      <div class="container-t grid gap-x-20 gap-y-10 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
+        <div>
+          <h2 id="answer-title" class="h2 max-w-[620px] text-balance">{how ? how.question : `${ch.name} is coming soon`}</h2>
+          {how
+            ? <p class="mt-5 max-w-[640px] text-pretty text-[clamp(1.0625rem,1rem+0.35vw,1.25rem)] leading-[1.6] text-ink-muted">{how.answer}</p>
+            : <p class="prose-links mt-5 max-w-[640px] text-[clamp(1.0625rem,1rem+0.35vw,1.25rem)] leading-[1.6] text-ink-muted">It can’t be connected yet. <a href="/channels">See the channels you can use today</a>, or <a href="/pricing">pricing</a> for the plans.</p>}
+        </div>
+        <dl class="divide-y divide-line border-y border-line lg:mt-2">
+          {glance.map(([k, v]) => (
+            <div class="grid gap-x-6 gap-y-0.5 py-4 sm:grid-cols-[150px_minmax(0,1fr)]">
+              <dt class="font-semibold text-ink">{k}</dt>
+              <dd class="text-ink-muted">{v}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </section>
 
-  <h2 id="how">{soon ? 'How it is planned to work' : 'How it works'} {soon && <span class="soon-tag">Coming soon</span>}</h2>
-  <Flow nodes={page.journey} description={page.journeyLabel} />
+    {how && (
+      <section id="setup" class="section scroll-mt-[var(--nav-h)] bg-ground-cream" aria-labelledby="setup-title">
+        <div class="container-t grid gap-x-20 gap-y-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]">
+          <div class="lg:sticky lg:top-[calc(var(--nav-h)+2rem)] lg:self-start">
+            <h2 id="setup-title" class="h2 [text-wrap:wrap]">How to set up {named}</h2>
+            <p class="mt-3 text-ink-muted">
+              {connect
+                ? 'You do this from the dashboard. The guide there shows each screen as you go.'
+                : id === 'wordpress' || id === 'woocommerce'
+                  ? 'You do this in WordPress and the dashboard. No code.'
+                  : 'The short version. The guide has the code for each step.'}
+            </p>
+            <div class="mt-6"><Button href={guide}>{connect ? `Connect ${ch.name}` : 'Open the setup guide'}</Button></div>
+            {post && <p class="prose-links mt-6 text-ink-muted">In more detail: <a href={`/blog/${post.slug}`}>{post.title}</a></p>}
+          </div>
+          <ol class="steps">
+            {how.steps.map(([title, text]) => (
+              <li>
+                <h3>{title}</h3>
+                <p set:html={inline(text)} />
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+    )}
 
-  <h2 id="glance">At a glance</h2>
-  <div class="table-wrap glance">
-    <table>
-      <tbody>
-        {glance.map(([k, v]) => <tr><th scope="row">{k}</th><td>{v}</td></tr>)}
-      </tbody>
-    </table>
-  </div>
-  {!live
-    ? <p>{ch.name} is coming soon and can’t be connected yet. <a href="/channels">See the channels you can use today</a>, or <a href="/pricing">pricing</a> for the plans.</p>
-    : meta
-    ? <p>Connect it from <a href={guide}>Integrations in the dashboard</a>: a step-by-step guide walks you through your own Meta app. No code on your server. <a href="/pricing">Pricing</a> has the limits on each plan.</p>
-    : connect
-    ? <p>Connect it from <a href={guide}>Integrations in the dashboard</a>: sign in to {ch.name}, approve the Truplexy app, and you’re live. No code or server needed. <a href="/pricing">Pricing</a> has the limits on each plan.</p>
-    : <p>The <a href={guide}>setup guide</a> has every step, and <a href="/pricing">pricing</a> has the limits on each plan.</p>}
+    <section id="what" class="section bg-ground-white" aria-label={soon ? `What it will do with ${ch.name}` : `What it does, and its limits`}>
+      <div class:list={['container-t grid gap-x-20 gap-y-14', how && 'lg:grid-cols-2']}>
+        <div>
+          <div class="flex flex-wrap items-center gap-3">
+            <h2 class="h2">{soon ? `What it will do with ${ch.name}` : 'What it does'}</h2>
+            {soon && <span class="soon-tag">Coming soon</span>}
+          </div>
+          <ul class="points mt-6">
+            {page.capabilities.map((c) => (
+              <li>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
+                <span>{c}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+        {how && (
+          <div>
+            <h2 class="h2">What to know first</h2>
+            <ul class="points mt-6">
+              {how.limits.map((l) => (
+                <li>
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 11v5.5M12 7.6v.01" /></svg>
+                  <span set:html={inline(l)} />
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </div>
+    </section>
 
-  {page.faq.length > 0 && (
-    <Fragment>
-      <h2 id="faq">Questions</h2>
-      {page.faq.map(([q, a]) => (
-        <Fragment>
-          <h3>{q}</h3>
-          <p>{a}</p>
-        </Fragment>
-      ))}
-    </Fragment>
-  )}
+    {page.faq.length > 0 && (
+      <section id="faq" class="section bg-ground-cream" aria-labelledby="faq-title">
+        <div class="container-t">
+          <h2 id="faq-title" class="h2 text-center">Questions about {named}</h2>
+          {soon && <p class="mt-4 text-center"><span class="soon-tag">Coming soon</span></p>}
+          <div class="mx-auto mt-10 max-w-[820px]"><FaqList faq={page.faq} /></div>
+        </div>
+      </section>
+    )}
 
-  <h2 id="related">Works well with</h2>
-  <ul class="cards">
-    {page.related.map((r) => (
-      <li>
-        <a href={`/channels/${r}`} class="card-link">
-          <span class="icon"><ChannelIcon id={r} size={18} /></span>
-          <span>
-            <span class="name">{channel(r).name} {channel(r).status === 'soon' && <span class="soon-tag">Coming soon</span>}</span>
-            <span class="blurb">{PAGES[r].blurb}</span>
-          </span>
-        </a>
-      </li>
-    ))}
-  </ul>
-  <p><a href="/channels">See all channels →</a></p>
-</Docs>
+    <section id="related" class="section bg-ground-white" aria-labelledby="related-title">
+      <div class="container-t">
+        <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
+          <h2 id="related-title" class="h2">Works well with</h2>
+          <a href="/channels" class="font-semibold text-ink underline decoration-line-strong underline-offset-4 hover:decoration-current">See all channels</a>
+        </div>
+        <ul class="mt-8 grid gap-4 md:grid-cols-3">
+          {page.related.map((r) => (
+            <li>
+              <a href={`/channels/${r}`} class="link-card" style={`--tint:${TINTS[r]}`}>
+                <span class="flex items-center gap-3">
+                  <span class="icon" aria-hidden="true"><ChannelIcon id={r} size={20} /></span>
+                  <span class="name">{channel(r).name}</span>
+                  {channel(r).status === 'soon' && <span class="soon-tag">Coming soon</span>}
+                </span>
+                <span class="blurb">{PAGES[r].blurb}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+        {uses.length > 0 && !soon && (
+          <Fragment>
+            <h3 class="mt-14 text-[1.25rem] font-semibold">Ways to use {named}</h3>
+            <ul class="uses mt-4">
+              {uses.map((s) => (
+                <li><a href={`/solutions/${s}`}><span class="name">{SOLUTIONS[s].heading}</span><span class="blurb">{SOLUTIONS[s].blurb}</span></a></li>
+              ))}
+            </ul>
+          </Fragment>
+        )}
+      </div>
+    </section>
+
+    <FinalCta />
+  </main>
+  <Footer />
+</Base>
+
+<style>
+  .prose-links a {
+    font-weight: 600;
+    color: var(--color-ink);
+    text-decoration: underline;
+    text-decoration-color: var(--color-line-strong);
+    text-underline-offset: 3px;
+  }
+  .prose-links a:hover { text-decoration-color: currentColor; }
+
+  .steps { counter-reset: step; }
+  .steps li {
+    position: relative;
+    padding: 0 0 30px 64px;
+    counter-increment: step;
+  }
+  .steps li:last-child { padding-bottom: 0; }
+  .steps li::before {
+    content: counter(step);
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: grid;
+    width: 40px;
+    height: 40px;
+    place-items: center;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 0 0 1px color-mix(in oklab, var(--tint) 35%, rgb(40 32 100 / 0.1)), var(--shadow-sm);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .steps li:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    top: 48px;
+    bottom: 8px;
+    left: 19.5px;
+    width: 1px;
+    background: var(--color-line-strong);
+  }
+  .steps h3 { padding-top: 7px; font-size: 1.125rem; font-weight: 600; line-height: 1.45; }
+  .steps p { margin-top: 3px; max-width: 600px; line-height: 1.6; color: var(--color-ink-muted); }
+  .steps :global(code),
+  .points :global(code) {
+    padding: 1px 6px;
+    border-radius: 6px;
+    background: rgb(30 20 70 / 0.07);
+    font-size: 0.9em;
+    color: var(--color-ink);
+    overflow-wrap: anywhere;
+  }
+
+  .points { border-top: 1px solid var(--color-line); }
+  .points li {
+    display: grid;
+    grid-template-columns: 20px minmax(0, 1fr);
+    gap: 16px;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--color-line);
+    line-height: 1.55;
+    color: var(--color-ink-muted);
+  }
+  .points svg { margin-top: 2px; color: var(--color-ink); }
+
+  .link-card {
+    display: block;
+    height: 100%;
+    padding: 20px;
+    border-radius: 24px;
+    background:
+      radial-gradient(75% 120px at 0 0, color-mix(in oklab, var(--tint) 12%, transparent), transparent),
+      #fff;
+    box-shadow: 0 0 0 1px rgb(40 32 100 / 0.07), var(--shadow-sm);
+    transition: box-shadow 0.25s;
+  }
+  .link-card:hover { box-shadow: 0 0 0 1px color-mix(in oklab, var(--tint) 30%, transparent), var(--shadow-md); }
+  .icon {
+    display: grid;
+    width: 42px;
+    height: 42px;
+    flex: none;
+    place-items: center;
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 0 0 1px rgb(40 32 100 / 0.07), var(--shadow-sm);
+  }
+  .name { font-weight: 600; letter-spacing: -0.01em; }
+  .blurb { display: block; margin-top: 10px; font-size: 0.9375rem; line-height: 1.5; color: var(--color-ink-muted); }
+
+  .uses { border-top: 1px solid var(--color-line); }
+  .uses li { border-bottom: 1px solid var(--color-line); }
+  .uses a { display: grid; width: 100%; gap: 2px 32px; padding: 18px 0; }
+  .uses .blurb { margin: 0; }
+  .uses a:hover .name { text-decoration: underline; text-underline-offset: 3px; }
+  @media (min-width: 768px) { .uses a { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+</style>

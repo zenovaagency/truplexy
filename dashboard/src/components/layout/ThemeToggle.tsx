@@ -4,7 +4,7 @@ import { useTheme } from '@/lib/theme';
 import { Button, Tip } from '@/components/ui';
 
 /**
- * Light / dark button for the top bar, with the same filled, outlined look as the search box. The sun and moon turn into each other, and the new
+ * Light / dark button for the top bar, as plain as the bell beside it. The sun and moon turn into each other, and the new
  * theme grows out of the button (see lib/theme.ts).
  */
 export function ThemeToggle() {
@@ -16,7 +16,7 @@ export function ThemeToggle() {
     <Tip content={label}>
       <Button
         icon
-        variant="ghost"
+        variant="quiet"
         className="rounded-full"
         aria-label={label}
         onClick={(e) => {

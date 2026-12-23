@@ -40,7 +40,7 @@ type View = 'active' | 'open' | 'pending' | 'done' | 'all';
 
 export function QueryStatusBadge({ q }: { q: Pick<CustomerQuery, 'status_label' | 'status_category'> }) {
   return (
-    <Badge tone={CATEGORY[q.status_category].tone} dot>
+    <Badge tone={CATEGORY[q.status_category].tone} glyph={CATEGORY[q.status_category].glyph}>
       {q.status_label}
     </Badge>
   );
@@ -113,7 +113,6 @@ export default function QueriesPage() {
     <Page>
       <PageHeader
         title="Queries"
-        description="Payments, orders, deliveries and other requests, each with its own form and statuses. The assistant can open them in a conversation and tell customers how theirs stand."
         actions={
           writable &&
           live.length > 0 && (
@@ -138,19 +137,8 @@ export default function QueriesPage() {
               { value: 'all', label: 'All' },
             ]}
           />
-          <Select className="w-auto max-w-[200px]" value={type} onChange={(e) => setParam('type', e.target.value)} aria-label="Type">
-            <option value="">All types</option>
-            {(types.data ?? []).map((t) => (
-              <option key={t.id} value={t.id}>
-                {t.name}
-              </option>
-            ))}
-          </Select>
-          <Select className="w-auto" value={assignee} onChange={(e) => setParam('assignee', e.target.value)} aria-label="Assignee">
-            <option value="">Anyone</option>
-            <option value="me">Assigned to me</option>
-            <option value="none">Unassigned</option>
-          </Select>
+          <Select className="w-auto max-w-[200px]" value={type} onChange={(e) => setParam('type', e.target.value)} aria-label="Type" placeholder="All types" options={(types.data ?? []).map((t) => ({ value: t.id, label: t.name }))} />
+          <Select className="w-auto" value={assignee} onChange={(e) => setParam('assignee', e.target.value)} aria-label="Assignee" placeholder="Anyone" options={[{ value: 'me', label: 'Assigned to me' }, { value: 'none', label: 'Unassigned' }]} />
           <div className="relative min-w-[180px] flex-1">
             <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ink-faint" />
             <Input className="pl-9" value={search} onChange={(e) => setSearch(e.target.value.slice(0, 100))} placeholder="Q-1042, subject or customer" aria-label="Search queries" />
@@ -293,21 +281,18 @@ function QuerySheet({ id, types, onClose }: { id: string | null; types: QueryTyp
         <div className="grid gap-6">
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Status" hint={CATEGORY[query.status_category].hint}>
-              <Select value={query.status} disabled={!writable || update.isPending} onChange={(e) => update.mutate({ id: query.id, patch: { status: e.target.value } })}>
-                {(['open', 'pending', 'done'] as const).map((c) => {
-                  const options = type?.statuses.filter((s) => s.category === c) ?? [];
-                  return options.length ? (
-                    <optgroup key={c} label={CATEGORY[c].label}>
-                      {options.map((s) => (
-                        <option key={s.key} value={s.key}>
-                          {s.label}
-                        </option>
-                      ))}
-                    </optgroup>
-                  ) : null;
-                })}
-                {!type && <option value={query.status}>{query.status_label}</option>}
-              </Select>
+              <Select
+                value={query.status}
+                disabled={!writable || update.isPending}
+                onChange={(e) => update.mutate({ id: query.id, patch: { status: e.target.value } })}
+                options={
+                  type
+                    ? (['open', 'pending', 'done'] as const)
+                        .map((c) => ({ label: CATEGORY[c].label, options: type.statuses.filter((s) => s.category === c).map((s) => ({ value: s.key, label: s.label })) }))
+                        .filter((g) => g.options.length)
+                    : [{ value: query.status, label: query.status_label }]
+                }
+              />
             </Field>
             <Field label="Assignee">
               <AssigneePicker value={query.assignee_user_id} name={query.assignee_name} disabled={!writable} onChange={(user) => update.mutate({ id: query.id, patch: { assignee_user_id: user } })} />

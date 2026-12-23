@@ -1,6 +1,7 @@
 ---
 import { channel } from '../../data/channels';
-import type { ChannelDemoData, OverviewId } from '../../data/channel-pages';
+import { SCENARIOS } from '../../data/channel-demos';
+import type { OverviewId } from '../../data/channel-pages';
 import SiteWidget from './demo/SiteWidget.astro';
 import PhoneChat from './demo/PhoneChat.astro';
 import TeamChat from './demo/TeamChat.astro';
@@ -9,10 +10,13 @@ import HelpdeskTicket from './demo/HelpdeskTicket.astro';
 import type { HelpdeskVariant, PhoneVariant, SiteVariant, TeamVariant } from './demo/shared';
 
 /**
- * A sample conversation drawn the way it looks on the platform once Truplexy
- * is added: the widget on the store's site, the customer's phone, the team's
- * workspace, an inbox or a help desk. Lines play one by one when it scrolls
- * into view; without JavaScript, or with reduced motion, they all show at once.
+ * Sample conversations drawn the way they look on the platform (the widget on
+ * the store's site, the customer's phone, the team's workspace, an inbox or a
+ * help desk), with what Truplexy does at each point listed beside them.
+ *
+ * Every conversation is in the HTML. With JavaScript they sit behind tabs and
+ * play line by line; without it, or with reduced motion, nothing is hidden.
+ * The customer's first message is always there, so the demo is never empty.
  */
 type Skin =
   | { skin: 'site'; variant: SiteVariant }
@@ -40,103 +44,272 @@ const SKIN: Record<OverviewId, Skin> = {
 
 interface Props {
   id: OverviewId;
-  demo: ChannelDemoData;
 }
-const { id, demo } = Astro.props;
+const { id } = Astro.props;
 const s = SKIN[id];
+const ch = channel(id);
+const soon = ch.status === 'soon';
+const scenarios = SCENARIOS[id];
+const many = scenarios.length > 1;
 ---
 
-<figure class="channel-demo" data-channel-demo aria-label={`Sample conversation on ${channel(id).name}`}>
-  <div class={`demo-stage is-${s.skin}`}>
-    {s.skin === 'site' && <SiteWidget variant={s.variant} demo={demo} />}
-    {s.skin === 'phone' && <PhoneChat variant={s.variant} demo={demo} />}
-    {s.skin === 'team' && <TeamChat variant={s.variant} demo={demo} />}
-    {s.skin === 'email' && <EmailThread demo={demo} />}
-    {s.skin === 'helpdesk' && <HelpdeskTicket variant={s.variant} demo={demo} />}
-  </div>
-  <figcaption class="demo-caption">
-    <span class="mono">Illustration · fictional store and customers</span>
-    <button type="button" class="demo-replay" data-replay hidden>Replay</button>
-  </figcaption>
-</figure>
+<div class={`demo is-${s.skin}`} data-channel-demo>
+  {many && (
+    <div class="demo-tabs" role="tablist" aria-label={`Sample conversations on ${ch.name}`}>
+      {scenarios.map((sc, i) => (
+        <button type="button" role="tab" id={`demo-tab-${i}`} aria-controls={`demo-panel-${i}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>{sc.tab}</button>
+      ))}
+    </div>
+  )}
+
+  {scenarios.map((sc, i) => (
+    <div class="scene" data-scene id={`demo-panel-${i}`} role={many ? 'tabpanel' : undefined} aria-labelledby={many ? `demo-tab-${i}` : undefined}>
+      <figure class="stage" aria-label={`Sample conversation on ${ch.name}: ${sc.tab}`}>
+        {s.skin === 'site' && <SiteWidget variant={s.variant} demo={sc} />}
+        {s.skin === 'phone' && <PhoneChat variant={s.variant} demo={sc} />}
+        {s.skin === 'team' && <TeamChat variant={s.variant} demo={sc} />}
+        {s.skin === 'email' && <EmailThread demo={sc} />}
+        {s.skin === 'helpdesk' && <HelpdeskTicket variant={s.variant} demo={sc} />}
+      </figure>
+
+      <div class="behind">
+        <h3>{sc.tab}</h3>
+        <p class="behind-label">{soon ? <Fragment>How it is planned to work <span class="soon-tag">Coming soon</span></Fragment> : 'What Truplexy does'}</p>
+        <ol>
+          {sc.behind.map((b) => (
+            <li data-at={b.at}>
+              <span class="dot" aria-hidden="true"></span>
+              <p class="t">{b.title}</p>
+              <p class="d">{b.text}</p>
+            </li>
+          ))}
+        </ol>
+        <div class="behind-foot">
+          <span>Illustration. The store and customers are fictional.</span>
+          <button type="button" class="replay" data-replay hidden>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5" /></svg>
+            Replay
+          </button>
+        </div>
+      </div>
+    </div>
+  ))}
+</div>
 
 <style>
-  .channel-demo {
-    margin: 0;
+  .demo {
+    position: relative;
+    padding: 10px;
+    border: 1px solid var(--glass-edge);
+    border-radius: 32px;
+    background: rgb(255 255 255 / 0.5);
+    box-shadow: 0 0 0 1px rgb(40 32 100 / 0.05), var(--shadow-lg);
   }
-  .demo-stage {
+
+  .demo-tabs {
     display: flex;
+    gap: 4px;
+    overflow-x: auto;
+    padding: 5px 5px 10px;
+    scrollbar-width: none;
+  }
+  .demo-tabs button {
+    flex: none;
+    min-height: 44px;
+    padding: 0 18px;
+    border-radius: 999px;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--color-ink-muted);
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 0.15s, color 0.15s;
+  }
+  .demo-tabs button:hover { background: rgb(255 255 255 / 0.6); color: var(--color-ink); }
+  .demo-tabs button[aria-selected='true'] { background: var(--color-ink); color: #fff; }
+  .demo-tabs button:focus-visible { outline: 2px solid var(--color-ink); outline-offset: 2px; }
+  /* Tabs only work with JavaScript; without it every conversation is shown. */
+  :global(html:not(.js)) .demo-tabs { display: none; }
+
+  .scene {
+    display: grid;
+    overflow: hidden;
+    border-radius: 23px;
+    background: #fff;
+    box-shadow: 0 0 0 1px rgb(40 32 100 / 0.06);
+  }
+  :global(html:not(.js)) .scene + .scene { margin-top: 10px; }
+  .scene[hidden] { display: none; }
+  @media (min-width: 1000px) {
+    .scene { grid-template-columns: minmax(0, 1.55fr) minmax(320px, 1fr); }
+  }
+
+  .stage {
+    display: flex;
+    min-width: 0;
+    align-items: center;
     justify-content: center;
-    padding: 28px;
-    border: 1px solid var(--color-line);
-    border-radius: 20px;
-    background: var(--color-ground-cream);
+    margin: 0;
+    padding: 32px;
+    background:
+      radial-gradient(70% 60% at 20% 0, color-mix(in oklab, var(--tint) 34%, transparent), transparent),
+      radial-gradient(70% 70% at 100% 100%, color-mix(in oklab, var(--tint) 22%, transparent), transparent),
+      color-mix(in oklab, var(--tint) 9%, #f3f2f9);
   }
-  .demo-stage.is-phone {
-    padding: 32px 16px;
+
+  .behind {
+    display: flex;
+    flex-direction: column;
+    padding: 32px;
   }
-  .demo-caption {
+  .behind h3 { font-size: 1.375rem; font-weight: 600; letter-spacing: -0.02em; line-height: 1.25; }
+  .behind-label { margin-top: 4px; font-size: 0.9375rem; color: var(--color-ink-faint); }
+  .behind ol { margin: 28px 0; }
+  .behind li { position: relative; padding: 0 0 26px 30px; }
+  .behind li:last-child { padding-bottom: 0; }
+  .behind li:not(:last-child)::before {
+    content: '';
+    position: absolute;
+    top: 20px;
+    bottom: -4px;
+    left: 6px;
+    width: 1px;
+    background: var(--color-line-strong);
+  }
+  .dot {
+    position: absolute;
+    top: 6px;
+    left: 0;
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    background: var(--color-ink);
+    box-shadow: 0 0 0 4px color-mix(in oklab, var(--tint) 26%, #fff);
+    transition: background-color 0.3s, box-shadow 0.3s;
+  }
+  .t { font-weight: 600; line-height: 1.5; }
+  .d { margin-top: 2px; font-size: 0.9375rem; line-height: 1.55; color: var(--color-ink-muted); }
+  .t, .d { transition: opacity 0.3s; }
+  .behind-foot {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
-    padding: 10px 4px 0;
-    font-size: 0.7rem;
+    gap: 16px;
+    min-height: 44px;
+    margin-top: auto;
+    padding-top: 16px;
+    border-top: 1px solid var(--color-line);
+    font-size: 0.8125rem;
+    line-height: 1.4;
     color: var(--color-ink-faint);
   }
-  .demo-replay {
+  .replay {
+    display: inline-flex;
     flex: none;
-    font-size: 0.8rem;
+    align-items: center;
+    gap: 7px;
+    min-height: 36px;
+    padding: 0 14px;
+    border-radius: 999px;
+    background: var(--color-surface-2);
+    font-size: 0.875rem;
     font-weight: 600;
-    color: var(--color-accent);
+    color: var(--color-ink);
+    cursor: pointer;
   }
-  .demo-replay:hover {
-    text-decoration: underline;
-  }
-  .channel-demo :global([data-line]) {
-    transition: opacity 0.35s ease, transform 0.35s ease;
-  }
-  .channel-demo:global(.is-waiting) :global([data-line]:not(.is-shown)) {
-    opacity: 0;
-    transform: translateY(6px);
-  }
+  .replay[hidden] { display: none; }
+  .replay:hover { background: var(--color-surface-3); }
 
-  @media (max-width: 560px) {
-    .demo-stage {
-      padding: 14px 10px;
-      border-radius: 16px;
-    }
+  /* While a conversation plays: lines still to come are hidden, and their notes wait. */
+  .scene:global(.is-playing) :global([data-line]:not(.is-shown)) { opacity: 0; transform: translateY(6px); }
+  .scene:global(.is-playing) :global([data-line].is-shown) { transition: opacity 0.3s ease, transform 0.3s ease; }
+  .scene:global(.is-playing) li:not(:global(.is-on)) .t,
+  .scene:global(.is-playing) li:not(:global(.is-on)) .d { opacity: 0.4; }
+  .scene:global(.is-playing) li:not(:global(.is-on)) .dot { background: #fff; box-shadow: inset 0 0 0 2px var(--color-line-strong); }
+
+  @media (max-width: 640px) {
+    .demo { padding: 6px; border-radius: 26px; }
+    .demo-tabs { padding: 5px 5px 8px; }
+    .demo-tabs button { padding: 0 14px; font-size: 0.875rem; }
+    .scene { border-radius: 20px; }
+    .stage { padding: 14px 10px; }
+    .is-phone .stage { padding: 22px 10px; }
+    .behind { padding: 24px 20px 16px; }
   }
 </style>
 
 <script>
-  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  for (const demo of document.querySelectorAll<HTMLElement>('[data-channel-demo]')) {
-    const lines = [...demo.querySelectorAll<HTMLElement>('[data-line]')];
-    const replay = demo.querySelector<HTMLButtonElement>('[data-replay]')!;
-    if (reduce || lines.length < 2) continue;
-
+  for (const root of document.querySelectorAll<HTMLElement>('[data-channel-demo]')) {
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role=tab]')];
+    const scenes = [...root.querySelectorAll<HTMLElement>('[data-scene]')].map((el) => {
+      const lines = [...el.querySelectorAll<HTMLElement>('[data-line]')];
+      return { el, lines, notes: [...el.querySelectorAll<HTMLElement>('[data-at]')], replay: el.querySelector<HTMLButtonElement>('[data-replay]')! };
+    });
+    type Scene = (typeof scenes)[number];
     let timers: number[] = [];
-    const play = () => {
+
+    const show = (scene: Scene, i: number) => {
+      scene.lines[i]?.classList.add('is-shown');
+      for (const n of scene.notes) if (Number(n.dataset.at) <= i) n.classList.add('is-on');
+    };
+    // The opening lines, up to the first message, are there from the start.
+    const opening = (scene: Scene) => (scene.lines[0]?.matches('.tc-sys') ? 1 : 0);
+    const reset = (scene: Scene) => {
       timers.forEach(clearTimeout);
       timers = [];
-      lines.forEach((l) => l.classList.remove('is-shown'));
-      demo.classList.add('is-waiting');
-      replay.hidden = true;
-      lines.forEach((l, i) => {
-        timers.push(window.setTimeout(() => l.classList.add('is-shown'), 250 + i * 900));
-      });
-      timers.push(window.setTimeout(() => (replay.hidden = false), 250 + lines.length * 900));
+      if (still) return;
+      for (const el of [...scene.lines, ...scene.notes]) el.classList.remove('is-shown', 'is-on');
+      scene.el.classList.add('is-playing');
+      scene.replay.hidden = true;
+      for (let i = 0; i <= opening(scene); i++) show(scene, i);
+    };
+    const play = (scene: Scene) => {
+      reset(scene);
+      if (still) return;
+      const from = opening(scene) + 1;
+      for (let i = from; i < scene.lines.length; i++) timers.push(window.setTimeout(() => show(scene, i), (i - from + 1) * 1300));
+      timers.push(window.setTimeout(() => (scene.replay.hidden = false), (scene.lines.length - from + 0.5) * 1300));
     };
 
-    demo.classList.add('is-waiting');
-    replay.addEventListener('click', play);
+    let current = scenes[0];
+    let started = false;
+    const select = (i: number, focus = false) => {
+      tabs.forEach((t, n) => {
+        t.setAttribute('aria-selected', String(n === i));
+        t.tabIndex = n === i ? 0 : -1;
+      });
+      scenes.forEach((sc, n) => (sc.el.hidden = n !== i));
+      current = scenes[i];
+      if (focus) tabs[i].focus();
+      tabs[i]?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    };
+
+    if (tabs.length) {
+      scenes.forEach((sc, n) => (sc.el.hidden = n !== 0));
+      const open = (i: number, focus = false) => {
+        started = true;
+        select(i, focus);
+        play(current);
+      };
+      tabs.forEach((t, i) => t.addEventListener('click', () => open(i)));
+      root.querySelector('[role=tablist]')!.addEventListener('keydown', (e) => {
+        const { key } = e as KeyboardEvent;
+        const at = tabs.findIndex((t) => t.tabIndex === 0);
+        const to = key === 'ArrowRight' ? at + 1 : key === 'ArrowLeft' ? at - 1 : key === 'Home' ? 0 : key === 'End' ? tabs.length - 1 : null;
+        if (to === null) return;
+        e.preventDefault();
+        open((to + tabs.length) % tabs.length, true);
+      });
+    }
+    for (const sc of scenes) sc.replay.addEventListener('click', () => play(sc));
+
+    reset(current);
     new IntersectionObserver((entries, io) => {
-      if (entries.some((e) => e.isIntersecting)) {
-        io.disconnect();
-        play();
-      }
-    }, { threshold: 0.35 }).observe(demo);
+      if (!entries.some((e) => e.isIntersecting)) return;
+      io.disconnect();
+      if (!started) play(current);
+    }, { threshold: 0.3 }).observe(current.el.querySelector('.stage')!);
   }
 </script>

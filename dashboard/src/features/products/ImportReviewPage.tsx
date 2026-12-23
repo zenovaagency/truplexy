@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { AlertTriangle, ArrowLeft, CheckCircle2, RefreshCw, Trash2 } from 'lucide-react';
-import { useCommitImport, useDeleteImport, useImport, useProcessImport } from '@/lib/api/endpoints/products';
+import { readingStore, useCommitImport, useDeleteImport, useImport, useProcessImport } from '@/lib/api/endpoints/products';
 import type { ImportCommitResult, ProductDraft, ProductInput } from '@/lib/api/types';
 import { formatNumber, formatRelative, pluralize } from '@/lib/format';
 import { IMPORT_METHOD, IMPORT_STATUS, formatPrice, parsePrice } from '@/lib/products';
 import { useScopeCtx } from '@/lib/session/scope-context';
 import { Badge, Button, Callout, Card, Checkbox, EmptyState, ErrorState, Input, Page, PageHeader, Select, SkeletonRows, Tip, useConfirm } from '@/components/ui';
+import { Loader } from '@/components/ui/loader';
 import { ProductImage } from './shared';
 
 /** The fields a reviewer can change in the table, as typed. */
@@ -40,13 +41,16 @@ function editOf(d: ProductDraft, r: Row): ProductInput | undefined {
   return Object.keys(out).length ? out : undefined;
 }
 
+/** Rows drawn at first, and with each "Show more". */
+const ROWS = 100;
+
 /** /products/imports/:importId — review what an import found, then save the products kept. */
 export function ImportReviewPage() {
   const { importId } = useParams();
   const { href, can } = useScopeCtx();
   const writable = can('products.write');
   const navigate = useNavigate();
-  const q = useImport(importId);
+  const q = useImport(importId, writable);
   const commit = useCommitImport();
   const discard = useDeleteImport();
   const retry = useProcessImport();
@@ -55,6 +59,8 @@ export function ImportReviewPage() {
   const drafts = useMemo(() => imp?.items ?? [], [imp?.items]);
   const [rows, setRows] = useState<Row[]>([]);
   const [picked, setPicked] = useState<boolean[]>([]);
+  // A store can have a thousand rows: they are drawn a page at a time.
+  const [shown, setShown] = useState(ROWS);
   const [onDuplicate, setOnDuplicate] = useState<'skip' | 'update'>('skip');
   const [result, setResult] = useState<ImportCommitResult | null>(null);
   useEffect(() => {
@@ -104,7 +110,7 @@ export function ImportReviewPage() {
       </Page>
     );
   }
-  if (q.isError || !imp) {
+  if (!imp) {
     return (
       <Page>
         <ErrorState error={q.error} onRetry={() => q.refetch()} notFound={{ title: 'This import doesn’t exist', description: 'It may have been discarded.', back: { to: href('products'), label: 'Back to products' } }} />
@@ -120,7 +126,7 @@ export function ImportReviewPage() {
         description={
           <span className="inline-flex flex-wrap items-center gap-2">
             <span className="max-w-[46ch] truncate">{imp.name}</span>
-            <Badge tone={IMPORT_STATUS[imp.status].tone}>{IMPORT_STATUS[imp.status].label}</Badge>
+            <Badge tone={IMPORT_STATUS[imp.status].tone} glyph={IMPORT_STATUS[imp.status].glyph}>{IMPORT_STATUS[imp.status].label}</Badge>
             <span className="text-ink-faint">{formatRelative(imp.created_at)}</span>
           </span>
         }
@@ -141,7 +147,7 @@ export function ImportReviewPage() {
           <EmptyState
             icon={<CheckCircle2 className="text-live" />}
             title="Saved to your catalog"
-            description={`${pluralize(done.created, 'product')} added, ${formatNumber(done.updated)} updated, ${formatNumber(done.skipped)} skipped because their SKU was already in the catalog.`}
+            description={`${pluralize(done.created, 'product')} added, ${formatNumber(done.updated)} updated, ${formatNumber(done.skipped)} skipped because they were already in the catalog.`}
             action={
               <Button asChild variant="accent">
                 <Link to={href('products')}>Go to products</Link>
@@ -168,7 +174,7 @@ export function ImportReviewPage() {
             description={imp.error ?? 'Import the file again.'}
             action={
               writable &&
-              imp.source === 'file' && (
+              (imp.source === 'file' || imp.method === 'store') && (
                 <Button leading={<RefreshCw />} loading={retry.isPending} onClick={() => retry.mutate(imp.id)}>
                   Try reading it again
                 </Button>
@@ -178,14 +184,22 @@ export function ImportReviewPage() {
         </Card>
       ) : imp.status === 'processing' ? (
         <Card>
-          <EmptyState title="Reading…" description="This page updates when it's done." />
+          {readingStore(imp) ? (
+            <EmptyState
+              icon={<Loader />}
+              title={imp.item_count ? `${pluralize(imp.item_count, 'product')} found so far` : 'Reading the store…'}
+              description="A large shop takes a few minutes. Keep this page open: if you leave, reading goes on when you come back."
+            />
+          ) : (
+            <EmptyState title="Reading…" description="This page updates when it's done." />
+          )}
         </Card>
       ) : (
         <>
           {imp.method && <Callout tone={imp.method === 'ai' ? 'warn' : 'neutral'}>{IMPORT_METHOD[imp.method]}</Callout>}
           {imp.truncated && (
             <Callout tone="warn" icon={<AlertTriangle />}>
-              The source had more than one import reads, so only the first {formatNumber(drafts.length)} products are here. Split it and import the rest.
+              The source had more than one import reads, so only the first {formatNumber(drafts.length)} products are here.{imp.method !== 'store' && ' Split it and import the rest.'}
             </Callout>
           )}
           <Card
@@ -218,7 +232,7 @@ export function ImportReviewPage() {
                   </tr>
                 </thead>
                 <tbody>
-                  {drafts.map((d, i) => {
+                  {drafts.slice(0, shown).map((d, i) => {
                     const r = rows[i];
                     if (!r) return null;
                     const set = (patch: Partial<Row>) => setRows((all) => all.map((x, j) => (j === i ? { ...x, ...patch } : x)));
@@ -270,16 +284,30 @@ export function ImportReviewPage() {
                 </tbody>
               </table>
             </div>
+            {drafts.length > shown && (
+              <div className="flex items-center justify-center gap-3 border-t border-line p-3 text-xs text-ink-faint">
+                Showing {formatNumber(shown)} of {formatNumber(drafts.length)}. Ticked rows below are saved too.
+                <Button size="xs" onClick={() => setShown((n) => n + ROWS)}>
+                  Show more
+                </Button>
+              </div>
+            )}
           </Card>
           {writable && (
             <div className="sticky bottom-0 z-10 -mx-[var(--page-x)] flex flex-wrap items-center justify-end gap-3 border-t border-line bg-surface/95 px-[var(--page-x)] py-3 backdrop-blur">
               {existing > 0 && (
                 <label className="flex items-center gap-2 text-[0.8125rem] text-ink-muted">
                   {pluralize(existing, 'product')} already in your catalog:
-                  <Select size="sm" className="w-auto" value={onDuplicate} onChange={(e) => setOnDuplicate(e.target.value as 'skip' | 'update')}>
-                    <option value="skip">Skip them</option>
-                    <option value="update">Update them</option>
-                  </Select>
+                  <Select
+                    size="sm"
+                    className="w-auto"
+                    value={onDuplicate}
+                    onChange={(e) => setOnDuplicate(e.target.value as 'skip' | 'update')}
+                    options={[
+                      { value: 'skip', label: 'Skip them' },
+                      { value: 'update', label: 'Update them' },
+                    ]}
+                  />
                 </label>
               )}
               {blocked.length > 0 && <span className="text-xs font-medium text-danger">Fix or untick {pluralize(blocked.length, 'row')} first.</span>}

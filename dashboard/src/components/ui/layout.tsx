@@ -1,6 +1,7 @@
-import { Fragment, type ReactNode } from 'react';
+import { Fragment, useRef, type MouseEvent, type ReactNode } from 'react';
 import { NavLink, useLocation } from 'react-router';
 import { cn } from '@/lib/cn';
+import { useActiveBox, type Box } from '@/hooks';
 import { Count } from './display';
 
 /* ------------------------------------------------------------------ */
@@ -22,10 +23,10 @@ export function PageHeader({
 }) {
   return (
     <header className={cn('flex flex-wrap items-end justify-between gap-x-6 gap-y-4', className)}>
-      <div className="grid min-w-0 max-w-2xl gap-1.5">
-        {eyebrow && <p className="mono text-ink-faint">{eyebrow}</p>}
-        <h1 className="text-[1.375rem] font-bold leading-tight text-ink sm:text-[1.625rem]">{title}</h1>
-        {description && <p className="text-[0.875rem] text-ink-muted">{description}</p>}
+      <div className="grid min-w-0 max-w-2xl gap-1">
+        {eyebrow && <p className="text-[0.8125rem] font-medium text-ink-faint">{eyebrow}</p>}
+        <h1 className="text-[1.5rem] font-semibold leading-tight tracking-[-0.025em] text-ink sm:text-[1.75rem]">{title}</h1>
+        {description && <p className="text-[0.875rem] text-ink-faint">{description}</p>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </header>
@@ -35,7 +36,7 @@ export function PageHeader({
 /** Content width and vertical rhythm for a page. */
 export function Page({ children, className, wide }: { children: ReactNode; className?: string; wide?: boolean }) {
   return (
-    <div className={cn('mx-auto grid w-full gap-6 px-[var(--page-x)] py-6 sm:py-8', wide ? 'max-w-[1600px]' : 'max-w-[1280px]', className)}>
+    <div className={cn('mx-auto grid w-full gap-5 px-[var(--page-x)] py-6 sm:py-7', wide ? 'max-w-[1600px]' : 'max-w-[1360px]', className)}>
       {children}
     </div>
   );
@@ -66,16 +67,16 @@ export function Card({
   return (
     <section id={id} className={cn('panel flex min-w-0 flex-col', className)}>
       {(title || actions) && (
-        <header className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2 border-b border-line px-5 py-4">
+        <header className={cn('flex flex-wrap items-start justify-between gap-x-4 gap-y-2 px-5 pt-5 sm:px-6', flush ? 'pb-4' : 'pb-1')}>
           <div className="grid min-w-0 gap-0.5">
-            {title && <h2 className="text-[0.9375rem] font-bold text-ink">{title}</h2>}
-            {description && <p className="text-[0.8125rem] text-ink-muted">{description}</p>}
+            {title && <h2 className="text-[1.125rem] font-semibold tracking-[-0.02em] text-ink">{title}</h2>}
+            {description && <p className="text-[0.8125rem] text-ink-faint">{description}</p>}
           </div>
           {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
         </header>
       )}
-      <div className={cn('flex-1', !flush && 'p-5', bodyClassName)}>{children}</div>
-      {footer && <footer className="border-t border-line px-5 py-3">{footer}</footer>}
+      <div className={cn('flex-1', !flush && 'p-5 sm:px-6', bodyClassName)}>{children}</div>
+      {footer && <footer className="border-t border-line/70 px-5 py-3 sm:px-6">{footer}</footer>}
     </section>
   );
 }
@@ -95,36 +96,52 @@ export interface TabItem {
   active?: (pathname: string) => boolean;
 }
 
+/** The highlight behind the current item; `box` comes from useActiveBox. */
+export function SlidingHighlight({ box, className }: { box: Box | null; className?: string }) {
+  if (!box) return null;
+  return <span aria-hidden className={cn('slider', className)} style={{ width: box.width, height: box.height, transform: `translate(${box.left}px, ${box.top}px)` }} />;
+}
+
 /** Route-backed sub-navigation: each tab is a URL, so it can be linked and reloaded. */
 export function SubNav({ items, className }: { items: TabItem[]; className?: string }) {
   const { pathname } = useLocation();
+  const row = useRef<HTMLDivElement>(null);
+  const shown = items.filter((i) => !i.hidden);
+  const box = useActiveBox(row, '[data-on="true"]', `${pathname}|${shown.length}`);
   return (
     <nav
       className={cn('-mx-[var(--page-x)] overflow-x-auto px-[var(--page-x)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden', className)}
       aria-label="Sections"
     >
-      <div className="flex min-w-max gap-1 border-b border-line">
-        {items
-          .filter((i) => !i.hidden)
-          .map((i) => (
-            <NavLink
-              key={i.to}
-              to={i.to}
-              end={i.end}
-              // NavLink marks a tab current by URL prefix; a tab with its own rule must say so for assistive tech too.
-              aria-current={i.active ? (i.active(pathname) ? 'page' : 'false') : undefined}
-              className={({ isActive }) =>
-                cn(
-                  'relative -mb-px inline-flex h-10 items-center gap-2 whitespace-nowrap border-b-2 px-3 text-[0.8125rem] font-semibold transition-colors [&_svg]:size-4',
-                  (i.active ? i.active(pathname) : isActive) ? 'border-accent text-ink' : 'border-transparent text-ink-faint hover:text-ink',
-                )
-              }
-            >
-              {i.icon}
-              {i.label}
-              <Count n={i.count} />
-            </NavLink>
-          ))}
+      <div ref={row} className="relative my-px flex w-max gap-1 rounded-full bg-surface p-1 shadow-[0_0_0_1px_var(--color-line)]">
+        <SlidingHighlight box={box} />
+        {shown.map((i) => (
+          <NavLink
+            key={i.to}
+            className="rounded-full"
+            to={i.to}
+            end={i.end}
+            // NavLink marks a tab current by URL prefix; a tab with its own rule must say so for assistive tech too.
+            aria-current={i.active ? (i.active(pathname) ? 'page' : 'false') : undefined}
+          >
+            {({ isActive }) => {
+              const on = i.active ? i.active(pathname) : isActive;
+              return (
+                <span
+                  data-on={on}
+                  className={cn(
+                    'inline-flex h-[34px] items-center gap-2 whitespace-nowrap rounded-full px-3.5 text-[0.8125rem] font-medium transition-colors duration-200 [&_svg]:size-4 [@media(pointer:coarse)]:h-11',
+                    on ? 'relative text-btn-ink' : 'text-ink-muted hover:bg-hover hover:text-ink',
+                  )}
+                >
+                  {i.icon}
+                  {i.label}
+                  <Count n={i.count} className={on ? 'bg-btn-ink/20 text-btn-ink' : undefined} />
+                </span>
+              );
+            }}
+          </NavLink>
+        ))}
       </div>
     </nav>
   );
@@ -149,8 +166,11 @@ export function Segmented<T extends string>({
   /** Fill the width, options sharing it equally. */
   stretch?: boolean;
 }) {
+  const row = useRef<HTMLDivElement>(null);
+  const box = useActiveBox(row, '[aria-checked="true"]', `${value}|${options.length}`);
   return (
-    <div role="radiogroup" aria-label={label} className={cn(stretch ? 'flex w-full' : 'inline-flex', 'max-w-full overflow-x-auto rounded-[11px] border border-line bg-surface-2 p-[3px] [scrollbar-width:none]', className)}>
+    <div ref={row} role="radiogroup" aria-label={label} className={cn(stretch ? 'flex w-full' : 'inline-flex', 'relative max-w-full gap-1 overflow-x-auto rounded-full bg-surface p-1 shadow-[0_0_0_1px_var(--color-line)] [scrollbar-width:none]', className)}>
+      <SlidingHighlight box={box} />
       {options.map((o) => (
         <button
           key={o.value}
@@ -159,15 +179,15 @@ export function Segmented<T extends string>({
           aria-checked={value === o.value}
           onClick={() => onChange(o.value)}
           className={cn(
-            'inline-flex items-center gap-1.5 whitespace-nowrap rounded-[8px] font-semibold transition-all [@media(pointer:coarse)]:min-h-9',
+            'inline-flex items-center gap-1.5 whitespace-nowrap rounded-full font-medium transition-colors duration-200 [@media(pointer:coarse)]:min-h-9',
             'min-w-fit',
             stretch && 'flex-1 justify-center',
-            size === 'xs' ? 'h-[26px] px-2.5 text-xs' : 'h-[30px] px-3 text-[0.8125rem]',
-            value === o.value ? 'bg-surface text-ink shadow-sm dark:bg-surface-3 dark:ring-1 dark:ring-line-strong' : 'text-ink-faint hover:text-ink',
+            size === 'xs' ? 'h-[26px] px-3 text-xs' : 'h-[30px] px-3.5 text-[0.8125rem]',
+            value === o.value ? 'relative text-btn-ink' : 'text-ink-faint hover:bg-hover hover:text-ink',
           )}
         >
           {o.label}
-          <Count n={o.count} tone={value === o.value ? 'accent' : 'neutral'} />
+          <Count n={o.count} className={value === o.value ? 'bg-btn-ink/20 text-btn-ink' : undefined} />
         </button>
       ))}
     </div>
@@ -189,6 +209,15 @@ export interface Column<T> {
   hideBelowLg?: boolean;
   align?: 'left' | 'right';
 }
+
+/**
+ * A click on the row itself, not on a control in it. React also delivers clicks from menus and dropdowns
+ * a cell opened, although they render outside the row; those aren't row clicks either.
+ */
+const isRowClick = (e: MouseEvent<HTMLElement>) => {
+  const target = e.target as HTMLElement;
+  return e.currentTarget.contains(target) && !target.closest('button,a,input,select,label');
+};
 
 export function DataTable<T>({
   columns,
@@ -217,7 +246,7 @@ export function DataTable<T>({
   if (!rows.length && empty) return <>{empty}</>;
   return (
     <div className={className}>
-      <div className="hidden overflow-x-auto md:block">
+      <div className="hidden overflow-x-auto px-3 pb-2 md:block">
         <table className="table">
           <thead>
             <tr>
@@ -237,7 +266,7 @@ export function DataTable<T>({
                   data-clickable={onRowClick ? '' : undefined}
                   aria-selected={selectedKey === k || undefined}
                   className={cn(selectedKey === k && '[&>td]:bg-accent-soft/60')}
-                  onClick={onRowClick && ((e) => !(e.target as HTMLElement).closest('button,a,input,select,label') && onRowClick(r))}
+                  onClick={onRowClick && ((e) => isRowClick(e) && onRowClick(r))}
                   onMouseEnter={onRowHover && (() => onRowHover(r))}
                 >
                   {columns.map((c) => (
@@ -257,7 +286,7 @@ export function DataTable<T>({
             <div
               role={onRowClick ? 'button' : undefined}
               tabIndex={onRowClick ? 0 : undefined}
-              onClick={onRowClick && ((e) => !(e.target as HTMLElement).closest('button,a,input,select,label') && onRowClick(r))}
+              onClick={onRowClick && ((e) => isRowClick(e) && onRowClick(r))}
               onKeyDown={onRowClick && ((e) => e.key === 'Enter' && onRowClick(r))}
               className={cn('block px-4 py-3.5', onRowClick && 'cursor-pointer active:bg-surface-2')}
             >

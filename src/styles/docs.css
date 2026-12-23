@@ -1,7 +1,72 @@
 /*
- * Docs article styles, shared by every page on the Docs layout
- * (/docs/*, /channels/*). Everything is scoped under `.docs`.
+ * Docs article styles, shared by every page on the Docs layout. Everything is
+ * scoped under `.docs`, except the phone menu above the article.
  */
+.docs-menu {
+  margin-bottom: 2.5rem;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgb(40 32 100 / 0.08), var(--shadow-sm);
+}
+.docs-menu > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 48px;
+  padding: 0 18px;
+  list-style: none;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--color-ink);
+  cursor: pointer;
+}
+.docs-menu > summary::-webkit-details-marker {
+  display: none;
+}
+.docs-menu > summary::after {
+  content: '';
+  width: 8px;
+  height: 8px;
+  margin-top: -4px;
+  border-right: 2px solid var(--color-ink-faint);
+  border-bottom: 2px solid var(--color-ink-faint);
+  transform: rotate(45deg);
+}
+.docs-menu[open] > summary::after {
+  margin-top: 4px;
+  transform: rotate(-135deg);
+}
+.docs-side {
+  scrollbar-width: none;
+}
+
+.guide-facts {
+  display: grid;
+  padding: 6px 20px;
+  border: 1px solid var(--glass-edge);
+  border-radius: 20px;
+  background: rgb(255 255 255 / 0.62);
+  box-shadow: 0 0 0 1px rgb(40 32 100 / 0.05), var(--shadow-md);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+.guide-facts > div {
+  display: grid;
+  grid-template-columns: 104px minmax(0, 1fr);
+  gap: 14px;
+  padding: 10px 0;
+}
+.guide-facts > div + div {
+  border-top: 1px solid rgb(40 32 100 / 0.09);
+}
+.guide-facts dt {
+  color: var(--color-ink-faint);
+}
+.guide-facts dd {
+  font-weight: 500;
+  color: var(--color-ink);
+}
+
 .docs {
   font-size: 1rem;
   line-height: 1.7;
@@ -16,8 +81,8 @@
   margin-top: 3.5rem;
   scroll-margin-top: calc(var(--nav-h) + 1.5rem);
   font-size: clamp(1.45rem, 1.2rem + 0.8vw, 1.85rem);
-  font-weight: 700;
-  letter-spacing: -0.02em;
+  font-weight: 600;
+  letter-spacing: -0.03em;
   line-height: 1.2;
   color: var(--color-ink);
 }
@@ -27,7 +92,7 @@
 .docs h3 {
   margin-top: 2rem;
   font-size: 1.1rem;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--color-ink);
 }
 .docs strong {
@@ -36,9 +101,13 @@
 .docs a {
   color: var(--color-accent);
   font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--color-line-strong);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
 }
 .docs a:hover {
-  text-decoration: underline;
+  text-decoration-color: currentColor;
 }
 .docs ol,
 .docs ul {
@@ -53,9 +122,59 @@
 .docs li + li {
   margin-top: 0.4rem;
 }
+.docs li::marker {
+  color: var(--color-ink-faint);
+}
+
+/* A guide's steps: numbered markers on a line. */
+.docs > ol {
+  display: grid;
+  gap: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+.docs > ol > li {
+  position: relative;
+  margin: 0;
+  padding: 2px 0 1.1rem 46px;
+  counter-increment: step;
+}
+.docs > ol > li:last-child {
+  padding-bottom: 0;
+}
+.docs > ol > li > .code-block {
+  margin-top: 0.75rem;
+}
+.docs > ol > li::before {
+  content: counter(step);
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgb(40 32 100 / 0.1), var(--shadow-sm);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-ink);
+}
+.docs > ol > li:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: 36px;
+  bottom: 6px;
+  left: 14.5px;
+  width: 1px;
+  background: var(--color-line);
+}
 .docs :not(pre) > code,
 .docs td code {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: 0.84em;
   padding: 1px 6px;
   border-radius: 6px;
@@ -70,9 +189,9 @@
 /* Tables */
 .docs .table-wrap {
   overflow-x: auto;
-  border: 1px solid var(--color-line);
-  border-radius: 14px;
+  border-radius: 18px;
   background: var(--color-surface);
+  box-shadow: 0 0 0 1px rgb(40 32 100 / 0.08), var(--shadow-sm);
 }
 .docs table {
   width: 100%;
@@ -116,9 +235,9 @@
 .docs .node {
   height: 100%;
   padding: 16px 18px;
-  border: 1px solid var(--color-line);
-  border-radius: 16px;
-  background: var(--color-ground-cream);
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgb(40 32 100 / 0.08), var(--shadow-sm);
   font-size: 0.9rem;
   line-height: 1.5;
 }
@@ -133,8 +252,10 @@
   color: var(--color-ink);
 }
 .docs .node-accent {
-  border-color: color-mix(in srgb, var(--color-accent) 40%, var(--color-line));
-  background: var(--color-accent-soft);
+  background:
+    radial-gradient(90% 120px at 0 0, rgb(120 175 255 / 0.28), transparent),
+    radial-gradient(90% 120px at 100% 0, rgb(255 150 210 / 0.24), transparent),
+    #fff;
 }
 .docs .arrow {
   justify-self: center;
@@ -186,18 +307,16 @@
   align-items: flex-start;
   gap: 12px;
   padding: 14px 16px;
-  border: 1px solid var(--color-line);
-  border-radius: 14px;
-  background: var(--color-ground-cream);
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgb(40 32 100 / 0.08);
   font-weight: 400;
   color: var(--color-ink-muted);
   text-decoration: none;
-  transition: border-color 0.15s, box-shadow 0.15s;
+  transition: box-shadow 0.2s;
 }
 .docs .card-link:hover {
-  border-color: var(--color-line-strong);
-  background: var(--color-surface);
-  text-decoration: none;
+  box-shadow: 0 0 0 1px rgb(40 32 100 / 0.12), var(--shadow-md);
 }
 .docs .card-link .icon {
   display: grid;

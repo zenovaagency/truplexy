@@ -23,7 +23,6 @@ export function PlatformPerformance() {
       <PageHeader
         eyebrow="Platform"
         title="Performance"
-        description="How the API performed across every business: load, errors, latency and where a reply's time goes."
         actions={<Segmented label="Date range" value={days} onChange={setDays} options={[...DAYS]} />}
       />
       <PerformanceView q={q} />

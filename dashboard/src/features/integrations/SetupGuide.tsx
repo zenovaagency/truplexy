@@ -18,7 +18,7 @@ export interface GuideStep {
 }
 
 export const B = ({ children }: { children: ReactNode }) => <b className="font-semibold text-ink">{children}</b>;
-export const C = ({ children }: { children: ReactNode }) => <code className="rounded bg-surface-2 px-1 py-px font-mono text-[0.75rem] text-ink">{children}</code>;
+export const C = ({ children }: { children: ReactNode }) => <code className="rounded bg-surface-2 px-1 py-px text-[0.75rem] text-ink">{children}</code>;
 
 /** "a, b and c" with each item in code. */
 export function CodeList({ items }: { items: string[] }) {
@@ -27,7 +27,7 @@ export function CodeList({ items }: { items: string[] }) {
       {items.map((p, i) => (
         <span key={p}>
           <C>{p}</C>
-          {i < items.length - 2 ? ', ' : i === items.length - 2 ? ' and ' : ''}
+          {i < items.length - 2 ? ', ' : i === items.length - 2 ? 'and ' : ''}
         </span>
       ))}
     </>

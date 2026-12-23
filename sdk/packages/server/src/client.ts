@@ -56,11 +56,21 @@ export interface WidgetLook {
   /** Up to 4 questions a visitor can tap to send before their first message; absent when there are none. */
   suggestions?: string[];
 }
+/** A product the assistant suggested, read from the store as it answered. What the store doesn't state is absent. */
+export interface Product {
+  name: string; description?: string;
+  /** A decimal such as "19.90": the lowest when variants differ, with `price_max` the highest. */
+  price?: string; price_max?: string; currency?: string; in_stock?: boolean;
+  url?: string; image_url?: string; sku?: string;
+  source?: 'catalog' | 'shopify' | 'woocommerce' | 'meta' | 'website';
+}
 export interface Message {
   id: string; role: 'user' | 'assistant'; content: string;
   author?: 'customer' | 'assistant' | 'agent'; agent?: string; created_at: string;
-  /** The pictures a customer message carried (image input, planned). Their `url` is signed for 1 hour. */
+  /** The pictures a customer message carried. Their `url` is signed for 1 hour. */
   attachments?: Attachment[];
+  /** Products suggested with an assistant message (at most 5). */
+  products?: Product[];
 }
 export interface Conversation {
   id: string; status: 'open' | 'handoff'; escalated: boolean; channel_id?: string; customer_id?: string;
@@ -100,7 +110,7 @@ export interface MessageInput {
 }
 /** The limits `PLAN_LIMIT_REACHED` can name in `error.limit`. */
 export type PlanLimit = 'bots' | 'documents_per_bot' | 'members' | 'replies_per_month' | 'tokens_per_month' | 'web_search' | 'image_input';
-export interface MessageResult { message: Message; reply: string | null; status: ReplyStatus; sources: Source[] }
+export interface MessageResult { message: Message; reply: string | null; status: ReplyStatus; sources: Source[]; products?: Product[] }
 export interface TicketInput {
   subject?: string;
   priority?: 'low' | 'normal' | 'high' | 'urgent';
@@ -215,7 +225,7 @@ export function createChatClient(options: ChatClientOptions = {}) {
     getConversation: (id: string) => request<Conversation>('GET', conversation(id)),
     /**
      * Sends a customer message. Plain text works as ever; pass `{ text, images }` to upload pictures first
-     * and send them with it (image input, planned: check `getAttachmentConfig()`).
+     * and send them with it (check `getAttachmentConfig()` first).
      */
     async sendMessage(id: string, message: string | MessageInput): Promise<MessageResult> {
       if (typeof message === 'string') return request<MessageResult>('POST', conversation(id, '/messages'), { message });
@@ -232,7 +242,7 @@ export function createChatClient(options: ChatClientOptions = {}) {
         { signal: message.signal, headers: message.idempotencyKey ? { 'Idempotency-Key': message.idempotencyKey } : undefined },
       );
     },
-    /** Image input (planned): the limits for this bot from `GET /profile`. `{ enabled: false }` while the API doesn't serve it. */
+    /** Image input: the limits for this bot from `GET /profile`. `{ enabled: false }` while the API doesn't serve it. */
     async getAttachmentConfig(): Promise<AttachmentConfig> { return (await request<Profile>('GET', '/profile')).attachments ?? { enabled: false }; },
     /** Registers a picture's details and returns the presigned `PUT` target. Low level: see `registerImage` and `uploadImage`. */
     createAttachment: (id: string, registration: AttachmentRegistration) => createAttachment(id, registration),

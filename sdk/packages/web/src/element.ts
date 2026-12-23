@@ -3,8 +3,9 @@ import { demoTransport } from './demo';
 import { BUBBLY_BODY, WORDMARK } from './brand';
 import { DEFAULT_LABELS, type Labels } from './labels';
 import { renderMarkdown } from './markdown';
+import { shrinkPhoto } from './photo';
 import { STYLES } from './styles';
-import type { ChatMessage, ChatState, WidgetLook } from './types';
+import type { ChatMessage, ChatState, Product, WidgetLook } from './types';
 
 export const TAG = 'truplexy-chat';
 
@@ -17,6 +18,7 @@ const CLOSE_MS = 340;
 const ICONS = {
   close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
   send: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>',
+  photo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="4"/><circle cx="9" cy="10" r="1.6"/><path d="m4 17 5-4 3 2 4-4 5 5"/></svg>',
   restart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>',
 };
 
@@ -100,6 +102,10 @@ export class TruplexyChatElement extends Base {
     detailsStart: HTMLButtonElement;
     detailsCancel: HTMLButtonElement;
     form: HTMLFormElement;
+    preview: HTMLElement;
+    unphoto: HTMLButtonElement;
+    photo: HTMLButtonElement;
+    file: HTMLInputElement;
     input: HTMLTextAreaElement;
     send: HTMLButtonElement;
     brand: HTMLAnchorElement;
@@ -345,7 +351,10 @@ export class TruplexyChatElement extends Base {
     <div class="details-buttons"><button class="details-cancel" type="button"></button><button class="details-start" type="submit"></button></div>
   </form>
   <form class="composer" part="composer">
+    <div class="preview" hidden><img alt=""><button class="icon unphoto" type="button">${ICONS.close}</button></div>
     <div class="field" part="field">
+      <button class="icon photo" part="photo" type="button" hidden>${ICONS.photo}</button>
+      <input class="file" type="file" accept="image/*" hidden>
       <textarea rows="1" maxlength="4000" enterkeyhint="send"></textarea>
       <button class="send" type="submit" disabled>${ICONS.send}</button>
     </div>
@@ -382,6 +391,10 @@ export class TruplexyChatElement extends Base {
       detailsStart: q('.details-start'),
       detailsCancel: q('.details-cancel'),
       form: q('.composer'),
+      preview: q('.preview'),
+      unphoto: q('.unphoto'),
+      photo: q('.photo'),
+      file: q('.file'),
       input: q('textarea'),
       send: q('.send'),
       brand: q('.brand'),
@@ -423,25 +436,76 @@ export class TruplexyChatElement extends Base {
     });
     this.$.input.addEventListener('input', () => {
       this.grow();
-      const s = this._client?.getState();
-      this.$.send.disabled = !this.$.input.value.trim() || Boolean(s?.sending) || Date.now() < (s?.waitUntil ?? 0);
+      this.syncSend();
+    });
+    this.$.photo.addEventListener('click', () => this.$.file.click());
+    this.$.file.addEventListener('change', () => {
+      void this.attach(this.$.file.files?.[0]);
+      // The same file can be picked again after it was removed.
+      this.$.file.value = '';
+    });
+    this.$.unphoto.addEventListener('click', () => {
+      this.setPhoto('');
+      this.$.input.focus({ preventScroll: true });
+    });
+    this.$.panel.addEventListener('paste', (e) => {
+      const file = [...(e.clipboardData?.files ?? [])].find((f) => f.type.startsWith('image/'));
+      if (!file || this.$.photo.hidden) return;
+      e.preventDefault();
+      void this.attach(file);
     });
     this.built = true;
   }
 
   private submit() {
     const text = this.$.input.value.trim();
+    const photo = this.photo;
     const client = this.connect();
-    if (!text || client.getState().sending || Date.now() < client.getState().waitUntil) return;
+    if (this.attaching || (!text && !photo) || client.getState().sending || Date.now() < client.getState().waitUntil) return;
     this.$.input.value = '';
+    this.setPhoto('');
     this.grow();
     this.$.send.disabled = true;
-    void client.send(text);
+    void client.send(text, photo);
     // A new conversation first asks who is writing; the message waits for the answer.
-    if (client.getState().needsDetails) this.pendingText = text;
+    if (client.getState().needsDetails) [this.pendingText, this.pendingPhoto] = [text, photo];
+  }
+
+  /** The photo waiting to be sent, as a data URL, or ''. */
+  private photo = '';
+  private photoFailed = false;
+  private attaching = false;
+
+  private async attach(file?: File) {
+    if (!file) return;
+    // Sending waits for the photo, or it would go with the next message.
+    this.attaching = true;
+    this.syncSend();
+    const photo = await shrinkPhoto(file);
+    this.attaching = false;
+    this.photoFailed = !photo;
+    this.setPhoto(photo ?? '');
+    if (this._client) this.render(this._client.getState());
+    this.$.input.focus({ preventScroll: true });
+  }
+
+  private setPhoto(photo: string) {
+    this.photo = photo;
+    this.$.preview.hidden = !photo;
+    if (photo) {
+      this.photoFailed = false;
+      this.$.preview.querySelector('img')!.src = photo;
+    }
+    this.syncSend();
+  }
+
+  private syncSend() {
+    const s = this._client?.getState();
+    this.$.send.disabled = this.attaching || (!this.$.input.value.trim() && !this.photo) || Boolean(s?.sending) || Date.now() < (s?.waitUntil ?? 0);
   }
 
   private pendingText = '';
+  private pendingPhoto = '';
   private waitTimer?: ReturnType<typeof setTimeout>;
   private askedDetails = false;
 
@@ -455,17 +519,18 @@ export class TruplexyChatElement extends Base {
       return;
     }
     $.detailsError.hidden = true;
-    const text = this.pendingText;
-    this.pendingText = '';
-    if (text) void client.send(text);
+    const [text, photo] = [this.pendingText, this.pendingPhoto];
+    this.pendingText = this.pendingPhoto = '';
+    if (text || photo) void client.send(text, photo);
   }
 
   private cancelDetails() {
     this._client?.cancelDetails();
     this.$.input.value = this.pendingText;
-    this.pendingText = '';
+    this.setPhoto(this.pendingPhoto);
+    this.pendingText = this.pendingPhoto = '';
     this.grow();
-    this.$.send.disabled = !this.$.input.value.trim();
+    this.syncSend();
     this.$.input.focus();
   }
 
@@ -541,6 +606,9 @@ export class TruplexyChatElement extends Base {
     $.input.placeholder = this.label('placeholder');
     $.input.setAttribute('aria-label', this.label('placeholder'));
     $.send.setAttribute('aria-label', this.label('send'));
+    $.photo.title = this.label('photo');
+    $.photo.setAttribute('aria-label', this.label('photo'));
+    $.unphoto.setAttribute('aria-label', this.label('removePhoto'));
     $.close.setAttribute('aria-label', this.label('close'));
     $.restart.setAttribute('aria-label', this.label('newConversation'));
     $.restart.title = this.label('newConversation');
@@ -645,10 +713,13 @@ export class TruplexyChatElement extends Base {
     const wait = Math.ceil((state.waitUntil - Date.now()) / 1000);
     clearTimeout(this.waitTimer);
     if (wait > 0) this.waitTimer = setTimeout(() => this._client && this.render(this._client.getState()), 1000);
-    const notice = state.closed ? '' : wait > 0 ? this.label('wait').replace('{s}', String(wait)) : state.handoff && !state.escalated ? this.label('handoffDone') : '';
+    const notice = state.closed ? '' : wait > 0 ? this.label('wait').replace('{s}', String(wait)) : this.photoFailed ? this.label('photoFailed') : state.handoff && !state.escalated ? this.label('handoffDone') : '';
     $.notice.textContent = notice;
     $.notice.hidden = !notice;
-    $.send.disabled = !$.input.value.trim() || state.sending || wait > 0;
+    // Only when the bot reads pictures.
+    $.photo.hidden = !state.profile?.attachments?.enabled;
+    $.form.classList.toggle('photos', !$.photo.hidden);
+    this.syncSend();
     // Name and email replace the message box until the visitor has given them.
     $.details.hidden = !state.needsDetails || state.closed;
     // A closed conversation is read-only: the message box gives way to "Start a new chat".
@@ -683,6 +754,8 @@ export class TruplexyChatElement extends Base {
     }
     const bubble = document.createElement('div');
     bubble.className = 'bubble';
+    // A photo sent without words has no bubble.
+    bubble.hidden = !m.content;
     if (m.role === 'user') bubble.textContent = m.content;
     else bubble.innerHTML = renderMarkdown(m.content); // escaped by renderMarkdown
     node.append(bubble);
@@ -694,6 +767,7 @@ export class TruplexyChatElement extends Base {
     node.querySelector('.failed')?.remove();
     node.querySelector('.sources')?.remove();
     const sources = this.hasAttribute('show-sources') || this.look().show_sources ? (m.sources ?? []).filter((s) => s.url && /^https?:\/\//.test(s.url)) : [];
+    this.updateMedia(node, m);
     if (sources.length) {
       const list = document.createElement('ul');
       list.className = 'sources';
@@ -725,10 +799,85 @@ export class TruplexyChatElement extends Base {
     }
   }
 
+  private media = new WeakMap<HTMLElement, string>();
+
+  /** The visitor's photo above their words, and the suggested products under the reply. Drawn once: a redraw would reload the pictures. */
+  private updateMedia(node: HTMLElement, m: ChatMessage) {
+    const photo = m.pictures?.[0]?.url;
+    const products = (m.products ?? []).slice(0, 5);
+    const shown = JSON.stringify([photo, products]);
+    if (this.media.get(node) === shown) return;
+    this.media.set(node, shown);
+    node.querySelector('.photo-sent')?.remove();
+    node.querySelector('.products')?.remove();
+    const bubble = node.querySelector('.bubble');
+    if (photo && bubble && /^(https:\/\/|data:image\/)/.test(photo)) {
+      const img = picture(photo, this.label('photoSent'));
+      img.className = 'photo-sent';
+      img.onload = () => this.$.log.scrollHeight - this.$.log.scrollTop - this.$.log.clientHeight < 400 && this.scrollToEnd();
+      bubble.before(img);
+    }
+    node.classList.toggle('wide', products.length > 0);
+    if (!products.length || !bubble) return;
+    const list = document.createElement('ul');
+    list.className = 'products';
+    list.setAttribute('part', 'products');
+    list.setAttribute('aria-label', this.label('products'));
+    list.append(...products.map((p) => this.productCard(p)));
+    bubble.after(list);
+  }
+
+  private productCard(p: Product): HTMLElement {
+    const li = document.createElement('li');
+    const link = p.url && /^https?:\/\//.test(p.url);
+    const card = document.createElement(link ? 'a' : 'div');
+    card.className = 'product';
+    card.setAttribute('part', 'product');
+    if (link) Object.assign(card, { href: p.url, target: '_blank', rel: 'noopener noreferrer' });
+    if (p.image_url && /^https:\/\//.test(p.image_url)) card.append(picture(p.image_url, ''));
+    const line = (name: string, text?: string) => {
+      if (!text) return;
+      const el = document.createElement('span');
+      el.className = name;
+      el.textContent = text;
+      card.append(el);
+    };
+    line('p-name', p.name);
+    line('p-price', price(p));
+    line('p-stock', p.in_stock === false ? this.label('outOfStock') : '');
+    line('p-text', p.description);
+    li.append(card);
+    return li;
+  }
+
   private scrollToEnd() {
     const log = this.$.log;
     requestAnimationFrame(() => (log.scrollTop = log.scrollHeight));
   }
+}
+
+/** A picture that leaves no broken frame when it can't be loaded, and tells its host nothing about the page. */
+function picture(src: string, alt: string): HTMLImageElement {
+  const img = document.createElement('img');
+  img.referrerPolicy = 'no-referrer';
+  img.decoding = 'async';
+  img.alt = alt;
+  img.onerror = () => img.remove();
+  img.src = src;
+  return img;
+}
+
+/** "$19.90" or "$12.00 – $15.00", as the visitor's language writes it. Without a currency, the bare number. */
+function price(p: Product): string {
+  const one = (value: string) => {
+    try {
+      return new Intl.NumberFormat(undefined, { style: 'currency', currency: p.currency! }).format(+value);
+    } catch {
+      return `${value} ${p.currency ?? ''}`.trim();
+    }
+  };
+  if (!p.price) return '';
+  return p.price_max && p.price_max !== p.price ? `${one(p.price)} – ${one(p.price_max)}` : one(p.price);
 }
 
 /** Plays a message's entrance. The class then goes, so nothing replays when the window is closed and opened again. */

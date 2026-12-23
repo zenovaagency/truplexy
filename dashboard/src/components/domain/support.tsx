@@ -4,7 +4,7 @@ import { ChevronDown } from 'lucide-react';
 import type { Availability, Member, SupportCategory } from '@/lib/api/types';
 import { cn } from '@/lib/cn';
 import { AVAILABILITIES, AVAILABILITY_LABEL, CATEGORY_DESCRIPTION, CATEGORY_LABEL, CATEGORY_SHORT, PRESENCE_LABEL, presenceOf, type Presence, SUPPORT_CATEGORIES } from '@/lib/support';
-import { Badge, Button, Checkbox, Menu, MenuContent, MenuRadioGroup, MenuRadioItem, MenuTrigger, Popover, PopoverContent, PopoverTrigger, Select, Tip } from '@/components/ui';
+import { Badge, Button, Checkbox, Dot, Menu, MenuContent, MenuRadioGroup, MenuRadioItem, MenuTrigger, Popover, PopoverContent, PopoverTrigger, Select, Tip } from '@/components/ui';
 
 /** Whether the API assigns tickets and knows categories and availability (it reports the business's auto_assign). */
 export function useTeamAssignment() {
@@ -12,21 +12,22 @@ export function useTeamAssignment() {
 }
 
 const DOT: Record<Presence, string> = {
-  online: 'bg-live',
-  idle: 'bg-warn',
-  away: 'bg-warn',
-  offline: 'bg-ink-faint',
+  online: 'text-live',
+  idle: 'text-warn',
+  away: 'text-warn',
+  offline: 'text-ink-faint',
 };
 
-/** A member's status: available and online, away (set, or not seen lately) or offline. */
-export function StatusDot({ member, className }: { member: Pick<Member, 'availability' | 'online'>; className?: string }) {
+/** A member's status: available and online (pulsing, unless `still`), away (set, or not seen lately) or offline. */
+export function StatusDot({ member, still, className }: { member: Pick<Member, 'availability' | 'online'>; still?: boolean; className?: string }) {
   const p = presenceOf(member);
   return (
-    <span
+    <Dot
       role="img"
+      pulse={p === 'online' && !still}
       aria-label={PRESENCE_LABEL[p]}
       title={PRESENCE_LABEL[p]}
-      className={cn('inline-block size-2 shrink-0 rounded-full', DOT[p], p === 'offline' && 'opacity-60', className)}
+      className={cn('size-2', DOT[p], p === 'offline' && 'opacity-60', className)}
     />
   );
 }
@@ -41,7 +42,7 @@ export const AVAILABILITY_HINT: Record<Availability, string> = {
 const IDLE_TIP = "Set to Available, but hasn't had the dashboard open in the last 15 minutes, so gets no new tickets.";
 
 const pill =
-  'inline-flex h-7 items-center gap-1.5 whitespace-nowrap rounded-full border border-line bg-surface pl-2.5 pr-2 text-xs font-medium text-ink';
+  'badge-status inline-flex h-7 items-center gap-1.5 whitespace-nowrap rounded-full pl-2.5 pr-2 text-xs font-medium';
 
 /** The radio items of a status menu: a dot, the name and what it means. */
 export function AvailabilityItems({ value, onChange }: { value: Availability; onChange: (a: Availability) => void }) {
@@ -50,7 +51,7 @@ export function AvailabilityItems({ value, onChange }: { value: Availability; on
       {AVAILABILITIES.map((a) => (
         <MenuRadioItem key={a} value={a} className="items-start gap-2.5 py-2">
           <span className="grid h-[1.15rem] place-items-center">
-            <StatusDot member={{ availability: a, online: true }} />
+            <StatusDot member={{ availability: a, online: true }} still />
           </span>
           <span className="grid gap-0.5">
             <span>{AVAILABILITY_LABEL[a]}</span>
@@ -85,7 +86,7 @@ export function StatusPill({
   );
   const shown = onChange ? (
     <Menu>
-      <MenuTrigger aria-label={`Status for ${name}: ${label}`} className={cn(pill, 'transition-colors hover:border-line-strong data-[state=open]:border-line-strong')}>
+      <MenuTrigger aria-label={`Status for ${name}: ${label}`} className={cn(pill, 'transition-colors duration-200 hover:bg-hover data-[state=open]:bg-hover')}>
         {body}
         <ChevronDown className="size-3.5 text-ink-faint" />
       </MenuTrigger>
@@ -182,7 +183,7 @@ export function SupportRolesPicker({
       <PopoverTrigger
         disabled={disabled}
         aria-label={`Support roles for ${name}`}
-        className="group flex min-h-8 max-w-64 items-center gap-1.5 rounded-[9px] px-1.5 py-1 text-left hover:bg-surface-2 disabled:cursor-default disabled:hover:bg-transparent"
+        className="group flex min-h-8 max-w-64 items-center gap-1.5 rounded-[9px] px-1.5 py-1 text-left hover:bg-hover disabled:cursor-default disabled:hover:bg-transparent"
       >
         <SupportRoleList roles={current} />
         {!disabled && <ChevronDown className="size-3.5 shrink-0 text-ink-faint" />}

@@ -215,9 +215,10 @@ export function mockApi(base, { latency = 150, replyLatency = 900, autoAgent = t
         : /return|refund/i.test(text)
           ? ['answered', 'You can return any item within **30 days**:\n\n1. Open your order\n2. Choose *Return*\n3. Print the label', [{ document_id: 'doc_1', title: 'Returns policy', url: 'https://example.com/returns', score: 0.91 }, { kind: 'web', title: 'Return shipping labels', url: 'https://carrier.example.org/returns', score: 0.64 }]]
           : ['answered', `You said: “${text}”. Try asking about returns, for a person, or type "limit" to see an error.`, []];
-      add(conv, 'assistant', reply);
+      const products = /mug/i.test(text) ? [{ name: 'Blue mug', price: '12.50', currency: 'USD', in_stock: true, url: 'https://example.com/mug', image_url: LOGO }] : undefined;
+      add(conv, 'assistant', reply, products && { products });
       const { pictures: _stored, ...out } = message;
-      return json(200, { message: out, reply, status, sources });
+      return json(200, { message: out, reply, status, sources, products });
     }
     return json(404, { error: { code: 'NOT_FOUND', message: 'No such route.' } });
   };

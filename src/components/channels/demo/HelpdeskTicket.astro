@@ -1,6 +1,6 @@
 ---
 import { ArrowRightLeft, Inbox, Mail, Search, Tag, UserRound } from 'lucide-react';
-import type { ChannelDemoData } from '../../../data/channel-pages';
+import type { Scenario } from '../../../data/channel-demos';
 import { initials, times, type HelpdeskVariant } from './shared';
 import { getImage } from 'astro:assets';
 import bubbly from '../../../assets/brand/bubbly-avatar.png';
@@ -12,14 +12,14 @@ import bubbly from '../../../assets/brand/bubbly-avatar.png';
 
 interface Props {
   variant: HelpdeskVariant;
-  demo: ChannelDemoData;
+  demo: Scenario;
 }
 const { variant, demo } = Astro.props;
 const at = times(demo.lines.length);
 const SUPPORT = 'Loom & Lane Support';
 
 const assigned = demo.lines.find((l) => l.from === 'event' && /assigned to/i.test(l.text))?.text.replace(/^assigned to /i, '');
-const ticket = variant === 'zendesk' ? demo.context.match(/#\d+/)?.[0] : undefined;
+const { ticket } = demo;
 
 const fields: [string, string][] =
   variant === 'zendesk'

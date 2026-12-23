@@ -74,7 +74,7 @@ export default function ApiKeysPage() {
           </span>
           <span className="grid min-w-0">
             <span className="truncate font-semibold text-ink">{k.name}</span>
-            <code className="font-mono text-xs text-ink-faint">{k.key_prefix}…</code>
+            <code className="text-xs text-ink-faint">{k.key_prefix}…</code>
           </span>
         </span>
       ),
@@ -113,7 +113,6 @@ export default function ApiKeysPage() {
     <Page>
       <PageHeader
         title="API keys"
-        description="Chat keys let your integrations talk to a bot through the chat API. Each key reaches chat API conversations for its bot."
         actions={
           writable && (
             <Button variant="accent" leading={<Plus />} onClick={() => setParams({ new: '1' })}>
@@ -162,13 +161,13 @@ export default function ApiKeysPage() {
         <Card title="Quick start" description="Identify the customer, create their conversation, then send messages.">
           <ChatApiQuickStart />
         </Card>
-        <Card title="What to show the customer" description="Every reply comes with a status." flush>
+        <Card title="What to show the customer" flush>
           <table className="table">
             <tbody>
               {STATUSES.map(([s, d]) => (
                 <tr key={s}>
                   <td className="w-[44%]">
-                    <code className="font-mono text-xs text-ink">{s}</code>
+                    <code className="text-xs text-ink">{s}</code>
                   </td>
                   <td className="text-ink-muted">{d.replace(/`/g, '')}</td>
                 </tr>

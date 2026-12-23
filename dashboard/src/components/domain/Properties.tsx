@@ -55,7 +55,7 @@ export function PropertyField({
                 aria-pressed={on}
                 disabled={disabled}
                 onClick={() => toggle(o.value)}
-                className={cn('chip cursor-pointer border transition-colors', on ? 'border-accent bg-accent-soft text-accent' : 'border-line text-ink-muted hover:text-ink')}
+                className={cn('chip cursor-pointer border transition-colors', on ? 'border-brand bg-accent-soft text-accent' : 'border-line text-ink-muted hover:text-ink')}
               >
                 {o.label}
               </button>
@@ -74,10 +74,17 @@ export function PropertyField({
       break;
     case 'select':
       control = (
-        <Select value={text} disabled={disabled} onChange={(e) => onChange(e.target.value)} placeholder="—" options={def.options.map((o) => ({ value: o.value, label: o.label }))}>
-          {/* A value whose option was removed stays visible until someone changes it. */}
-          {text && !def.options.some((o) => o.value === text) && <option value={text}>{text} (removed option)</option>}
-        </Select>
+        <Select
+          value={text}
+          disabled={disabled}
+          onChange={(e) => onChange(e.target.value)}
+          placeholder="—"
+          options={[
+            ...def.options.map((o) => ({ value: o.value, label: o.label })),
+            // A value whose option was removed stays visible until someone changes it.
+            ...(text && !def.options.some((o) => o.value === text) ? [{ value: text, label: `${text} (removed option)` }] : []),
+          ]}
+        />
       );
       break;
     default:
@@ -188,18 +195,20 @@ export function PropertyFilter({ defs, value, onChange, all }: { defs: PropertyD
   const pickable = defs.filter((d) => (d.type === 'select' || d.type === 'multi_select' || d.type === 'boolean') && !d.sensitive);
   if (!pickable.length) return null;
   return (
-    <Select className="w-auto max-w-[220px]" value={value} onChange={(e) => onChange(e.target.value)} aria-label="Filter by property">
-      <option value="">{all}</option>
-      {pickable.map((d) => (
-        <optgroup key={d.key} label={d.label}>
-          {(d.type === 'boolean' ? [{ value: 'true', label: 'Yes' }, { value: 'false', label: 'No' }] : d.options).map((o) => (
-            <option key={o.value} value={`${d.key}=${o.value}`}>
-              {d.label}: {o.label}
-            </option>
-          ))}
-        </optgroup>
-      ))}
-    </Select>
+    <Select
+      className="w-auto max-w-[220px]"
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
+      aria-label="Filter by property"
+      placeholder={all}
+      options={pickable.map((d) => ({
+        label: d.label,
+        options: (d.type === 'boolean' ? [{ value: 'true', label: 'Yes' }, { value: 'false', label: 'No' }] : d.options).map((o) => ({
+          value: `${d.key}=${o.value}`,
+          label: `${d.label}: ${o.label}`,
+        })),
+      }))}
+    />
   );
 }
 

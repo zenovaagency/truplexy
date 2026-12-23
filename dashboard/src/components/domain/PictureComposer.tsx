@@ -144,7 +144,7 @@ export function PictureTray({ pictures, set, disabled }: { pictures: readonly Pi
           {p.phase === 'failed' && (
             <div role="alert" className="grid gap-0.5 text-[0.68rem] leading-snug text-ink-muted">
               {p.problem?.detail && <span>{p.problem.detail}</span>}
-              {p.problem?.requestId && <span className="font-mono text-[0.62rem] text-ink-faint">Request {p.problem.requestId}</span>}
+              {p.problem?.requestId && <span className="text-[0.62rem] text-ink-faint">Request {p.problem.requestId}</span>}
               {p.retryable && (
                 <button type="button" onClick={() => set.retry(p.key)} disabled={disabled} className="inline-flex items-center gap-1 justify-self-start font-semibold text-accent disabled:opacity-50 [@media(pointer:coarse)]:min-h-0">
                   <RefreshCw className="size-3" aria-hidden /> Retry

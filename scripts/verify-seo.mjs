@@ -23,7 +23,7 @@
  *    @id links, a WebPage that matches the canonical URL, breadcrumbs that
  *    point at built pages, offers that match the list prices on /pricing, a
  *    title of at most 60 characters on inner pages, and no ratings, reviews
- *    or awards. /llms.txt exists and links only to built pages.
+ *    or awards. /llms.txt and /llms-full.txt exist and link only to what is built.
  * 7. The home page answers "What is Truplexy?" in its HTML and states (in the
  *    footer) that Truplexy is independent of Perplexity. Its FAQPage JSON-LD
  *    asks only questions that are visible on the page.
@@ -282,22 +282,33 @@ for (const { route, file } of built) {
   }
 }
 
-// ── llms.txt ────────────────────────────────────────────────────────────────
-if (!existsSync(join(dist, 'llms.txt'))) fail('llms.txt is missing');
-else {
-  const llms = read('llms.txt');
-  if (!llms.startsWith(`# ${SITE.name}`)) fail('llms.txt must start with "# Truplexy"');
-  for (const m of llms.matchAll(/\]\((https?:[^)]+)\)/g)) {
-    const u = new URL(m[1]);
-    if (u.origin !== SITE.url) fail(`llms.txt links off-site: ${m[1]}`);
-    else if (!byRoute.has(u.pathname.replace(/\/$/, '') || '/')) fail(`llms.txt links to ${m[1]}, which is not built`);
+// ── llms.txt and llms-full.txt ──────────────────────────────────────────────
+for (const name of ['llms.txt', 'llms-full.txt']) {
+  if (!existsSync(join(dist, name))) {
+    fail(`${name} is missing`);
+    continue;
+  }
+  const llms = read(name);
+  if (!llms.startsWith(`# ${SITE.name}`)) fail(`${name} must start with "# Truplexy"`);
+  if (/localhost|\bundefined\b|\[object /.test(llms)) fail(`${name} contains a local address or a missing value`);
+  for (const m of llms.matchAll(/https?:\/\/[^\s)`<>"]+/g)) {
+    const u = new URL(m[0].replace(/[.,:;]+$/, ''));
+    // The setup text names a few other addresses (Telegram's, the dashboard's); only the map must stay on the site.
+    if (u.origin !== SITE.url) {
+      if (name === 'llms.txt') fail(`${name} links off-site: ${u.href}`);
+      continue;
+    }
+    const path = u.pathname.replace(/\/$/, '') || '/';
+    if (!byRoute.has(path) && !(path !== '/' && existsSync(join(dist, path)))) fail(`${name} links to ${u.href}, which is not built`);
   }
 }
+if (!read('llms.txt').includes(`${SITE.url}/llms-full.txt`)) fail('llms.txt does not point at llms-full.txt');
 
 // ── 7. identity on the home page ────────────────────────────────────────────
 const home = read('index.html').replace(/<script[\s\S]*?<\/script>/g, '').replace(/<style[\s\S]*?<\/style>/g, '');
 const homeText = home.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
-if (!/<h2[^>]*>\s*What is Truplexy\?\s*<\/h2>/.test(home)) fail('home: no visible "What is Truplexy?" heading');
+// A section heading or a question in the FAQ: either way the answer is in the HTML.
+if (!/<(h[23])[^>]*>\s*What is Truplexy\?\s*<\/\1>/.test(home)) fail('home: no visible "What is Truplexy?" heading');
 if (!/independent AI customer support platform/i.test(homeText)) fail('home: does not describe Truplexy as an independent AI customer support platform');
 {
   // The disclaimer lives on the Terms page (linked from every footer), not the home page.

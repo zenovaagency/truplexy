@@ -1,14 +1,16 @@
 import type { ComponentProps, ReactNode } from 'react';
 import { AlertCircle, Check, Copy, Eye, EyeOff, FileQuestion, RefreshCw, ShieldAlert } from 'lucide-react';
 import { Link } from 'react-router';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { cn } from '@/lib/cn';
 import { describeError, isNotFoundError, isScopeLostError } from '@/lib/errors';
+import { AVATAR_INK, avatarBackground, avatarSeed } from '@/lib/avatar';
 import { initials } from '@/lib/format';
 import { useCopy } from '@/hooks';
 import { Button } from './button';
 import { Tip } from './overlay';
 import { NotFoundState, type NotFoundCopy } from './status';
+import { StatusGlyph, type Glyph } from './status-glyph';
 import { Loader } from '@/components/ui/loader';
 
 /* ------------------------------------------------------------------ */
@@ -25,25 +27,79 @@ const TONE: Record<Tone, string> = {
   danger: 'bg-danger-soft text-danger',
   violet: 'bg-violet-soft text-violet-ink',
   cyan: 'bg-qualified-soft text-qualified',
-  outline: 'border border-line text-ink-muted',
+  outline: 'text-ink-muted',
 };
 
-export function Badge({ tone = 'neutral', dot, className, children, ...rest }: ComponentProps<'span'> & { tone?: Tone; dot?: boolean }) {
+/** A status dot in the current text colour. `pulse` is for states that are live right now. */
+export function Dot({ pulse, className, ...rest }: ComponentProps<'span'> & { pulse?: boolean }) {
+  return <span className={cn('dot', className)} data-pulse={pulse ? '' : undefined} {...rest} />;
+}
+
+/** The icon a plain `dot` gives each tone. */
+const TONE_GLYPH: Record<Tone, Glyph> = {
+  neutral: 'off',
+  accent: 'open',
+  live: 'done',
+  warn: 'alert',
+  danger: 'failed',
+  violet: 'open',
+  cyan: 'open',
+  outline: 'off',
+};
+
+/** The icon's colour on a status badge. Accent is ink here, so what's open or in progress takes the brand violet. */
+const GLYPH_TONE: Record<Tone, string> = {
+  neutral: 'text-ink-faint',
+  accent: 'text-violet-ink',
+  live: 'text-live',
+  warn: 'text-warn',
+  danger: 'text-danger',
+  violet: 'text-violet-ink',
+  cyan: 'text-qualified',
+  outline: 'text-ink-faint',
+};
+
+/**
+ * A small pill. Plain, it is a label (a role, "Default", a count) tinted by its tone. With `glyph`, `dot` or
+ * `pulse` it is a status: a white pill whose icon says the state and carries the colour.
+ */
+export function Badge({
+  tone = 'neutral',
+  glyph,
+  dot,
+  pulse,
+  className,
+  children,
+  ...rest
+}: ComponentProps<'span'> & {
+  tone?: Tone;
+  /** The status's icon. */
+  glyph?: Glyph;
+  /** A status with its tone's usual icon. */
+  dot?: boolean;
+  /** Something happening right now: a pulsing dot for its icon. */
+  pulse?: boolean;
+}) {
+  const icon = glyph ?? (pulse ? 'live' : dot ? TONE_GLYPH[tone] : undefined);
   return (
-    <span className={cn('chip', TONE[tone], className)} {...rest}>
-      {dot && <span className="size-1.5 rounded-full bg-current" aria-hidden />}
+    <span className={cn('chip', icon ? 'badge-status' : ['badge', TONE[tone]], className)} {...rest}>
+      {icon && <StatusGlyph glyph={icon} className={GLYPH_TONE[tone]} />}
       {children}
     </span>
   );
 }
 
-/** A small count pill, e.g. next to a nav item or a tab. */
+/** A small count pill, e.g. next to a nav item or a tab. It pops when its number changes. */
 export function Count({ n, tone = 'neutral', className }: { n?: number; tone?: 'neutral' | 'accent' | 'danger'; className?: string }) {
+  const first = useRef(n);
   if (!n) return null;
   return (
     <span
+      // A new key restarts the animation for each new number.
+      key={n}
       className={cn(
         'inline-grid h-[18px] min-w-[18px] place-items-center rounded-full px-1.5 text-[0.65rem] font-semibold tabular-nums',
+        n !== first.current && 'animate-count-pop',
         tone === 'accent' && 'bg-btn text-btn-ink',
         tone === 'danger' && 'bg-danger text-white dark:text-paper',
         tone === 'neutral' && 'bg-surface-3 text-ink-muted',
@@ -151,7 +207,7 @@ export function ErrorState({
       description={
         <>
           {d.detail}
-          {d.requestId && <span className="mt-1 block font-mono text-[0.7rem] text-ink-faint">Request {d.requestId}</span>}
+          {d.requestId && <span className="mt-1 block text-[0.7rem] text-ink-faint">Request {d.requestId}</span>}
         </>
       }
       action={
@@ -173,10 +229,8 @@ export function Spinner({ className }: { className?: string }) {
 /* People                                                              */
 /* ------------------------------------------------------------------ */
 
-const AVATAR_BG = ['#3d3a35', '#6a2bff', '#0e7f6e', '#15803d', '#9a4b00', '#c026d3', '#7c56f0', '#be123c'];
-
+/** Someone's picture, or their letters on a background generated from their name (lib/avatar.ts). */
 export function Avatar({ name, email, src, size = 28, className }: { name?: string | null; email?: string | null; src?: string | null; size?: number; className?: string }) {
-  const seed = (email || name || '?').split('').reduce((a, c) => a + c.charCodeAt(0), 0);
   const [failed, setFailed] = useState<string | null>(null);
   if (src && failed !== src) {
     return (
@@ -194,8 +248,8 @@ export function Avatar({ name, email, src, size = 28, className }: { name?: stri
   }
   return (
     <span
-      className={cn('inline-grid shrink-0 place-items-center rounded-full font-semibold text-white select-none', className)}
-      style={{ width: size, height: size, fontSize: Math.max(10, size * 0.38), background: AVATAR_BG[seed % AVATAR_BG.length] }}
+      className={cn('inline-grid shrink-0 place-items-center rounded-full font-semibold select-none', className)}
+      style={{ width: size, height: size, fontSize: Math.max(10, size * 0.38), color: AVATAR_INK, background: avatarBackground(avatarSeed(name, email)) }}
       aria-hidden
     >
       {initials(name, email)}
@@ -262,7 +316,7 @@ export function CopyField({ value, mono = true, className, masked }: { value: st
   const [show, setShow] = useState(!masked);
   return (
     <div className={cn('flex h-[38px] items-center gap-1 rounded-[10px] border border-line bg-surface-2 pl-3 pr-1', className)}>
-      <code className={cn('flex-1 truncate text-[0.8125rem] text-ink', mono && 'font-mono text-xs')}>{show ? value : '•'.repeat(Math.min(32, value.length))}</code>
+      <code className={cn('flex-1 truncate text-[0.8125rem] text-ink', mono && 'text-xs')}>{show ? value : '•'.repeat(Math.min(32, value.length))}</code>
       {masked && (
         <Button size="xs" icon variant="quiet" onClick={() => setShow((s) => !s)} aria-label={show ? 'Hide' : 'Show'}>
           {show ? <EyeOff /> : <Eye />}

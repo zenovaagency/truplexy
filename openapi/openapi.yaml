@@ -109,6 +109,9 @@ paths:
                   description: Only with rag_enabled. The most passages to send; defaults to 4.
                 web_search:
                   $ref: '#/components/schemas/WebSearchOptions'
+                product_suggestions:
+                  type: boolean
+                  description: False answers without searching the products.
                 tools_enabled:
                   type: boolean
                   description: Let the model call the tools named in tools.
@@ -164,6 +167,8 @@ paths:
                       $ref: '#/components/schemas/ToolCall'
                   status:
                     $ref: '#/components/schemas/AnswerStatus'
+                  products:
+                    $ref: '#/components/schemas/SuggestedProducts'
                   sources:
                     type: array
                     nullable: true
@@ -1078,8 +1083,8 @@ paths:
           $ref: '#/components/responses/Error'
     post:
       operationId: createProductImport
-      summary: Start an import from a file or a web page (v2)
-      description: Needs products.write. A file answers where to PUT it, then call /process; a web page is read before the answer, which is the import (ready or failed).
+      summary: Start an import from a file, a web page or a whole store (v2)
+      description: Needs products.write. A file answers where to PUT it, then call /process; a web page is read before the answer, which is the import (ready or failed). A store answers the import, processing while there is more to read - call /process until it is ready or failed.
       security:
         - AdminKey: []
         - MemberToken: []
@@ -1094,7 +1099,7 @@ paths:
               properties:
                 source:
                   type: string
-                  enum: [file, url]
+                  enum: [file, url, store]
                 filename:
                   type: string
                   maxLength: 260
@@ -1113,6 +1118,66 @@ paths:
                 oneOf:
                   - $ref: '#/components/schemas/ProductImportUpload'
                   - $ref: '#/components/schemas/ProductImport'
+        default:
+          $ref: '#/components/responses/Error'
+  /products/meta-catalog:
+    get:
+      operationId: getMetaCatalog
+      summary: The bot's Meta product catalog (v2)
+      description: Needs products.read. available is false when the server can't connect one.
+      security:
+        - AdminKey: []
+        - MemberToken: []
+      responses:
+        '200':
+          description: Whether one is connected, and which.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MetaCatalog'
+        default:
+          $ref: '#/components/responses/Error'
+    put:
+      operationId: connectMetaCatalog
+      summary: Connect a Meta product catalog (v2)
+      description: Needs integrations.write. The catalog is read with the token before it is saved; the token and secret are stored encrypted and never returned. 503 CONNECT_UNAVAILABLE when the server can't connect one.
+      security:
+        - AdminKey: []
+        - MemberToken: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [catalog_id, access_token]
+              properties:
+                catalog_id:
+                  type: string
+                access_token:
+                  type: string
+                app_secret:
+                  type: string
+      responses:
+        '200':
+          description: The connected catalog.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MetaCatalog'
+        default:
+          $ref: '#/components/responses/Error'
+    delete:
+      operationId: disconnectMetaCatalog
+      summary: Disconnect the Meta product catalog (v2)
+      description: Needs integrations.write. Nothing changes in Meta.
+      security:
+        - AdminKey: []
+        - MemberToken: []
+      responses:
+        '204':
+          description: Disconnected.
         default:
           $ref: '#/components/responses/Error'
   /products/imports/{id}:
@@ -1151,8 +1216,8 @@ paths:
       - $ref: '#/components/parameters/ImportID'
     post:
       operationId: processProductImport
-      summary: Read an uploaded file (v2)
-      description: Needs products.write. Answers the import, ready or failed with error. 409 IMPORT_STATE while it is read, or once ready or committed.
+      summary: Read an uploaded file, or more of a store (v2)
+      description: Needs products.write. Answers the import, ready or failed with error; a store may still be processing, with item_count found so far, and is processed again. 409 IMPORT_STATE while it is read, or once ready or committed.
       security:
         - AdminKey: []
         - MemberToken: []
@@ -8197,6 +8262,55 @@ components:
         exists:
           type: boolean
           description: The catalog already has a product with this SKU.
+    MetaCatalog:
+      type: object
+      required: [connected, available]
+      properties:
+        connected:
+          type: boolean
+        available:
+          type: boolean
+        catalog_id:
+          type: string
+        name:
+          type: string
+        product_count:
+          type: integer
+        connected_at:
+          type: string
+          format: date-time
+    SuggestedProduct:
+      type: object
+      description: A product a reply suggests, for a card. Every value comes from the store; what it doesn't state is left out.
+      required: [name]
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+        price:
+          type: string
+          description: A plain decimal; the lowest when price_max is set.
+        price_max:
+          type: string
+        currency:
+          type: string
+        in_stock:
+          type: boolean
+        url:
+          type: string
+        image_url:
+          type: string
+        sku:
+          type: string
+        source:
+          type: string
+    SuggestedProducts:
+      type: array
+      maxItems: 5
+      description: The products the reply suggests; absent when there are none.
+      items:
+        $ref: '#/components/schemas/SuggestedProduct'
     ProductImport:
       type: object
       required: [id, source, name, status, item_count, truncated, created, updated, skipped, created_at, updated_at]
@@ -8214,7 +8328,7 @@ components:
           enum: [uploading, processing, ready, failed, committed]
         method:
           type: string
-          enum: [csv, json, json_ld, ai]
+          enum: [csv, json, json_ld, ai, store]
         items:
           type: array
           items:
@@ -8865,6 +8979,8 @@ components:
               type: number
         status:
           $ref: '#/components/schemas/AnswerStatus'
+        products:
+          $ref: '#/components/schemas/SuggestedProducts'
         sources:
           type: array
           items:
@@ -9216,6 +9332,9 @@ components:
           maximum: 20
           deprecated: true
           description: Platform-managed; a business's save keeps the saved value and drops this one; replies use the platform's setting. (CHAT_TOP_K)
+        productSuggestions:
+          type: boolean
+          description: False stops the assistant from searching the business's products by itself. Absent means on.
         toolsEnabled:
           type: boolean
         tools:
@@ -9794,6 +9913,8 @@ components:
           description: Null when status is escalated or context.
         status:
           $ref: '#/components/schemas/AnswerStatus'
+        products:
+          $ref: '#/components/schemas/SuggestedProducts'
         sources:
           type: array
           description: The documentation the reply cites; empty unless status is answered.

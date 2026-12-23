@@ -270,7 +270,7 @@ export function UploadDialog({
             tabIndex={0}
             className={cn(
               'grid cursor-pointer place-items-center gap-2 rounded-[16px] border-2 border-dashed px-6 py-10 text-center transition-colors',
-              drag ? 'border-accent bg-accent-soft' : 'border-line-strong bg-surface-2/50 hover:border-accent/60',
+              drag ? 'border-brand bg-accent-soft' : 'border-line-strong bg-surface-2/50 hover:border-brand/60',
             )}
           >
             <span className="grid size-12 place-items-center rounded-2xl bg-surface text-accent shadow-sm">
@@ -443,7 +443,7 @@ export function ArticleEditor({
               value={content}
               onChange={(e) => setContent(e.target.value.slice(0, 50_000))}
               rows={18}
-              className="min-h-[360px] font-mono text-[0.8125rem]"
+              className="min-h-[360px] text-[0.8125rem]"
               placeholder={'# Returns\n\nYou can return any item within 30 days…'}
             />
           ) : (
@@ -615,8 +615,8 @@ export function DocumentSheet({
             <div className="flex flex-wrap items-center gap-2">
               <DocStatusBadge status={d.status} />
               {working && (
-                <Badge tone="accent">
-                  <Loader size={12} label={null} /> {working}…
+                <Badge tone="accent" glyph="working">
+                  {working}…
                 </Badge>
               )}
             </div>
@@ -695,7 +695,7 @@ export function DocumentSheet({
                 { label: 'Version', value: d.version, hidden: !d.version },
                 { label: 'Indexed', value: formatDateTime(d.indexed_at), hidden: !d.indexed_at },
                 { label: 'Updated', value: formatDateTime(d.updated_at) },
-                { label: 'ID', value: <span className="font-mono text-xs">{d.id}</span> },
+                { label: 'ID', value: <span className="text-xs">{d.id}</span> },
               ]}
             />
             <div className="grid gap-2">

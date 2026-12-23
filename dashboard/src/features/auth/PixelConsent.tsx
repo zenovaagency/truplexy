@@ -48,7 +48,7 @@ export function PixelConsent() {
     <div
       role="dialog"
       aria-label="Cookie choices"
-      className="fixed inset-x-4 bottom-4 z-50 grid max-w-md gap-3 rounded-2xl border border-line bg-surface p-4 text-sm text-ink shadow-lg sm:right-auto"
+      className="fixed inset-x-4 bottom-4 z-50 grid max-w-md gap-3 frost frost-solid rounded-[20px] p-4 text-sm text-ink sm:right-auto"
     >
       <p className="text-ink-muted">
         We use cookies and similar storage to measure our ads, see which visits lead to sign-ups and understand how the site is used (Google Analytics, and Microsoft Clarity recordings with form fields masked). Decline and nothing is kept or sent.{' '}

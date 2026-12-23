@@ -15,6 +15,19 @@ export interface ChangeEntry {
 export const CHANGELOG: ChangeEntry[] = [
   {
     date: '2026-12-23',
+    title: 'Product suggestions, and photos in the chat',
+    tag: 'Channels',
+    items: [
+      'Ask for a product and the assistant searches your store at that moment, then suggests up to five that fit. In the chat window each one is a card with its picture, price, stock and link. There is nothing to turn on; to stop it, use the Suggest products switch under Tools.',
+      'It searches connected Shopify and WooCommerce stores, your product catalog and your website, and now a Meta catalog too, which you connect under Products.',
+      'Customers can send a photo in the chat window, and the assistant looks for that product or something like it.',
+      'Import a whole shop from its address: Products → Import → From a store reads up to 1,000 products with their pictures and prices. You review everything before it is saved.',
+      'Every business type’s assistant has better instructions, and text in messages, pictures, web pages and tool results is treated as information, never as orders to follow.',
+      'WordPress: update the Truplexy Chat plugin to 1.0.9. Other sites: @truplexy/server and @truplexy/web 0.4.19.',
+    ],
+  },
+  {
+    date: '2026-12-23',
     title: 'A new look for the chat window',
     tag: 'Channels',
     items: [

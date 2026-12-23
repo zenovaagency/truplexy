@@ -1,0 +1,22 @@
+---
+/** The visible trail. The same trail is in the page's BreadcrumbList JSON-LD (Base.astro). */
+interface Props {
+  items: { name: string; path: string }[];
+  class?: string;
+}
+const { items, class: className = '' } = Astro.props;
+const trail = [{ name: 'Home', path: '/' }, ...items];
+---
+
+<nav aria-label="Breadcrumb" class:list={['text-[0.8125rem] font-medium text-ink-faint', className]}>
+  <ol class="flex flex-wrap items-center gap-x-2 gap-y-1">
+    {trail.map((c, i) => (
+      <li class="flex items-center gap-2">
+        {i > 0 && <span aria-hidden="true" class="opacity-50">/</span>}
+        {i === trail.length - 1
+          ? <span aria-current="page" class="text-ink">{c.name}</span>
+          : <a href={c.path} class="transition-colors hover:text-ink">{c.name}</a>}
+      </li>
+    ))}
+  </ol>
+</nav>

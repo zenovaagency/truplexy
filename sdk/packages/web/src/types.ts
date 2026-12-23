@@ -11,6 +11,30 @@ export interface Source {
   score?: number;
 }
 
+/** A product the assistant suggested, read from the store as it answered. What the store doesn't state is left out. */
+export interface Product {
+  name: string;
+  description?: string;
+  /** A decimal such as "19.90": the lowest when variants differ, with `price_max` the highest. */
+  price?: string;
+  price_max?: string;
+  /** ISO 4217, such as "USD". */
+  currency?: string;
+  in_stock?: boolean;
+  url?: string;
+  image_url?: string;
+  sku?: string;
+  /** Where it was found: catalog, shopify, woocommerce, meta or website. */
+  source?: string;
+}
+
+/** A photo the visitor sent. The link is signed for about an hour, or a data: URL until the conversation is next synced. */
+export interface Picture {
+  url: string;
+  width?: number;
+  height?: number;
+}
+
 export interface ChatMessage {
   /** The server's `msg_…` ID, or a local ID until the conversation is next synced. */
   id: string;
@@ -24,6 +48,10 @@ export interface ChatMessage {
   createdAt: string;
   /** Cited documents and web pages, for an answered reply. */
   sources?: Source[];
+  /** Products suggested with the reply (at most 5). */
+  products?: Product[];
+  /** Photos sent with a visitor message. Not kept in localStorage: the server sends them again. */
+  pictures?: Picture[];
   /** A visitor message on its way. */
   pending?: boolean;
   /** A visitor message that failed to send; `retry(id)` sends it again. */
@@ -38,7 +66,7 @@ export interface ChatError {
   retryAfter?: number;
 }
 
-/** Image input (planned): the limits, as `GET /profile` reports them. Absent from an API that predates the feature: treat that as off. */
+/** Image input: the limits, as `GET /profile` reports them. Absent from an API that predates the feature: treat that as off. */
 export interface AttachmentConfig {
   /** false: don't offer an attach button. */
   enabled: boolean;
@@ -75,7 +103,7 @@ export interface ChatProfile {
   bot?: { id?: string; name?: string; avatar_url?: string };
   /** The chat window's look from the dashboard. Your route has to pass it on from the API's profile. */
   widget?: WidgetLook;
-  /** Image input (planned). Your route has to pass it on from the API's profile for a picture button to be possible. */
+  /** Image input. The photo button shows only when your route passes on `enabled: true` from the API's profile. */
   attachments?: AttachmentConfig;
 }
 
@@ -138,7 +166,7 @@ export interface WireConversation {
   escalated: boolean;
   /** The conversation's current ticket. Routes that predate closed tickets leave it out. */
   ticket?: { id: string; status?: string; closed_at?: string };
-  messages: { id: string; role: 'user' | 'assistant'; content: string; author?: string; agent?: string; created_at: string }[];
+  messages: { id: string; role: 'user' | 'assistant'; content: string; author?: string; agent?: string; created_at: string; products?: Product[]; pictures?: Picture[] }[];
 }
 
 export interface WireReply {
@@ -147,6 +175,7 @@ export interface WireReply {
   reply: string | null;
   status: ReplyStatus;
   sources?: Source[];
+  products?: Product[];
   ticket?: TicketRef;
 }
 
