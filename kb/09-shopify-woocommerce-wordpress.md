@@ -1,10 +1,10 @@
 # Truplexy — Shopify, WooCommerce and WordPress
 
 ## How does the Shopify integration work?
-Install the Truplexy app on your Shopify store from the dashboard. It adds a chat window on every storefront page and lets the assistant look up order status and search products. Orders are read for signed-in customers, with the permissions you approve when you connect.
+Install the Truplexy app on your Shopify store from the dashboard. It adds a chat window on every storefront page and lets the assistant search and suggest your products. Order lookups on Shopify are coming soon.
 
 ## What can the assistant do in a Shopify store?
-It suggests your products with picture, price and link by itself, and it can look up order status once you turn that on under Tools in the dashboard. Both are read-only: the assistant cannot change orders.
+It answers from your knowledge base and suggests your products with picture, price and link by itself. It cannot look up orders on Shopify yet: that is coming soon, and until then order questions can go to your team. The assistant cannot change orders.
 
 ## How do I set up the Shopify chat?
 Connect the store from Integrations → Shopify. How the chat window looks is set under Integrations → Chat widget.

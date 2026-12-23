@@ -215,22 +215,22 @@ export const PAGES: Record<OverviewId, ChannelPage> = {
   },
 
   shopify: {
-    blurb: 'A chat on your storefront that can look up orders and products.',
-    summary: 'A chat on your Shopify storefront that answers shoppers, looks up their orders and your products, and brings in your team when a person should help.',
+    blurb: 'A chat on your storefront that answers shoppers and suggests your products.',
+    summary: 'A chat on your Shopify storefront that answers shoppers, suggests your products, and brings in your team when a person should help.',
     capabilities: [
       'A chat on every page of your storefront, styled to match your theme.',
-      'Suggests your products with picture, price and link, and looks up order status once you turn that on.',
+      'Suggests your products with picture, price and link.',
       'Keeps guests anonymous, and recognises customers who are signed in to your store.',
-      'Hands over to your team with the order and the conversation attached.',
+      'Hands over to your team with the conversation attached.',
     ],
     recognisedBy: 'Their Shopify customer account when signed in; guests stay anonymous.',
     teamRepliesFrom: 'Tickets in the Truplexy dashboard. The reply appears in the storefront chat.',
     setup: 'One click in the dashboard: approve the Truplexy app on your store, then turn on the chat in your theme. No code.',
     faq: [
       ['How do I add an AI chatbot to my Shopify store?', 'Approve the Truplexy app on your store from Integrations in the dashboard, then turn on the chat in your theme. No code is needed.'],
-      ['Can it look up orders?', 'Yes, for signed-in customers, once you turn on order status under Tools. The order number and the email on the order have to match, so nobody can read someone else’s order.'],
+      ['Can it look up orders?', 'Not yet. Order lookups are coming soon on Shopify. Until then, the assistant can hand order questions to your team, with the conversation attached.'],
       ['Can it answer questions about products?', 'Yes. It searches your store when a shopper asks and suggests up to five products, each with its picture, price, stock and link. Shoppers can also send a photo of what they are looking for.'],
-      readOnly,
+      ['Can the assistant change or cancel an order?', 'No. When an order needs changing, it can hand the conversation to your team.'],
       ['Which plan do I need for Shopify?', 'Any of them. Shopify is included on every plan.'],
     ],
     planLabel: 'Shopify',
