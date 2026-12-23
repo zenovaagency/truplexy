@@ -59,7 +59,9 @@ export function localStore(key: string): SessionStore {
       return memory;
     },
     save(saved) {
-      memory = { ...saved, messages: saved.messages.filter((m) => !m.pending).slice(-KEEP) };
+      // Photos stay out: they are large, their links expire, and the server sends them with the history.
+      const messages = saved.messages.filter((m) => !m.pending && !(m.error && !m.content)).slice(-KEEP);
+      memory = { ...saved, messages: messages.map(({ pictures: _, ...m }) => m) };
       try {
         storage()?.setItem(key, JSON.stringify(memory));
       } catch {

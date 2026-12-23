@@ -5,7 +5,7 @@
  * Description:       Adds the Truplexy AI support chat to your site. Your chat key stays on the server.
  * Author:            Truplexy
  * Author URI:        https://truplexy.com
- * Version:           1.0.8
+ * Version:           1.0.9
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * License:           MIT
@@ -20,7 +20,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-const TRUPLEXY_CHAT_VERSION = '1.0.8';
+const TRUPLEXY_CHAT_VERSION = '1.0.9';
 const TRUPLEXY_CHAT_CDN = 'https://cdn.jsdelivr.net/npm/@truplexy/web@0/dist/truplexy.min.js';
 
 function truplexy_chat_settings(): array {
@@ -176,7 +176,11 @@ function truplexy_chat_public(array $conversation): array {
         if ($m['role'] === 'user' && strpos($m['content'], '[Context only') === 0) {
             continue;
         }
-        $messages[] = array_intersect_key($m, array_flip(['id', 'role', 'content', 'author', 'agent', 'created_at']));
+        $message = array_intersect_key($m, array_flip(['id', 'role', 'content', 'author', 'agent', 'created_at', 'products']));
+        foreach (is_array($m['attachments'] ?? null) ? $m['attachments'] : [] as $a) {
+            $message['pictures'][] = array_intersect_key($a, array_flip(['url', 'width', 'height']));
+        }
+        $messages[] = $message;
     }
     $public = ['status' => $conversation['status'] ?? 'open', 'escalated' => !empty($conversation['escalated']), 'messages' => $messages];
     if (is_array($conversation['ticket'] ?? null)) {
@@ -197,12 +201,17 @@ function truplexy_chat_error(string $code, string $request_id = '', int $retry_a
         'CHANNEL_DISABLED'   => [503, 'Chat is turned off right now.'],
         'TENANT_SUSPENDED'   => [503, 'Chat is turned off right now.'],
         'PLAN_LIMIT_REACHED' => [503, "The assistant can't reply right now. Please try again later."],
+        'PICTURE_UNREADABLE' => [422, "Sorry, I couldn't open that picture. Please try another one, or describe what you need in a message."],
+        'FEATURE_UNAVAILABLE' => [422, "Sorry, I can't look at pictures here. Please describe what you need in a message."],
         'LLM_RATE_LIMITED'   => [429, 'The assistant is busy. Please try again in a moment.'],
         'LLM_TIMEOUT'        => [504, 'The reply took too long. Please try again.'],
         'TIMEOUT'            => [504, 'The reply took too long. Please try again.'],
         'NOT_CONFIGURED'     => [500, 'Chat is not set up yet.'],
         'FORBIDDEN_ORIGIN'   => [403, 'This site may not use this chat.'],
     ];
+    if (in_array($code, ['IMAGE_TOO_LARGE', 'UNSUPPORTED_IMAGE_TYPE', 'INVALID_IMAGE', 'ATTACHMENT_NOT_FOUND', 'ATTACHMENT_NOT_UPLOADED'], true)) {
+        $code = 'PICTURE_UNREADABLE';
+    }
     if (!isset($known[$code])) {
         $code = 'UPSTREAM_ERROR';
     }
@@ -323,6 +332,51 @@ function truplexy_chat_start(WP_REST_Request $request, $raw): array {
     return [$conv, $ticket];
 }
 
+/** The visitor's photo from its base64, '' when none was sent, or null when it isn't a JPEG, PNG or WebP of a size the widget sends. */
+function truplexy_chat_photo($raw): ?string {
+    if ($raw === null || $raw === '') {
+        return '';
+    }
+    if (!is_string($raw) || strlen($raw) > 900 * KB_IN_BYTES) {
+        return null;
+    }
+    $bytes = base64_decode($raw, true); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_decode -- a picture, checked below and never run.
+    return $bytes !== false && truplexy_chat_photo_type($bytes) !== '' ? $bytes : null;
+}
+
+function truplexy_chat_photo_type(string $bytes): string {
+    if (strpos($bytes, "\xFF\xD8\xFF") === 0) {
+        return 'image/jpeg';
+    }
+    if (strpos($bytes, "\x89PNG\r\n\x1A\n") === 0) {
+        return 'image/png';
+    }
+    return substr($bytes, 0, 4) === 'RIFF' && substr($bytes, 8, 4) === 'WEBP' ? 'image/webp' : '';
+}
+
+/** Hands the photo to Truplexy's storage and returns its ID for the message. Nothing is kept on this site. */
+function truplexy_chat_upload(string $conversation, string $bytes): string {
+    $type = truplexy_chat_photo_type($bytes);
+    $upload = truplexy_chat_api('POST', "/conversations/$conversation/attachments", [
+        'filename'     => 'photo.' . ($type === 'image/jpeg' ? 'jpg' : substr($type, 6)),
+        'content_type' => $type,
+        'size'         => strlen($bytes),
+        'sha256'       => hash('sha256', $bytes),
+    ]);
+    $res = wp_remote_request((string) ($upload['url'] ?? ''), ['method' => 'PUT', 'timeout' => 20, 'headers' => (array) ($upload['headers'] ?? []), 'body' => $bytes]);
+    if (is_wp_error($res) || (int) wp_remote_retrieve_response_code($res) >= 300 || empty($upload['attachment']['id'])) {
+        throw new Truplexy_Chat_Error('UPSTREAM_ERROR');
+    }
+    return (string) $upload['attachment']['id'];
+}
+
+/** Sends the visitor's message, with their photo if there is one. */
+function truplexy_chat_send(string $conversation, string $text, string $photo, bool $existing): array {
+    return truplexy_chat_api('POST', "/conversations/$conversation/messages", ['message' => $text]
+        + ($photo !== '' ? ['attachments' => [truplexy_chat_upload($conversation, $photo)]] : [])
+        + ($existing ? ['if_ticket_closed' => 'reject'] : []));
+}
+
 function truplexy_chat_route(WP_REST_Request $request) {
     $in = $request->get_json_params();
     if (!is_array($in)) {
@@ -353,7 +407,11 @@ function truplexy_chat_route(WP_REST_Request $request) {
         switch ($action) {
             case 'message':
                 $text = trim((string) ($in['text'] ?? ''));
-                if ($text === '' || mb_strlen($text) > 4000 || strpos($text, '[Context only') === 0) {
+                $photo = truplexy_chat_photo($in['image'] ?? null);
+                if ($photo === null) {
+                    return truplexy_chat_error('PICTURE_UNREADABLE');
+                }
+                if (($text === '' && $photo === '') || mb_strlen($text) > 4000 || strpos($text, '[Context only') === 0) {
                     return truplexy_chat_error('INVALID_REQUEST');
                 }
                 $ticket = null;
@@ -361,11 +419,11 @@ function truplexy_chat_route(WP_REST_Request $request) {
                 if (!$conv) list($conv, $ticket) = truplexy_chat_start($request, $in['customer'] ?? null);
                 try {
                     // A closed ticket ends the chat: the widget starts a new one, never this one again.
-                    $r = truplexy_chat_api('POST', "/conversations/$conv/messages", ['message' => $text] + ($existing ? ['if_ticket_closed' => 'reject'] : []));
+                    $r = truplexy_chat_send($conv, $text, $photo, $existing);
                 } catch (Truplexy_Chat_Error $e) {
                     if ($e->api_code !== 'CONVERSATION_NOT_FOUND' || !truplexy_chat_verify($in['session'] ?? null)) throw $e;
                     list($conv, $ticket) = truplexy_chat_start($request, $in['customer'] ?? null);
-                    $r = truplexy_chat_api('POST', "/conversations/$conv/messages", ['message' => $text]);
+                    $r = truplexy_chat_send($conv, $text, $photo, false);
                 }
                 return [
                     'session' => truplexy_chat_sign($conv),
@@ -373,7 +431,7 @@ function truplexy_chat_route(WP_REST_Request $request) {
                     'reply'   => $r['reply'] ?? null,
                     'status'  => $r['status'] ?? 'answered',
                     'sources' => $r['sources'] ?? [],
-                ] + ($ticket ? ['ticket' => $ticket] : []);
+                ] + (!empty($r['products']) ? ['products' => $r['products']] : []) + ($ticket ? ['ticket' => $ticket] : []);
 
             case 'history':
                 if (!$conv) {
@@ -395,7 +453,9 @@ function truplexy_chat_route(WP_REST_Request $request) {
                 return [
                     'business' => ['name' => $p['business']['name'] ?? null, 'logo_url' => $p['business']['logo_url'] ?? null],
                     'bot'      => ['id' => $p['bot']['id'] ?? null, 'name' => $p['bot']['name'] ?? null, 'avatar_url' => $p['bot']['avatar_url'] ?? null],
-                ] + ($look ? ['widget' => $look] : []);
+                ] + ($look ? ['widget' => $look] : [])
+                    // The widget offers its photo button only when this is true.
+                    + (($p['attachments']['enabled'] ?? false) === true ? ['attachments' => ['enabled' => true]] : []);
 
             case 'live':
                 if (!$conv) {

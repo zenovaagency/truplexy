@@ -60,6 +60,52 @@ describe('createHandler', () => {
   const opened = (id: string, subject = 'Website chat') => (): [number, unknown] =>
     [201, { id, ticket: { id: 'tkt_1', subject, status: 'open', priority: 'normal', escalated: false } }];
 
+  it('passes on suggested products, and pictures without their IDs', async () => {
+    const products = [{ name: 'Trail shoe', price: '89.00', currency: 'EUR', in_stock: true, url: 'https://shop.test/p/1', image_url: 'https://shop.test/1.jpg' }];
+    const at = '2026-12-23T10:00:00Z';
+    const api = fakeApi({
+      'POST /conversations': opened(CONV),
+      [`POST /conversations/${CONV}/messages`]: () => [200, { message: { id: 'msg_1' }, reply: 'This one.', status: 'answered', sources: [], products }],
+      [`GET /conversations/${CONV}`]: () => [200, { id: CONV, status: 'open', escalated: false, messages: [
+        { id: 'msg_1', role: 'user', content: '', created_at: at, attachments: [{ id: 'att_1', url: 'https://r2.test/a', width: 40, height: 30, size: 9 }] },
+        { id: 'msg_2', role: 'assistant', content: 'This one.', created_at: at, products },
+      ] }],
+      'GET /profile': () => [200, { business: { name: 'Acme' }, bot: { name: 'Ava' }, attachments: { enabled: true, max_bytes: 1 } }],
+    });
+    const handler = createHandler({ ...base, fetch: api.fetch });
+    const sent = await (await handler(post({ action: 'message', text: 'trail shoes?' }))).json();
+    expect(sent.products).toEqual(products);
+    const { conversation } = await (await handler(post({ action: 'history', session: sent.session }))).json();
+    expect(conversation.messages[0].pictures).toEqual([{ url: 'https://r2.test/a', width: 40, height: 30 }]);
+    expect(JSON.stringify(conversation)).not.toContain('att_1');
+    expect(conversation.messages[1].products).toEqual(products);
+    expect((await (await handler(post({ action: 'profile' }))).json()).attachments).toEqual({ enabled: true });
+  });
+
+  it('uploads a photo and sends it with the message, or refuses it before a conversation starts', async () => {
+    const jpeg = btoa(String.fromCharCode(0xff, 0xd8, 0xff, 0xe0, 1, 2, 3));
+    const puts: number[] = [];
+    const api = fakeApi({
+      'POST /conversations': opened(CONV),
+      [`POST /conversations/${CONV}/attachments`]: () => [201, { attachment: { id: 'att_1' }, url: 'https://r2.test/put', method: 'PUT', headers: {}, expires_at: '' }],
+      [`POST /conversations/${CONV}/messages`]: reply('answered', 'A mug.'),
+    });
+    const fetch = (async (url: string, init: RequestInit) => {
+      if (String(url) !== 'https://r2.test/put') return api.fetch(url, init);
+      puts.push((await new Response(init.body as BodyInit).arrayBuffer()).byteLength);
+      return new Response('');
+    }) as unknown as typeof globalThis.fetch;
+    const handler = createHandler({ ...base, fetch });
+    const bad = await handler(post({ action: 'message', text: 'hi', image: btoa('GIF89a') }));
+    expect([bad.status, (await bad.json()).error.code]).toEqual([422, 'INVALID_IMAGE']);
+    expect(api.calls).toHaveLength(0);
+    expect((await handler(post({ action: 'message', text: '', image: jpeg }))).status).toBe(200);
+    expect(puts).toEqual([7]);
+    expect(api.calls.at(-1)!.body).toEqual({ message: '', attachments: ['att_1'] });
+    // Only a photo may be long.
+    expect((await handler(post({ action: 'history', image: 'A'.repeat(20_000) }))).status).toBe(413);
+  });
+
   it('starts a conversation on the first message and signs a session', async () => {
     const api = fakeApi({
       'POST /conversations': opened(CONV),

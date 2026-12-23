@@ -162,19 +162,22 @@ export class TruplexyClient {
     }
   }
 
-  /** Sends a visitor message. Resolves when the reply (if any) is in. */
-  async send(text: string): Promise<void> {
+  /**
+   * Sends a visitor message. Resolves when the reply (if any) is in. `photo` is a JPEG, PNG or WebP data URL (see
+   * `shrinkPhoto()`), for a bot whose profile says `attachments.enabled`; with one, `text` may be empty.
+   */
+  async send(text: string, photo?: string): Promise<void> {
     // Reading the saved chat is the first step of start(), so this continues the saved conversation.
     if (!this.started) void this.start();
     const content = text.trim().slice(0, 4000);
     // A closed conversation can't be continued: reset() starts a new one.
-    if (!content || this.state.sending || this.state.closed || Date.now() < this.state.waitUntil) return;
+    if ((!content && !photo) || this.state.sending || this.state.closed || Date.now() < this.state.waitUntil) return;
     // A new conversation needs to know who is writing. Hold the message until the visitor says.
     if (this.askDetails && !this.state.customer && !this.session) {
       this.update({ needsDetails: true });
       return;
     }
-    const local: ChatMessage = { id: `local_${++this.seq}`, role: 'user', content, createdAt: new Date().toISOString(), pending: true };
+    const local: ChatMessage = { id: `local_${++this.seq}`, role: 'user', content, createdAt: new Date().toISOString(), pending: true, ...(photo && { pictures: [{ url: photo }] }) };
     this.update({ messages: [...this.state.messages, local], offerHandoff: false, error: null });
     await this.deliver(local);
   }
@@ -286,9 +289,11 @@ export class TruplexyClient {
   private async deliver(local: ChatMessage) {
     this.update({ sending: true });
     const hadSession = Boolean(this.session);
+    const photo = local.pictures?.[0]?.url;
     try {
       const r = await this.transport.request<WireReply>('message', {
         text: local.content,
+        ...(photo && { image: photo.slice(photo.indexOf(',') + 1) }),
         session: this.session,
         ...(this.state.customer && { customer: this.state.customer }),
       });
@@ -298,7 +303,7 @@ export class TruplexyClient {
       );
       // "escalated" (a person has it) and "context" carry no reply.
       if (r.reply && r.status !== 'escalated' && r.status !== 'context') {
-        messages.push({ id: `local_${++this.seq}`, role: 'assistant', content: r.reply, createdAt: new Date().toISOString(), ...(r.sources?.length && { sources: r.sources }) });
+        messages.push({ id: `local_${++this.seq}`, role: 'assistant', content: r.reply, createdAt: new Date().toISOString(), ...(r.sources?.length && { sources: r.sources }), ...(r.products?.length && { products: r.products }) });
       }
       this.update({
         messages,
@@ -334,9 +339,15 @@ export class TruplexyClient {
         const msg: ChatMessage = { id: m.id, role: m.role, content: m.content, createdAt: m.created_at };
         if (m.author === 'agent') msg.agent = m.agent || 'Support';
         else if (m.author === 'system') msg.notice = true;
-        // History has no sources; keep the ones the reply came with.
-        const sources = m.role === 'assistant' && local.find((l) => l.role === 'assistant' && l.sources && l.content === m.content)?.sources;
+        // History has no sources; keep the ones the reply came with. A route that predates products leaves those out too.
+        const same = (key: 'sources' | 'products') => (m.role === 'assistant' ? local.find((l) => l.role === 'assistant' && l[key] && l.content === m.content)?.[key] : undefined);
+        const sources = same('sources') as ChatMessage['sources'];
         if (sources) msg.sources = sources;
+        const products = m.products ?? (same('products') as ChatMessage['products']);
+        if (products?.length) msg.products = products;
+        // The photo already on screen stays: its link changes on every sync.
+        const pictures = local.find((l) => l.id === m.id)?.pictures ?? m.pictures;
+        if (pictures?.length) msg.pictures = pictures;
         return msg;
       });
     const ids = new Set(server.map((m) => m.id));

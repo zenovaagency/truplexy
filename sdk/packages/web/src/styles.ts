@@ -22,6 +22,9 @@
  * black behind the light window and pure white behind the dark one. Lower --tx-solid only together with a stronger
  * --tx-muted.
  *
+ * Suggested products sit under the reply as a row that scrolls sideways and snaps; one alone takes the full width. The
+ * row runs to the window's edge, so a cut-off card shows there is more.
+ *
  * The accent marks what the visitor does: the launcher, their messages, the send button. Accent fills darken a little
  * toward the foot (--tx-fill), which never weakens white text, and have a lit top edge. Dark themes lift the accent
  * toward the ink wherever it is text or an outline (--tx-accent-fg), and give accent fills a faint light edge
@@ -215,6 +218,29 @@ header { display: flex; align-items: center; gap: 12px; padding: 16px 14px 12px 
 .sources { margin: 2px 0 0; padding: 0 4px; list-style: none; display: flex; flex-wrap: wrap; gap: 6px; font-size: 12px; }
 .sources a { color: var(--tx-muted); border: 1px solid var(--tx-line); border-radius: 999px; padding: 2px 9px; text-decoration: none; }
 .sources a:hover { color: var(--tx-ink); border-color: var(--tx-muted); }
+.msg.wide { max-width: 100%; width: 100%; }
+.wide > * { max-width: 86%; align-self: flex-start; }
+.wide > .products {
+  max-width: none; align-self: stretch; margin: 4px -16px 0; padding: 2px 16px 6px; list-style: none;
+  display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding: 0 16px; scrollbar-width: thin;
+}
+.products li { flex: none; width: 176px; scroll-snap-align: start; display: flex; }
+.products li:only-child { width: 100%; }
+.product {
+  width: 100%; display: flex; flex-direction: column; gap: 3px; padding: 6px 6px 12px; border-radius: 16px;
+  color: inherit; text-decoration: none; background: var(--tx-surface); box-shadow: inset 0 0 0 1px var(--tx-line);
+  transition: box-shadow 0.15s ease;
+}
+a.product:hover { box-shadow: inset 0 0 0 1.5px var(--tx-accent-fg); }
+.product img { width: 100%; height: 132px; margin-bottom: 5px; border-radius: 11px; object-fit: contain; background: #fff; }
+.product span { padding: 0 6px; font-size: 13px; line-height: 1.35; overflow-wrap: anywhere; }
+.product .p-name { font-size: 14px; font-weight: 600; }
+.product .p-name, .product .p-text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.product .p-price { font-weight: 600; }
+.product .p-stock, .product .p-text { color: var(--tx-muted); }
+.products li:only-child .p-text { -webkit-line-clamp: 4; }
+.photo-sent { display: block; max-width: 220px; max-height: 240px; border-radius: 18px; box-shadow: 0 0 0 1px var(--tx-line); }
+.pending .photo-sent { opacity: 0.65; }
 .failed { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--tx-danger); padding: 0 4px; }
 .failed button { border: 0; background: none; padding: 0; font-weight: 700; color: inherit; text-decoration: underline; }
 .in, .typing { transform-origin: 0 100%; animation: tx-pop 0.4s var(--tx-out) backwards; }
@@ -284,6 +310,13 @@ header { display: flex; align-items: center; gap: 12px; padding: 16px 14px 12px 
   background: var(--tx-bg);
   box-shadow: inset 0 0 0 1.5px var(--tx-accent-fg);
 }
+.photos .field { padding-left: 4px; }
+.photo { width: 38px; height: 38px; }
+.photo svg { width: 20px; height: 20px; }
+.preview { position: relative; width: max-content; margin: 0 0 8px 6px; }
+.preview img { display: block; width: 72px; height: 72px; object-fit: cover; border-radius: 14px; box-shadow: 0 0 0 1px var(--tx-line); }
+.unphoto, .unphoto:hover { position: absolute; top: -8px; right: -10px; width: 26px; height: 26px; background: var(--tx-ink); color: var(--tx-bg); }
+.unphoto svg { width: 12px; height: 12px; }
 .field textarea {
   flex: 1; min-width: 0; resize: none; border: 0; margin: 0; padding: 8px 0;
   min-height: 38px; max-height: 128px; line-height: 1.4;

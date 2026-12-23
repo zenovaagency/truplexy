@@ -191,6 +191,53 @@ describe('<truplexy-chat>', () => {
     }
   });
 
+  it('shows suggested products as cards, and only links and pictures that are safe', async () => {
+    const products = [
+      { name: '<b>Trail</b> shoe', description: 'Grippy sole.', price: '89.00', price_max: '99.00', currency: 'USD', in_stock: false, url: 'https://shop.test/p/1', image_url: 'https://shop.test/1.jpg' },
+      { name: 'Road shoe', price: '70', url: 'javascript:alert(1)', image_url: 'http://shop.test/2.jpg' },
+    ];
+    vi.stubGlobal('fetch', async (_url: string, init: RequestInit) => {
+      const { action } = JSON.parse(String(init.body));
+      const body = action === 'message' ? { session: 'S1', message: { id: 'msg_1' }, reply: 'Two that fit.', status: 'answered', products } : action === 'history' ? { session: null } : {};
+      return new Response(JSON.stringify(body), { headers: { 'Content-Type': 'application/json' } });
+    });
+    try {
+      const el = mount({ endpoint: '/api/truplexy', details: 'off', storageKey: 'truplexy:products-test' });
+      await el.send('running shoes?');
+      await tick();
+      const cards = [...el.shadowRoot!.querySelectorAll<HTMLElement>('.product')];
+      expect(cards.map((c) => c.tagName)).toEqual(['A', 'DIV']);
+      expect(cards[0]!.getAttribute('rel')).toBe('noopener noreferrer');
+      expect(cards[0]!.querySelector('.p-name')!.textContent).toBe('<b>Trail</b> shoe');
+      expect(cards[0]!.querySelector('.p-price')!.textContent).toMatch(/89\.00.*99\.00/);
+      expect(cards[0]!.querySelector('.p-stock')!.textContent).toBe('Out of stock');
+      expect(cards[1]!.querySelector('.p-price')!.textContent).toBe('70');
+      expect(cards[1]!.querySelector('img, .p-stock')).toBeNull();
+      // A picture that can't be loaded leaves no frame.
+      const img = cards[0]!.querySelector('img')!;
+      img.dispatchEvent(new Event('error'));
+      expect(cards[0]!.querySelector('img')).toBeNull();
+      el.remove();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('offers a photo only when the bot reads pictures', async () => {
+    let enabled = false;
+    vi.stubGlobal('fetch', async () => new Response(JSON.stringify({ business: { name: 'Acme' }, attachments: { enabled } }), { headers: { 'Content-Type': 'application/json' } }));
+    try {
+      for (enabled of [false, true]) {
+        const el = mount({ endpoint: `/api/${enabled}`, storageKey: `truplexy:photo-${enabled}` });
+        await tick(5);
+        expect(el.shadowRoot!.querySelector<HTMLElement>('.photo')!.hidden).toBe(!enabled);
+        el.remove();
+      }
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it('shows a closed conversation read-only and starts a new chat from the button', async () => {
     const key = 'truplexy:closed-test';
     const closedAt = new Date(Date.now() - 86_400_000).toISOString();

@@ -6,10 +6,11 @@ export { TruplexyClient, checkCustomer, type ClientOptions, type ClientEvents } 
 export { fetchTransport, TruplexyRequestError, DEFAULT_ENDPOINT, type FetchTransportOptions } from './transport';
 export { demoTransport } from './demo';
 export { localStore, type SessionStore, type Saved } from './store';
+export { shrinkPhoto } from './photo';
 export { renderMarkdown } from './markdown';
 export { DEFAULT_LABELS, type Labels } from './labels';
 export { describeImage, putImage, uploadImage, TruplexyUploadError, ATTACHMENT_ERROR_CODES, type ImageDetails, type UploadTarget, type PutImageOptions } from './upload';
-export type { AttachmentConfig, ChatMessage, ChatProfile, Customer, TicketRef, ChatState, ChatError, ReplyStatus, Source, Transport } from './types';
+export type { AttachmentConfig, ChatMessage, ChatProfile, Customer, TicketRef, ChatState, ChatError, Picture, Product, ReplyStatus, Source, Transport } from './types';
 
 defineTruplexyChat();
 

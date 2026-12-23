@@ -1,5 +1,6 @@
 import { signSession, verifySession } from './session';
 
+import { ATTACHMENT_ERROR_CODES, sniffImageType } from './attachments';
 import { createChatClient, TruplexyApiError, type CustomerInput, type Conversation, type Profile, type TicketInput, type WidgetLook } from './client';
 export { DEFAULT_API_BASE } from './client';
 
@@ -82,6 +83,8 @@ export class TruplexyError extends Error {
 }
 
 const MAX_BODY = 16 * 1024;
+/** A request that carries a photo, which the widget shrinks to under 800,000 characters of base64. */
+const MAX_PHOTO_BODY = 900 * 1024;
 const MAX_NAME = 120;
 const MAX_EMAIL = 254;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -102,6 +105,8 @@ const PASSED_ON: Record<string, [number, string]> = {
   CHANNEL_DISABLED: [503, 'Chat is turned off right now.'],
   TENANT_SUSPENDED: [503, 'Chat is turned off right now.'],
   PLAN_LIMIT_REACHED: [503, "The assistant can't reply right now. Please try again later."],
+  FEATURE_UNAVAILABLE: [422, "Sorry, I can't look at pictures here. Please describe what you need in a message."],
+  ...Object.fromEntries(ATTACHMENT_ERROR_CODES.map((code) => [code, [422, "Sorry, I couldn't open that picture. Please try another one, or describe what you need in a message."]])),
   LLM_RATE_LIMITED: [429, 'The assistant is busy. Please try again in a moment.'],
   LLM_TIMEOUT: [504, 'The reply took too long. Please try again.'],
   TIMEOUT: [504, 'The reply took too long. Please try again.'],
@@ -219,13 +224,14 @@ export function createHandler(options: HandlerOptions = {}): Handler {
       switch (body.action) {
         case 'message': {
           const text = typeof body.text === 'string' ? body.text.trim() : '';
-          if (!text || text.length > MAX_TEXT) throw new TruplexyError('INVALID_REQUEST', 400, `Messages must be 1–${MAX_TEXT} characters.`);
+          const photo = photoBytes(body.image);
+          if ((!text && !photo) || text.length > MAX_TEXT) throw new TruplexyError('INVALID_REQUEST', 400, `Messages must be 1–${MAX_TEXT} characters.`);
           if (text.startsWith(CONTEXT_PREFIX)) throw new TruplexyError('INVALID_REQUEST', 400, 'That message can’t be sent.');
           let id = conversationId ?? (await start());
           // A closed ticket ends the chat: the widget starts a new one, never this one again.
           // (A conversation made just now has an open ticket, or none.)
           let existing = Boolean(conversationId);
-          const ask = () => api.sendMessage(id, existing ? { text, ifTicketClosed: 'reject' } : text);
+          const ask = () => api.sendMessage(id, existing || photo ? { text, ...(photo && { images: [photo] }), ...(existing && { ifTicketClosed: 'reject' as const }) } : text);
           let result;
           try {
             result = await ask();
@@ -236,7 +242,7 @@ export function createHandler(options: HandlerOptions = {}): Handler {
             existing = false;
             result = await ask();
           }
-          return json({ session: await session(id), message: result.message, reply: result.reply, status: result.status, sources: result.sources ?? [], ...(ticket && { ticket }) });
+          return json({ session: await session(id), message: result.message, reply: result.reply, status: result.status, sources: result.sources ?? [], ...(result.products?.length && { products: result.products }), ...(ticket && { ticket }) });
         }
 
         case 'history': {
@@ -286,16 +292,33 @@ export function createHandler(options: HandlerOptions = {}): Handler {
 }
 
 async function readBody(request: Request): Promise<Record<string, unknown>> {
-  if (Number(request.headers.get('Content-Length') ?? 0) > MAX_BODY) throw new TruplexyError('BODY_TOO_LARGE', 413, 'That message is too long.');
+  const tooLong = () => new TruplexyError('BODY_TOO_LARGE', 413, 'That message is too long.');
+  if (Number(request.headers.get('Content-Length') ?? 0) > MAX_PHOTO_BODY) throw tooLong();
   const text = await request.text();
-  if (text.length > MAX_BODY) throw new TruplexyError('BODY_TOO_LARGE', 413, 'That message is too long.');
+  if (text.length > MAX_PHOTO_BODY) throw tooLong();
+  let body: any;
   try {
-    const body = JSON.parse(text);
-    if (body && typeof body === 'object' && !Array.isArray(body)) return body;
+    body = JSON.parse(text);
   } catch {
-    // fall through
+    // Refused below.
   }
-  throw new TruplexyError('INVALID_REQUEST', 400, 'Send a JSON object.');
+  if (!body || typeof body !== 'object' || Array.isArray(body)) throw new TruplexyError('INVALID_REQUEST', 400, 'Send a JSON object.');
+  // Only a message's photo may take a request past the usual size.
+  if (text.length - (body.action === 'message' && typeof body.image === 'string' ? body.image.length : 0) > MAX_BODY) throw tooLong();
+  return body;
+}
+
+/** The visitor's photo from its base64, or undefined when none was sent. Throws for anything but a JPEG, PNG or WebP. */
+function photoBytes(raw: unknown): Uint8Array | undefined {
+  if (raw === undefined || raw === null || raw === '') return undefined;
+  try {
+    const bytes = Uint8Array.from(atob(raw as string), (c) => c.charCodeAt(0));
+    if (sniffImageType(bytes)) return bytes;
+  } catch {
+    // Not base64.
+  }
+  const [status, message] = PASSED_ON.INVALID_IMAGE!;
+  throw new TruplexyError('INVALID_IMAGE', status, message);
 }
 
 function safeError(error: unknown): TruplexyError {
@@ -375,6 +398,8 @@ function publicProfile(p: Profile) {
     business: { name: p.business?.name, logo_url: p.business?.logo_url },
     bot: { id: p.bot?.id, name: p.bot?.name, avatar_url: p.bot?.avatar_url },
     ...(widget && { widget }),
+    // The widget offers its photo button only when this is true.
+    ...(p.attachments?.enabled === true && { attachments: { enabled: true } }),
   };
 }
 
@@ -407,6 +432,10 @@ function publicConversation(conv: Conversation) {
     ...(conv.ticket && { ticket: { id: conv.ticket.id, status: conv.ticket.status, ...(conv.ticket.closed_at && { closed_at: conv.ticket.closed_at }) } }),
     messages: (conv.messages ?? [])
       .filter((m) => !(m.role === 'user' && m.content.startsWith(CONTEXT_PREFIX)))
-      .map(({ id, role, content, author, agent, created_at }) => ({ id, role, content, author, agent, created_at })),
+      .map(({ id, role, content, author, agent, created_at, products, attachments }) => ({
+        id, role, content, author, agent, created_at,
+        ...(products?.length && { products }),
+        ...(attachments?.length && { pictures: attachments.map(({ url, width, height }) => ({ url, width, height })) }),
+      })),
   };
 }
