@@ -22,6 +22,7 @@ export const IMPORT_METHOD: Record<NonNullable<ProductImport['method']>, string>
   json: 'Read from the keys',
   json_ld: "Read from the page's product data",
   ai: 'Read with AI — check prices and links',
+  store: "Read from the store's own product list and pages",
 };
 
 /** The files imports read, with their size limits (the API checks them again). */

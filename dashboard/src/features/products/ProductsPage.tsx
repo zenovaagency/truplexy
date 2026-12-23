@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router';
-import { FileUp, Globe, Lock, Package, Plus, Search, Trash2, Upload } from 'lucide-react';
-import { useCreateProduct, useDeleteProduct, useImports, useProduct, useProducts, useUpdateProduct } from '@/lib/api/endpoints/products';
+import { FileUp, Globe, Lock, Package, Plus, Search, Store, Trash2, Upload } from 'lucide-react';
+import { useCreateProduct, readingStore, useDeleteProduct, useImports, useProduct, useProducts, useUpdateProduct } from '@/lib/api/endpoints/products';
 import type { Product, ProductInput, ProductStatus, PropertyDefinition } from '@/lib/api/types';
 import { formatNumber, formatRelative } from '@/lib/format';
 import { IMPORT_STATUS, PRODUCT_STATUS, formatPrice, isLink, parsePrice } from '@/lib/products';
@@ -34,7 +34,8 @@ import {
   type Column,
 } from '@/components/ui';
 import { PropertyFields, PropertyFilter, filterOf } from '@/components/domain/Properties';
-import { ImportDialog } from './ImportDialog';
+import { ImportDialog, type ImportMode } from './ImportDialog';
+import { MetaCatalogCard } from './MetaCatalogCard';
 import { ProductImage, useProductProperties } from './shared';
 
 export { ImportReviewPage } from './ImportReviewPage';
@@ -49,7 +50,7 @@ export default function ProductsPage() {
   const defs = useProductProperties();
   const list = useProducts({ q: q || undefined, status: status === 'all' ? undefined : status, properties: filterOf(filter) });
   const imports = useImports(writable);
-  const [importing, setImporting] = useState<'file' | 'url' | null>(null);
+  const [importing, setImporting] = useState<ImportMode | null>(null);
   const products = useMemo(() => list.data?.pages.flatMap((p) => p.data) ?? [], [list.data]);
   // The open product is in the address, so it can be linked to.
   const { productId } = useParams();
@@ -57,7 +58,7 @@ export default function ProductsPage() {
   const { search: query } = useLocation();
   const open = (id: string | null) => navigate({ pathname: href(id ? `products/${id}` : 'products'), search: query });
   const [adding, setAdding] = useState(false);
-  const pending = (imports.data ?? []).filter((i) => i.status === 'ready' || i.status === 'failed' || i.status === 'uploading');
+  const pending = (imports.data ?? []).filter((i) => i.status === 'ready' || i.status === 'failed' || i.status === 'uploading' || readingStore(i));
   const filtered = Boolean(q || filter || status !== 'all');
 
   const columns: Column<Product>[] = [
@@ -90,7 +91,7 @@ export default function ProductsPage() {
     <Page>
       <PageHeader
         title="Products"
-        description="The assistant can look these up once product search is on under Tools."
+        description="When a customer asks for a product, the assistant searches these and any connected store, and shows what fits with its picture, price and link."
         actions={
           writable && (
             <>
@@ -101,6 +102,9 @@ export default function ProductsPage() {
                   </Button>
                 </MenuTrigger>
                 <MenuContent>
+                  <MenuItem onSelect={() => setImporting('store')}>
+                    <Store /> From a store (Shopify, WooCommerce, any shop)
+                  </MenuItem>
                   <MenuItem onSelect={() => setImporting('file')}>
                     <FileUp /> From a file (CSV, JSON, PDF…)
                   </MenuItem>
@@ -124,7 +128,7 @@ export default function ProductsPage() {
                 <Link to={href(`products/imports/${i.id}`)} className="flex items-center gap-3 rounded-[10px] border border-line px-3 py-2.5 text-[0.8125rem] hover:bg-hover">
                   {i.source === 'url' ? <Globe className="size-4 shrink-0 text-ink-faint" /> : <FileUp className="size-4 shrink-0 text-ink-faint" />}
                   <span className="min-w-0 flex-1 truncate font-medium text-ink">{i.name}</span>
-                  {i.status === 'ready' && <span className="text-xs text-ink-faint">{formatNumber(i.item_count)} found</span>}
+                  {(i.status === 'ready' || readingStore(i)) && <span className="text-xs text-ink-faint">{formatNumber(i.item_count)} found</span>}
                   <Badge tone={IMPORT_STATUS[i.status].tone} glyph={IMPORT_STATUS[i.status].glyph}>{IMPORT_STATUS[i.status].label}</Badge>
                   <span className="whitespace-nowrap text-xs text-ink-faint">{formatRelative(i.created_at)}</span>
                 </Link>
@@ -133,6 +137,7 @@ export default function ProductsPage() {
           </ul>
         </Card>
       )}
+      <MetaCatalogCard />
       <Card flush>
         <div className="flex flex-wrap items-center gap-2 border-b border-line p-3">
           <div className="relative min-w-[200px] flex-1">
@@ -162,11 +167,11 @@ export default function ProductsPage() {
               <EmptyState
                 icon={<Package />}
                 title={filtered ? 'No products match' : 'No products yet'}
-                description={filtered ? 'Try another search or filter.' : 'Add products one by one, or import a CSV file, a document or a page of your shop.'}
+                description={filtered ? 'Try another search or filter.' : 'Import your whole shop from its address, or a file, or add products one by one.'}
                 action={
                   !filtered && writable ? (
                     <>
-                      <Button leading={<Upload />} onClick={() => setImporting('file')}>
+                      <Button leading={<Upload />} onClick={() => setImporting('store')}>
                         Import
                       </Button>
                       <Button variant="accent" leading={<Plus />} onClick={() => setAdding(true)}>

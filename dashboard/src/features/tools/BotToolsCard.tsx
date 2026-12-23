@@ -39,6 +39,13 @@ export function BotToolsCard() {
     >
       <div className="grid gap-4">
         <Switch
+          checked={b.productSuggestions !== false}
+          disabled={!canWrite}
+          onCheckedChange={(v) => patchBot({ productSuggestions: v })}
+          label="Suggest products"
+          description="When a customer asks for a product, or sends a photo of one, the assistant searches your catalog, connected stores and website, and shows what fits with its picture, price and link. No tool has to be chosen for it."
+        />
+        <Switch
           checked={Boolean(b.toolsEnabled)}
           disabled={!canWrite}
           onCheckedChange={(v) => patchBot({ toolsEnabled: v })}

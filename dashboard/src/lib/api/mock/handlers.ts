@@ -1693,13 +1693,21 @@ route('POST', '/products/imports', 'products.write', (c) => {
     if (/fail/i.test(link)) return created(readyImport(c, i, 'The page answered 404 Not Found.', undefined));
     return created(readyImport(c, i, sampleDrafts(link, definitionsOf(c, 'product')), /ai/i.test(link) ? 'ai' : 'json_ld'));
   }
-  throw invalid('Send {"source": "file", ...} or {"source": "url", ...}.');
+  if (b.source === 'store') {
+    const link = String(b.url ?? '').trim();
+    if (!/^https:\/\/[^\s/]+\.[^\s]+/.test(link)) throw invalid("Send the store's full https:// address.");
+    const i: MockImport = { ...base, source: 'url', name: link, status: 'processing', method: 'store', item_count: 2 };
+    c.db.productImports.push(i);
+    return created(/fail/i.test(link) ? readyImport(c, i, 'No products were found on this site.', 'store') : importOut(c, i));
+  }
+  throw invalid('Send {"source": "file", ...}, {"source": "url", ...} or {"source": "store", ...}.');
 });
 
 route('GET', '/products/imports/:id', 'products.read', (c) => importOut(c, importOf(c, c.params.id)));
 
 route('POST', '/products/imports/:id/process', 'products.write', (c) => {
   const i = importOf(c, c.params.id);
+  if (i.method === 'store' && ['processing', 'failed'].includes(i.status)) return readyImport(c, i, sampleDrafts(i.name, definitionsOf(c, 'product')), 'store');
   if (i.source !== 'file' || !['uploading', 'failed'].includes(i.status)) throw err(409, 'IMPORT_STATE', "The import can't do this now.");
   const text = pendingObjects.get(i.id);
   if (text === undefined) return readyImport(c, i, "The file hasn't been uploaded yet. Upload it, then try again.", undefined);
@@ -1750,6 +1758,22 @@ route('POST', '/products/imports/:id/commit', 'products.write', (c) => {
 route('DELETE', '/products/imports/:id', 'products.write', (c) => {
   const i = importOf(c, c.params.id);
   c.db.productImports = c.db.productImports.filter((x) => x !== i);
+  return noContent();
+});
+
+route('GET', '/products/meta-catalog', 'products.read', (c) => c.db.metaCatalogs?.[`${c.tenant.id}/${c.botId}`] ?? { connected: false, available: true });
+
+route('PUT', '/products/meta-catalog', 'integrations.write', (c) => {
+  const b = c.body ?? {};
+  if (!/^\d{5,25}$/.test(String(b.catalog_id ?? ''))) throw invalid('Send the catalog_id: digits only.');
+  if (String(b.access_token ?? '').length < 20) throw invalid('Send an access_token that can read the catalog.');
+  const m = { connected: true, available: true, catalog_id: String(b.catalog_id), name: 'Spring collection', product_count: 248, connected_at: nowIso() };
+  (c.db.metaCatalogs ??= {})[`${c.tenant.id}/${c.botId}`] = m;
+  return m;
+});
+
+route('DELETE', '/products/meta-catalog', 'integrations.write', (c) => {
+  delete c.db.metaCatalogs?.[`${c.tenant.id}/${c.botId}`];
   return noContent();
 });
 
@@ -3806,6 +3830,19 @@ route('POST', '/playground/run', 'playground.run', (c): PlaygroundRunResult => {
       ? `I looked at your ${pictures.length > 1 ? `${pictures.length} pictures` : 'picture'} (${seen}). ${output}`
       : `Thanks for the ${pictures.length > 1 ? 'pictures' : 'picture'} (${seen}). What would you like to know about ${pictures.length > 1 ? 'them' : 'it'}?`;
   }
+  // Products whose names share a word with the message, as the API's live search would find them.
+  const words = lower.match(/[a-z]{4,}/g) ?? [];
+  const products =
+    b.product_suggestions === false || thanks
+      ? []
+      : botProducts(c)
+          .filter((p) => p.status === 'active' && words.some((w) => p.name.toLowerCase().includes(w)))
+          .slice(0, 5)
+          .map((p) => ({ name: p.name, description: p.description, price: p.price ?? undefined, currency: p.currency, in_stock: p.stock === null ? undefined : p.stock > 0, url: p.url, image_url: p.image_url, source: 'catalog' }));
+  if (products.length) {
+    status = 'answered';
+    output = `Here's what we have: ${products.map((p) => p.name).join(', ')}.`;
+  }
   if (b.max_output_tokens < 40) output = output.split(' ').slice(0, Math.max(3, b.max_output_tokens)).join(' ') + '…';
 
   const usage = { input_tokens: 1400 + Math.floor(r() * 900) + selected.length * 220 + pictures.length * 760, output_tokens: Math.ceil(output.length / 4), total_tokens: 0, cost: 0 };
@@ -3823,6 +3860,7 @@ route('POST', '/playground/run', 'playground.run', (c): PlaygroundRunResult => {
     tool_calls,
     status,
     sources,
+    ...(products.length && { products }),
     context_tokens: selected.reduce((n, x) => n + Math.round(x.s.content.length / 4), 0),
   };
   if (b.debug) {
@@ -3834,7 +3872,7 @@ route('POST', '/playground/run', 'playground.run', (c): PlaygroundRunResult => {
 
   if (conv) {
     const user: PlaygroundMessage = { id: newId('msg'), role: 'user', content: message, ...(pictures.length && { attachments: pictures as any }), created_at: now };
-    const reply: PlaygroundMessage = { id: newId('msg'), role: 'assistant', content: output, model: model.id, usage, status, sources, tool_calls, latency_ms: latency, created_at: now };
+    const reply: PlaygroundMessage = { id: newId('msg'), role: 'assistant', content: output, model: model.id, usage, status, sources, ...(products.length && { products }), tool_calls, latency_ms: latency, created_at: now };
     if (!b.resend) conv.messages.push(user);
     conv.messages.push(reply);
     conv.updated_at = now;

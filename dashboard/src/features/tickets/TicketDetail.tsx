@@ -34,6 +34,7 @@ import { notifyInfo, notifySuccess, notifyWarning } from '@/lib/notify';
 import type { ImageRefresher } from '@/lib/images/refresh';
 import { useImageRefresher } from '@/lib/images/useImageRefresher';
 import { MessageImages } from '@/components/domain/MessageImages';
+import { ProductCards } from '@/components/domain/ProductCards';
 import { shareUrl, useScopeCtx } from '@/lib/session/scope-context';
 import { useCopy, useMediaQuery } from '@/hooks';
 import {
@@ -541,6 +542,7 @@ function AssistantBubble({ m, meta }: { m: TicketMessage; meta: boolean }) {
   return (
     <div className="flex flex-col items-end gap-1">
       <div className={cn('bubble bubble-ai', m.error && 'border-danger/40 bg-danger-soft')}>{m.content || <span className="italic text-ink-faint">No reply</span>}</div>
+      <ProductCards products={m.products} align="end" />
       {m.error && <p className="px-1 text-[0.7rem] font-medium text-danger">{m.error}</p>}
       {meta && (
         <Meta right>

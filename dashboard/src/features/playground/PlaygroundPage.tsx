@@ -18,6 +18,7 @@ import { useScopeCtx } from '@/lib/session/scope-context';
 import { Badge, Button, Card, CodeBlock, DescList, EmptyState, ErrorState, Page, PageHeader, Skeleton, Switch, Tip, useConfirm } from '@/components/ui';
 import { ReplyStatusBadge } from '@/components/domain/badges';
 import { LocalImages, MessageImages } from '@/components/domain/MessageImages';
+import { ProductCards } from '@/components/domain/ProductCards';
 import { AttachButton, PictureHint, PictureTray, usePictureInput } from '@/components/domain/PictureComposer';
 import { useBotDraft } from '@/features/llm/draft';
 import { AssistantAvatar } from '@/components/layout/Brand';
@@ -74,6 +75,8 @@ export default function PlaygroundPage() {
     // The model, temperature and passages per message are the platform's; only its admins could set them.
     rag_enabled: true,
     tools_enabled: b.toolsEnabled || undefined,
+    // Sent only when it was turned off: an older API refuses fields it doesn't know.
+    ...(b.productSuggestions === false && { product_suggestions: false }),
     tools: b.toolsEnabled ? (b.tools ?? []) : undefined,
     debug: debug || undefined,
     ...extra,
@@ -87,7 +90,7 @@ export default function PlaygroundPage() {
       if (resend) {
         if (msgs.at(-1)?.role === 'assistant') msgs = msgs.slice(0, -1);
       } else if (r.user_message) msgs.push(r.user_message);
-      if (r.reply) msgs.push({ ...r.reply, tool_calls: r.reply.tool_calls ?? r.tool_calls, sources: r.reply.sources ?? r.sources });
+      if (r.reply) msgs.push({ ...r.reply, tool_calls: r.reply.tool_calls ?? r.tool_calls, sources: r.reply.sources ?? r.sources, products: r.reply.products ?? r.products });
       return { ...base, id: r.conversation_id ?? base.id, messages: msgs };
     });
 
@@ -354,6 +357,7 @@ function Bubble({ m, last, onResend, busy, refresher }: { m: PlaygroundMessage; 
   return (
     <div className="flex flex-col items-start gap-1.5">
       <div className="bubble bubble-bot">{m.content || <span className="italic text-ink-faint">No reply: a person has the conversation.</span>}</div>
+      <ProductCards products={m.products} />
       <div className="flex flex-wrap items-center gap-1.5 px-1 text-[0.7rem] text-ink-faint">
         {m.status && <ReplyStatusBadge status={m.status} />}
         {seesTokens && m.model && <span className="">{m.model.split('/').pop()}</span>}

@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
-import { FileUp, Globe, Sparkles } from 'lucide-react';
-import { useImportFile, useImportPage, type ImportStep } from '@/lib/api/endpoints/products';
+import { FileUp, Globe, Sparkles, Store } from 'lucide-react';
+import { useImportFile, useImportPage, useImportStore, type ImportStep } from '@/lib/api/endpoints/products';
 import type { ProductImport } from '@/lib/api/types';
 import { cn } from '@/lib/cn';
 import { formatBytes } from '@/lib/format';
@@ -9,11 +9,13 @@ import { IMPORT_FILES, importFileProblem, readsWithAI } from '@/lib/products';
 import { useScopeCtx } from '@/lib/session/scope-context';
 import { Button, Callout, Dialog, Field, Input, Progress, Segmented } from '@/components/ui';
 
+export type ImportMode = 'store' | 'file' | 'url';
+
 /**
- * Starts an import from a file or a web page, then opens its review. Nothing reaches the catalog here: every import
+ * Starts an import from a whole store, a file or a web page, then opens its review. Nothing reaches the catalog here: every import
  * is reviewed first.
  */
-export function ImportDialog({ mode: initial, onClose }: { mode: 'file' | 'url'; onClose: () => void }) {
+export function ImportDialog({ mode: initial, onClose }: { mode: ImportMode; onClose: () => void }) {
   const { href } = useScopeCtx();
   const navigate = useNavigate();
   const [mode, setMode] = useState(initial);
@@ -24,9 +26,12 @@ export function ImportDialog({ mode: initial, onClose }: { mode: 'file' | 'url';
   const input = useRef<HTMLInputElement>(null);
   const importFile = useImportFile();
   const importPage = useImportPage();
-  const busy = importFile.isPending || importPage.isPending;
+  const importStore = useImportStore();
+  const busy = importFile.isPending || importPage.isPending || importStore.isPending;
   const problem = file ? importFileProblem(file) : undefined;
-  const linkOk = /^https:\/\/[^\s/]+\.[^\s]+/.test(link.trim());
+  // A store is often typed without https://.
+  const address = mode === 'store' && link.trim() && !/^https?:/i.test(link.trim()) ? `https://${link.trim()}` : link.trim();
+  const linkOk = /^https:\/\/[^\s/]+\.[^\s]+/.test(address);
 
   const review = (i: ProductImport) => {
     onClose();
@@ -36,7 +41,9 @@ export function ImportDialog({ mode: initial, onClose }: { mode: 'file' | 'url';
     if (mode === 'file' && file && !problem) {
       importFile.mutate({ file, onStep: (s, p) => setStep({ step: s, progress: p }) }, { onSuccess: review, onSettled: () => setStep(null) });
     } else if (mode === 'url' && linkOk) {
-      importPage.mutate(link.trim(), { onSuccess: review });
+      importPage.mutate(address, { onSuccess: review });
+    } else if (mode === 'store' && linkOk) {
+      importStore.mutate(address, { onSuccess: review });
     }
   };
 
@@ -53,7 +60,7 @@ export function ImportDialog({ mode: initial, onClose }: { mode: 'file' | 'url';
             Cancel
           </Button>
           <Button variant="accent" loading={busy} disabled={mode === 'file' ? !file || Boolean(problem) : !linkOk} onClick={start}>
-            {busy ? (mode === 'url' ? 'Reading the page…' : step?.step === 'uploading' ? 'Uploading…' : 'Reading…') : 'Find products'}
+            {busy ? (mode === 'store' ? 'Reading the store…' : mode === 'url' ? 'Reading the page…' : step?.step === 'uploading' ? 'Uploading…' : 'Reading…') : 'Find products'}
           </Button>
         </>
       }
@@ -65,6 +72,7 @@ export function ImportDialog({ mode: initial, onClose }: { mode: 'file' | 'url';
           value={mode}
           onChange={(v) => !busy && setMode(v)}
           options={[
+            { value: 'store', label: 'A store' },
             { value: 'file', label: 'A file' },
             { value: 'url', label: 'A web page' },
           ]}
@@ -127,6 +135,24 @@ export function ImportDialog({ mode: initial, onClose }: { mode: 'file' | 'url';
                 <span className="mono">image</span> are read too, as are Shopify and WooCommerce exports. Other columns fill properties with the same name.
               </p>
             )}
+          </>
+        ) : mode === 'store' ? (
+          <>
+            <Field label="Store address" hint="Your shop's public website. Shopify, WooCommerce and most custom shops work.">
+              <Input
+                type="url"
+                value={link}
+                autoFocus
+                maxLength={2048}
+                disabled={busy}
+                onChange={(e) => setLink(e.target.value)}
+                onKeyDown={(e) => e.key === 'Enter' && start()}
+                placeholder="shop.example.com"
+              />
+            </Field>
+            <Callout tone="neutral" icon={<Store />}>
+              Reads up to 1,000 products with their pictures, prices and links, for free. When the assistant suggests one, it checks its page again for the current price and stock.
+            </Callout>
           </>
         ) : (
           <>
