@@ -1,0 +1,58 @@
+---
+import { BookOpenCheck, Database, Lock, UserRoundCheck } from 'lucide-react';
+import { LEGAL } from '../../data/legal';
+
+/** Security & privacy: how data is handled, restating the Privacy Notice. On /about. */
+const SECURITY = [
+  {
+    Icon: Database,
+    title: 'Your data, used only to answer',
+    body: `To write a reply, only the relevant part of the conversation and the knowledge passages needed are sent to the AI model. ${LEGAL.entity} doesn’t train AI models on your content or your customers’ conversations, and doesn’t sell personal data.`,
+  },
+  {
+    Icon: Lock,
+    title: 'Encrypted and separated',
+    body: 'Every connection is encrypted (HTTPS), and access tokens for the platforms you connect are stored encrypted. Each business’s data is kept separate, with role-based access for your team.',
+  },
+  {
+    Icon: BookOpenCheck,
+    title: 'Answers you can check',
+    body: 'The assistant answers from your own knowledge and can show customers the sources. When it can’t find a reliable answer it asks, or offers a person, rather than guessing. Your team can read and correct any conversation.',
+  },
+  {
+    Icon: UserRoundCheck,
+    title: 'A person whenever it matters',
+    body: 'You decide when your team takes over. The handoff carries the full conversation and context, and the customer stays on the channel they started on.',
+  },
+];
+---
+
+<section id="trust" class="section scroll-mt-[calc(var(--section-y)*-1)] bg-ground-white" aria-labelledby="trust-title">
+  <div class="container-t">
+    <div class="grid gap-8 lg:grid-cols-[1fr_1fr] lg:items-end">
+      <div>
+        <p class="eyebrow">Security &amp; privacy</p>
+        <h2 id="trust-title" class="h2 mt-5">Built to be trusted with your customers.</h2>
+      </div>
+      <p class="lede lg:pb-2">
+        Plain answers to what happens to your data, how the AI decides what to say, and when your team steps in.
+      </p>
+    </div>
+
+    <ul class="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {SECURITY.map(({ Icon, title, body }) => (
+        <li class="flex flex-col rounded-[20px] border border-line bg-ground-cream p-6">
+          <span class="grid h-10 w-10 place-items-center rounded-xl border border-line bg-surface text-ink" aria-hidden="true">
+            <Icon size={18} strokeWidth={1.9} />
+          </span>
+          <h3 class="mt-5 text-[1.0625rem] font-semibold tracking-tight">{title}</h3>
+          <p class="mt-2 text-[0.92rem] leading-relaxed text-ink-muted">{body}</p>
+        </li>
+      ))}
+    </ul>
+
+    <p class="mt-8 text-center text-[0.9rem] text-ink-faint">
+      The details are in our <a href="/privacy" class="font-semibold text-accent hover:underline">Privacy Notice</a>, including every service provider that handles data and how long it is kept.
+    </p>
+  </div>
+</section>

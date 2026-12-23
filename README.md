@@ -102,7 +102,7 @@ with only the secret every request is refused. Set
 ## Trust content
 
 Customer logos, testimonials and the case study live in `src/data/proof.ts`, empty until there is real, approved
-content. Empty blocks don't render in production; `npm run dev` shows them as dashed PLACEHOLDER slots.
+content. No page shows them at the moment: the home page section that did was removed.
 
 ## Where things live
 

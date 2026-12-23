@@ -5,9 +5,8 @@
  * who have agreed to be named, with words they actually said or wrote. Nothing
  * here may be invented, paraphrased into a quote, or rounded up.
  *
- * While a list is empty, its block is left off the live site. In `npm run dev`
- * the empty slots show as dashed "PLACEHOLDER" boxes, so the layout can be
- * reviewed before the content exists.
+ * No page shows these at the moment: the home page section that did was
+ * removed. Its markup is in the git history (src/components/home/Trust.astro).
  */
 
 export interface CustomerLogo {
