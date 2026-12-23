@@ -22,7 +22,7 @@ Pick a plan on https://truplexy.com/pricing, or create an account at https://app
 Yes. Cancel a paid plan at any time in the dashboard or by emailing hello@truplexy.com. Cancelling stops the next renewal, and you keep the plan and its limits until the end of the period you already paid for.
 
 ## What happens to my account when a plan ends?
-Your account and data stay, but your bots stop replying until a new plan starts. Conversation history is kept for the shortest history period, which is 7 days while a business has no plan.
+Your account and data stay, but your bots stop replying until a new plan starts. Conversation history is kept for the shortest history period, which is 7 days while a business has no plan. We wait 30 days after a plan ends before older chats are deleted, so there is time to start a new plan.
 
 ## Can I stop using Truplexy and delete everything?
 Yes. You can stop using the service or ask for your business to be deleted at any time. A deleted business can be restored for 30 days. After that, its records, knowledge-base files and search vectors are permanently erased.

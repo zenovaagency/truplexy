@@ -25,4 +25,4 @@ A past test found that a new bot can drift off-topic (a store bot wrote a poem w
 - Web search is Pro and above (Pro: 1,000 searches a month), as the pricing page lists it. Since 2026-12-02 the backend matches: Starter has none.
 - Left out on purpose: the "Founding 100" offer (not launched), MCP (parked), and any customers or reviews (none yet).
 - `hello@truplexy.com` is a placeholder inbox in `src/data/site.ts`. Make sure it is monitored before the bot sends people there.
-- Retention periods (90 days / 1 year / 7 days) come from the privacy page. They were not found enforced in the backend, so treat them as stated policy.
+- Retention periods (90 days / 1 year / 7 days) come from the privacy page. The backend's daily job deletes older chats when `CHAT_RETENTION=enforce` is set.
