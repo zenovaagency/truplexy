@@ -31,6 +31,17 @@ describe('fetchTransport', () => {
 });
 
 describe('TruplexyClient', () => {
+  it('shows a reply sent as text or as the message the chat API answers', async () => {
+    for (const reply of ['Hi', { id: 'm2', role: 'assistant', content: 'Hi' }]) {
+      const { transport } = fake({ message: () => ({ session: 'S1', message: { id: 'm1' }, reply, status: 'answered' }), live: () => ({}) });
+      const client = new TruplexyClient({ transport, store: false, details: 'off' });
+      await client.start();
+      await client.send('hello');
+      expect(client.getState().messages.map((m) => m.content)).toEqual(['hello', 'Hi']);
+      client.destroy();
+    }
+  });
+
   it('waits as long as the server says after a RATE_LIMITED refusal', async () => {
     let limited = true;
     const { transport, calls } = fake({

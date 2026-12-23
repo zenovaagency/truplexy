@@ -4,7 +4,7 @@ Tags: chat, live chat, support, ai, chatbot
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.9
+Stable tag: 1.0.10
 License: MIT
 
 AI customer support that keeps one conversation going, with handoff to your team. Your chat key stays on your server.
@@ -87,6 +87,9 @@ If your site is behind Cloudflare or another proxy, every visitor may seem to co
 
 == Changelog ==
 
+= 1.0.10 =
+* Fixed: the assistant's replies did not appear in the chat window.
+
 = 1.0.9 =
 * Product suggestions: when a customer asks for a product, the reply shows cards with its picture, price, stock and description, linked to the product page. The assistant reads them from your store as it answers.
 * Customers can send a photo, such as a product they want to find, when your plan includes image input. The photo is shrunk in their browser, goes to Truplexy, and isn't kept on your site.
@@ -150,6 +153,9 @@ If your site is behind Cloudflare or another proxy, every visitor may seem to co
 * First release.
 
 == Upgrade Notice ==
+
+= 1.0.10 =
+Fixed: the assistant's replies did not appear in the chat window. Update as soon as you can.
 
 = 1.0.9 =
 Product cards in replies, and customers can send a photo to find a product.

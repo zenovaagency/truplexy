@@ -83,7 +83,7 @@ function ask(string $thread, string $text, ?array $customer = null, ?string $cha
     threads($threads);
     $r = truplexy("/conversations/$id/messages", ['message' => mb_substr($text, 0, 4000)]);
     // "escalated" (a person has it) and "context" have no reply: send nothing.
-    return ['reply' => $r['reply'], 'status' => $r['status'], 'conversationId' => $id];
+    return ['reply' => $r['reply']['content'] ?? null, 'status' => $r['status'], 'conversationId' => $id];
 }
 
 function handoff(string $conversationId): array {
@@ -290,7 +290,7 @@ try {
                 [$conv, $ticket] = start_conversation($in['customer'] ?? null);
                 $r = api('POST', "/conversations/$conv/messages", ['message' => $text]);
             }
-            echo json_encode(['session' => sign_session($conv), 'message' => $r['message'], 'reply' => $r['reply'], 'status' => $r['status'], 'sources' => $r['sources'] ?? [], 'products' => $r['products'] ?? []] + ($ticket ? ['ticket' => $ticket] : []));
+            echo json_encode(['session' => sign_session($conv), 'message' => $r['message'], 'reply' => $r['reply']['content'] ?? null, 'status' => $r['status'], 'sources' => $r['sources'] ?? [], 'products' => $r['products'] ?? []] + ($ticket ? ['ticket' => $ticket] : []));
             break;
         case 'history':
             echo json_encode($conv ? ['session' => sign_session($conv), 'conversation' => public_conversation(api('GET', "/conversations/$conv"))] : ['session' => null]);
@@ -366,7 +366,7 @@ require __DIR__ . '/truplexy.php';
 
 $conv = create_conversation(['contacts' => [['type' => 'app', 'value' => 'user-42']]]);
 $r = truplexy("/conversations/{$conv['id']}/messages", ['message' => 'Where is my order?']);
-echo $r['status'], ': ', $r['reply'], PHP_EOL;`,
+echo $r['status'], ': ', $r['reply']['content'] ?? '', PHP_EOL;`,
       deliver: `// Deliver the reply to the customer's thread on your platform.
 deliver($thread, $text, $agent);`,
     },

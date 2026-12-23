@@ -44,7 +44,7 @@ export const SETUP: Record<LiveChannelId, ChannelSetup> = {
     ],
     limits: [
       'The chat key belongs on your server. Never put it in front-end code.',
-      'Photos need widget 0.4.19 or later: one per message, no other files.',
+      'Photos need widget 0.4.20 or later: one per message, no other files.',
       'The widget sets no cookies. It keeps the session in the browser’s local storage.',
       'On WordPress you don’t need the snippet or the route: the plugin adds both.',
     ],
@@ -221,7 +221,7 @@ export const SETUP: Record<LiveChannelId, ChannelSetup> = {
     limits: [
       'Your site has to allow plugin uploads and the WordPress REST API. Some security plugins block it.',
       'The key is saved in your database. To keep it out, define `TRUPLEXY_CHAT_KEY` in `wp-config.php`.',
-      'Photos need widget 0.4.19 or later: one per message, no other files.',
+      'Photos need widget 0.4.20 or later: one per message, no other files.',
       'Order lookups need WooCommerce and one more step in the dashboard.',
     ],
   },

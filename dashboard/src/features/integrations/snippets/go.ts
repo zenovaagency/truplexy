@@ -160,10 +160,12 @@ func askWithPictures(thread, text string, attachments []string, options ...Conve
 	if len(attachments) > 0 {
 		body["attachments"] = attachments
 	}
-	var a Answer
+	var a struct {
+		Status string
+		Reply  struct{ Content string }
+	}
 	err = call("/conversations/"+id+"/messages", body, &a)
-	a.ConversationID = id
-	return a, err
+	return Answer{Reply: a.Reply.Content, Status: a.Status, ConversationID: id}, err
 }
 
 func handoff(conversationID string) error {
@@ -500,7 +502,8 @@ func widgetHandler(w http.ResponseWriter, r *http.Request) {
             if err == nil { res, err = widgetCall("POST", "/conversations/"+conv+"/messages", map[string]string{"message": text}) }
         }
         if err != nil { fail(err); return }
-		out := map[string]any{"session": signSession(conv), "message": res["message"], "reply": res["reply"], "status": res["status"], "sources": res["sources"], "products": res["products"]}
+		answer, _ := res["reply"].(map[string]any) // nil when a person has the conversation
+		out := map[string]any{"session": signSession(conv), "message": res["message"], "reply": answer["content"], "status": res["status"], "sources": res["sources"], "products": res["products"]}
 		if ticket != nil {
 			out["ticket"] = ticket
 		}
@@ -733,13 +736,14 @@ discord.ChannelMessageSend(channelID, "**"+agent+":** "+text)`,
     conversationID, err := createConversation(identify("app", "user-42"))
     if err != nil { log.Fatal(err) }
 	var r struct {
-		Status, Reply string
-		Sources       []map[string]any
+		Status  string
+		Reply   struct{ Content string }
+		Sources []map[string]any
 	}
 	if err := call("/conversations/"+conversationID+"/messages", map[string]string{"message": "Where is my order?"}, &r); err != nil {
 		log.Fatal(err)
 	}
-	fmt.Println(r.Status, r.Reply, len(r.Sources))
+	fmt.Println(r.Status, r.Reply.Content, len(r.Sources))
 }`,
       deliver: `// Deliver the reply to the customer's thread on your platform.
 sendToCustomer(thread, agent, text)`,

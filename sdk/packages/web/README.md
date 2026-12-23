@@ -53,7 +53,7 @@ React and Vue have wrappers: [`@truplexy/react`](https://www.npmjs.com/package/@
 | `storage-key` | localStorage key for the conversation | `truplexy:<endpoint>` |
 | `closed-retention-days` | Days a conversation whose ticket was closed stays in the browser, read-only, before it is forgotten | `3` |
 
-**Products and photos.** Products a reply suggests appear under it as cards with picture, price, stock and link. When the server route takes photos (`@truplexy/server` 0.4.19, the WordPress plugin 1.0.9), the message box has a photo button; visitors can also paste a picture. A photo is shrunk to a JPEG in the browser before it is sent. A site with a Content-Security-Policy has to allow `img-src https: data: blob:`.
+**Products and photos.** Products a reply suggests appear under it as cards with picture, price, stock and link. When the server route takes photos (`@truplexy/server` 0.4.20, the WordPress plugin 1.0.10), the message box has a photo button; visitors can also paste a picture. A photo is shrunk to a JPEG in the browser before it is sent. A site with a Content-Security-Policy has to allow `img-src https: data: blob:`.
 
 The `labels` property replaces any string, for translations (see `DEFAULT_LABELS`). The panel ends with a small "Powered by Truplexy" link to truplexy.com; translate it with the `poweredBy` label.
 

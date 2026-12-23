@@ -3173,7 +3173,7 @@ A key bound to a channel that is turned off or deleted gets `403 CHANNEL_DISABLE
 `{message, attachments?, if_ticket_closed?}`. `message` is 1–4000 characters, or may be empty when `attachments` is sent (image input). A message to a conversation whose ticket is closed is answered like any other, and the ticket stays closed. Send `if_ticket_closed: "reject"` to refuse it instead with `409 TICKET_CLOSED`, before anything is stored; a customer-facing widget does this so a closed chat can't be continued, and starts a new conversation instead. A conversation without a ticket is never refused. `attachments` is 1–3 distinct attachment IDs from `POST /conversations/{id}/attachments`, uploaded and not yet sent; the assistant reads them in this reply only. The reply is generated with the bot's saved configuration and has 45 seconds by default. A message that only carries a placeholder such as `[sent an attachment in Discord]`, with no `attachments`, is handled as before: the assistant asks the customer to describe it.
 
 **200** `{message, reply, status, sources, products?}`:
-- `reply` is `null` for `escalated` and `context`.
+- `reply` is the assistant's message, `{id, role, content, …}`: show its `content`. It is `null` for `escalated` and `context`.
 - `sources` are the cited documents, `[{document_id, title, section?, url?, score}]`, and are empty unless the status is `answered`.
 - `products` are the products the reply suggests, for cards under it: see [Product suggestions](#product-suggestions-2026-12-23).
 

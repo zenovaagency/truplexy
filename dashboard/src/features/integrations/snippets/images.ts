@@ -53,7 +53,7 @@ const conversation = await createConversation(null);
 const attachment = await uploadPicture(conversation.id, path);
 // 3. Send the message, naming the picture. Text may be empty, but it gives better answers.
 const r = await call("/conversations/" + conversation.id + "/messages", { message: text, attachments: [attachment] });
-console.log(r.status, r.reply);`,
+console.log(r.status, r.reply?.content);`,
   },
 
   python: {
@@ -97,7 +97,7 @@ async def main(path: str, text: str = "") -> None:
     attachment = await upload_picture(conversation["id"], path)
     # 3. Send the message, naming the picture. Text may be empty, but it gives better answers.
     r = await call(f"/conversations/{conversation['id']}/messages", {"message": text, "attachments": [attachment]})
-    print(r["status"], r["reply"])
+    print(r["status"], (r["reply"] or {}).get("content"))
 
 
 asyncio.run(main(*sys.argv[1:3]))`,
@@ -138,7 +138,7 @@ $conversation = create_conversation();
 $attachment = upload_picture($conversation['id'], $path);
 // 3. Send the message, naming the picture. Text may be empty, but it gives better answers.
 $r = truplexy("/conversations/{$conversation['id']}/messages", ['message' => $text, 'attachments' => [$attachment]]);
-echo $r['status'], ' ', $r['reply'], "\n";`,
+echo $r['status'], ' ', $r['reply']['content'] ?? '', "\n";`,
   },
 
   go: {
@@ -221,11 +221,14 @@ func main() {
 		log.Fatal(err)
 	}
 	// 3. Send the message, naming the picture. Text may be empty, but it gives better answers.
-	var r struct{ Status, Reply string }
+	var r struct {
+		Status string
+		Reply  struct{ Content string }
+	}
 	if err := call("/conversations/"+conversationID+"/messages", map[string]any{"message": text, "attachments": []string{attachment}}, &r); err != nil {
 		log.Fatal(err)
 	}
-	fmt.Println(r.Status, r.Reply)
+	fmt.Println(r.Status, r.Reply.Content)
 }`,
   },
 
@@ -273,7 +276,7 @@ public class SendPicture {
         String attachment = uploadPicture(conversationId, Path.of(args[0]));
         // 3. Send the message, naming the picture. Text may be empty, but it gives better answers.
         var r = Truplexy.call("/conversations/" + conversationId + "/messages", Map.of("message", text, "attachments", List.of(attachment)));
-        System.out.println(r.get("status").asText() + " " + r.path("reply").asText(""));
+        System.out.println(r.get("status").asText() + " " + r.path("reply").path("content").asText(""));
     }
 }`,
   },
@@ -314,7 +317,7 @@ var conversationId = (await Truplexy.CreateConversation()).GetProperty("id").Get
 var attachment = await UploadPicture(conversationId, args[0]);
 // 3. Send the message, naming the picture. Text may be empty, but it gives better answers.
 var r = await Truplexy.Call($"/conversations/{conversationId}/messages", new { message = args.Length > 1 ? args[1] : "", attachments = new[] { attachment } });
-Console.WriteLine($"{r.GetProperty("status").GetString()} {r.GetProperty("reply").GetString()}");`,
+Console.WriteLine($"{r.GetProperty("status").GetString()} {r.GetProperty("reply").GetProperty("content").GetString()}");`,
   },
 
   ruby: {
@@ -353,7 +356,7 @@ conversation = Truplexy.create_conversation
 attachment = upload_picture(conversation["id"], path)
 # 3. Send the message, naming the picture. Text may be empty, but it gives better answers.
 r = Truplexy.call("/conversations/#{conversation["id"]}/messages", { message: text.to_s, attachments: [attachment] })
-puts "#{r["status"]} #{r["reply"]}"`,
+puts "#{r["status"]} #{r.dig("reply", "content")}"`,
   },
 };
 

@@ -54,7 +54,7 @@ export async function ask(thread, text, customer, channelId, attachments = []) {
   const id = await conversationFor(thread, customer, channelId);
   const r = await call(\`/conversations/\${id}/messages\`, { message: text.slice(0, 4000), ...(attachments.length && { attachments }) });
   // "escalated" (a person has it) and "context" have no reply: send nothing.
-  return { reply: r.reply, status: r.status, conversationId: id };
+  return { reply: r.reply?.content ?? null, status: r.status, conversationId: id };
 }
 
 export const handoff = (id) => call(\`/conversations/\${id}/handoff\`);`,
