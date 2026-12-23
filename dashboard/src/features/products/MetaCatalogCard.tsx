@@ -30,28 +30,29 @@ export function MetaCatalogCard() {
     });
 
   return (
-    <Card
-      title="Meta catalog"
-      description={
-        m.connected
-          ? `${m.name || m.catalog_id}${m.product_count ? ` · ${formatNumber(m.product_count)} products` : ''}${m.connected_at ? ` · connected ${formatRelative(m.connected_at)}` : ''}. Searched live when a customer asks for a product.`
-          : 'Sell on Facebook or Instagram? Connect your catalog and the assistant searches it live. Nothing is copied here.'
-      }
-      actions={
-        writable &&
-        (m.connected ? (
-          <Button size="sm" variant="ghost" leading={<Unlink />} onClick={() => void remove()}>
-            Disconnect
-          </Button>
-        ) : (
-          <Button size="sm" leading={<Link2 />} onClick={() => setAsking(true)}>
-            Connect
-          </Button>
-        ))
-      }
-    >
+    <>
+      <Card
+        title="Meta catalog"
+        description={
+          m.connected
+            ? `${m.name || m.catalog_id}${m.product_count ? ` · ${formatNumber(m.product_count)} products` : ''}${m.connected_at ? ` · connected ${formatRelative(m.connected_at)}` : ''}. Searched live when a customer asks for a product.`
+            : 'Sell on Facebook or Instagram? Connect your catalog and the assistant searches it live. Nothing is copied here.'
+        }
+        actions={
+          writable &&
+          (m.connected ? (
+            <Button size="sm" variant="ghost" leading={<Unlink />} onClick={() => void remove()}>
+              Disconnect
+            </Button>
+          ) : (
+            <Button size="sm" leading={<Link2 />} onClick={() => setAsking(true)}>
+              Connect
+            </Button>
+          ))
+        }
+      />
       {asking && <ConnectDialog onClose={() => setAsking(false)} />}
-    </Card>
+    </>
   );
 }
 
@@ -91,7 +92,13 @@ function ConnectDialog({ onClose }: { onClose: () => void }) {
           save();
         }}
       >
-        {error && <Callout tone="danger" icon={<AlertTriangle />} title={hasCode(error, 'CONNECT_UNAVAILABLE') ? "Meta catalogs aren't set up on this server yet." : isApiError(error) ? error.message : 'The catalog could not be connected.'} />}
+        {error && (
+          <Callout
+            tone="danger"
+            icon={<AlertTriangle />}
+            title={hasCode(error, 'CONNECT_UNAVAILABLE') ? "Meta catalogs aren't set up on this server yet." : isApiError(error) ? error.message : 'The catalog could not be connected.'}
+          />
+        )}
         <Field label="Catalog ID" hint="In Meta Commerce Manager, open the catalog and copy the ID under Settings.">
           <Input value={id} autoFocus inputMode="numeric" maxLength={25} onChange={(e) => setId(e.target.value)} placeholder="1234567890123456" />
         </Field>
