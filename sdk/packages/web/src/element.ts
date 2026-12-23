@@ -20,6 +20,7 @@ const ICONS = {
   send: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>',
   photo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="4"/><circle cx="9" cy="10" r="1.6"/><path d="m4 17 5-4 3 2 4-4 5 5"/></svg>',
   restart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>',
+  link: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>',
 };
 
 /**
@@ -777,7 +778,14 @@ export class TruplexyChatElement extends Base {
         a.href = s.url!;
         a.target = '_blank';
         a.rel = 'noopener noreferrer';
-        a.textContent = s.section ? `${s.title} · ${s.section}` : s.title;
+        // The badge names the part of the page it opens; the whole path is its tooltip and accessible name.
+        const full = s.section ? `${s.title} · ${s.section}` : s.title;
+        const name = document.createElement('span');
+        name.textContent = s.section?.split(' › ').pop()?.trim() || s.title.split(' | ')[0]!.trim() || s.title;
+        a.title = full;
+        a.setAttribute('aria-label', full);
+        a.innerHTML = ICONS.link;
+        a.prepend(name);
         const li = document.createElement('li');
         li.append(a);
         list.append(li);

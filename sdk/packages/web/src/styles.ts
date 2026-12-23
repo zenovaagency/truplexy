@@ -215,9 +215,17 @@ header { display: flex; align-items: center; gap: 12px; padding: 16px 14px 12px 
 .bubble code { font-size: 0.9em; padding: 1px 5px; border-radius: 5px; background: rgb(127 127 127 / 0.15); }
 .bubble pre { margin: 0; padding: 10px; border-radius: 10px; overflow-x: auto; background: rgb(127 127 127 / 0.12); }
 .bubble pre code { padding: 0; background: none; }
-.sources { margin: 2px 0 0; padding: 0 4px; list-style: none; display: flex; flex-wrap: wrap; gap: 6px; font-size: 12px; }
-.sources a { color: var(--tx-muted); border: 1px solid var(--tx-line); border-radius: 999px; padding: 2px 9px; text-decoration: none; }
-.sources a:hover { color: var(--tx-ink); border-color: var(--tx-muted); }
+.sources { margin: 4px 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 6px; max-width: 100%; }
+.sources li { display: flex; min-width: 0; max-width: 100%; }
+.sources a {
+  display: inline-flex; align-items: center; gap: 5px; min-width: 0; height: 28px; padding: 0 9px 0 12px; border-radius: 999px;
+  font-size: 12px; font-weight: 500; line-height: 1; text-decoration: none; color: var(--tx-ink); background: var(--tx-surface);
+  box-shadow: inset 0 0 0 1px var(--tx-line); transition: box-shadow 0.15s ease;
+}
+.sources span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.5; }
+.sources svg { flex: none; width: 12px; height: 12px; color: var(--tx-muted); }
+.sources a:hover { box-shadow: inset 0 0 0 1.5px var(--tx-accent-fg); }
+.sources a:hover svg { color: inherit; }
 .msg.wide { max-width: 100%; width: 100%; }
 .wide > * { max-width: 86%; align-self: flex-start; }
 .wide > .products {

@@ -96,6 +96,22 @@
     color: #7d7a99;
   }
 
+  /* The highlight in the homepage headline ("24/7"): the aurora's blue, violet
+     and pink, deep enough to read (3.7:1 or more on the aurora). */
+  .hero-mark {
+    white-space: nowrap;
+    /* The tight tracking would cut off the last figure. */
+    padding-right: 0.07em;
+    margin-right: -0.07em;
+    background: linear-gradient(95deg, #2360e0, #7838e0 52%, #c22a7c);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  @media (forced-colors: active) {
+    .hero-mark { background: none; color: CanvasText; }
+  }
+
   /* The hero CTA: a slim black capsule, lit from above. No glow.
      - Rim: a 1px gradient border (bright top, fading, pink at the bottom).
      - Hover: calm. No label roll, no spring, no rise. */

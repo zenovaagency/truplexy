@@ -4,7 +4,7 @@ Tags: chat, live chat, support, ai, chatbot
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.10
+Stable tag: 1.0.11
 License: MIT
 
 AI customer support that keeps one conversation going, with handoff to your team. Your chat key stays on your server.
@@ -87,6 +87,9 @@ If your site is behind Cloudflare or another proxy, every visitor may seem to co
 
 == Changelog ==
 
+= 1.0.11 =
+* The pages an answer came from show as small badges with short names.
+
 = 1.0.10 =
 * Fixed: the assistant's replies did not appear in the chat window.
 
@@ -153,6 +156,9 @@ If your site is behind Cloudflare or another proxy, every visitor may seem to co
 * First release.
 
 == Upgrade Notice ==
+
+= 1.0.11 =
+Tidier source links. If you use 1.0.9 or older, this also fixes replies that did not appear.
 
 = 1.0.10 =
 Fixed: the assistant's replies did not appear in the chat window. Update as soon as you can.
