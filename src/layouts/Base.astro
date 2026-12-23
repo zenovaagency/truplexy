@@ -2,7 +2,7 @@
 import '@fontsource-variable/geist/wght.css';
 import '../styles/global.css';
 import geistLatin from '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url';
-import { SITE } from '../data/site';
+import { OG_IMAGE, OG_IMAGE_ALT, SITE } from '../data/site';
 import { LEGAL } from '../data/legal';
 import { LIVE_CHANNELS } from '../data/channels';
 import { PRICED } from '../data/pricing';
@@ -36,7 +36,7 @@ const site = Astro.site ?? new URL(SITE.url);
 // One canonical form per page: no trailing slash (matches trailingSlash: 'never').
 const path = Astro.url.pathname.replace(/\/+$/, '') || '/';
 const canonical = new URL(path, site).href;
-const ogImage = new URL('/og-card.png', site).href;
+const ogImage = new URL(OG_IMAGE, site).href;
 const siteVerification = import.meta.env.PUBLIC_GOOGLE_SITE_VERIFICATION;
 
 const robots = noindex
@@ -176,8 +176,8 @@ const jsonLd = {
     <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Truplexy: Every channel. One platform. A human-like AI assistant on every channel, and one platform for your team, beside the Bubbly chat mascot." />
-    <meta name="twitter:image:alt" content="Truplexy: Every channel. One platform. A human-like AI assistant on every channel, and one platform for your team, beside the Bubbly chat mascot." />
+    <meta property="og:image:alt" content={OG_IMAGE_ALT} />
+    <meta name="twitter:image:alt" content={OG_IMAGE_ALT} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={twitterDescription} />
