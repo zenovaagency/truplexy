@@ -125,6 +125,7 @@ const platformRoutes: RouteObject[] = [
   { path: 'users/:userId?', ...lazyRoute(pages.platform, (m) => m.PlatformUsers) },
   { path: 'customers', ...lazyRoute(pages.platform, (m) => m.PlatformCustomers) },
   { path: 'tickets', ...lazyRoute(pages.platform, (m) => m.PlatformTickets) },
+  { path: 'access', ...lazyRoute(pages.logs, (m) => m.PlatformAccess) },
   { path: 'channels', ...lazyRoute(pages.platform, (m) => m.PlatformChannels) },
   { path: 'tools', ...lazyRoute(pages.platform, (m) => m.PlatformTools) },
   { path: 'usage', ...lazyRoute(pages.platform, (m) => m.PlatformUsage) },

@@ -1,6 +1,7 @@
 import { keepPreviousData, useInfiniteQuery, useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { api, isApiError } from '@/lib/api/client';
 import type {
+  AccessPage,
   Business,
   DeletionRequest,
   LedgerEntry,
@@ -259,6 +260,15 @@ export function usePlatformCustomers(params: PlatformCustomerQuery) {
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (last) => last.next_cursor,
     placeholderData: keepPreviousData,
+  });
+}
+
+export function usePlatformAccessLog(params: { staff?: boolean; tenant?: string }) {
+  return useInfiniteQuery({
+    queryKey: qk.platform('access-log', params),
+    queryFn: ({ pageParam, signal }) => api<AccessPage>('/platform/access-log', { signal, query: { ...params, cursor: pageParam } }),
+    initialPageParam: undefined as string | undefined,
+    getNextPageParam: (last) => last.next_cursor,
   });
 }
 

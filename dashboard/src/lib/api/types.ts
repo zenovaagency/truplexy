@@ -212,6 +212,27 @@ export interface AuditEvent {
   created_at: string;
 }
 
+/** One person opening one thing that holds customers' data, in one hour. */
+export interface AccessEvent {
+  id: number;
+  /** A user ID, "service" for the admin key, or "truplexy" for staff as a business sees them. */
+  actor: string;
+  actor_email?: string;
+  /** Truplexy's own staff rather than the business's team. */
+  staff: boolean;
+  action: string;
+  target?: string;
+  created_at: string;
+  /** Only for platform admins; "_platform" is a list of every business's records. */
+  tenant_id?: string;
+  tenant_name?: string;
+}
+
+export interface AccessPage {
+  data: AccessEvent[];
+  next_cursor?: string;
+}
+
 /** An owner's request that platform admins delete the business. */
 export interface DeletionRequest {
   id: string;

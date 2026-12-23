@@ -1,4 +1,4 @@
-import { Fragment, useMemo, useState } from 'react';
+import { Fragment, useMemo, useState, type ReactNode } from 'react';
 import { ChevronRight, Download, ScrollText, Search } from 'lucide-react';
 import { useAudit, useMembers } from '@/lib/api/endpoints/business';
 import type { AuditEvent } from '@/lib/api/types';
@@ -8,7 +8,8 @@ import { downloadBlob, toCsv } from '@/lib/export';
 import { formatDateTime, formatRelative, isoDay } from '@/lib/format';
 import { useScopeCtx } from '@/lib/session/scope-context';
 import { useDebounce } from '@/hooks';
-import { Avatar, Badge, Button, Card, EmptyState, ErrorState, Input, Page, PageHeader, Select, SkeletonRows, type Tone } from '@/components/ui';
+import { Avatar, Badge, Button, Card, EmptyState, ErrorState, Input, Page, PageHeader, Segmented, Select, SkeletonRows, type Tone } from '@/components/ui';
+import { AccessLog } from './AccessLog';
 
 const CATEGORY_TONE: Record<AuditCategory, Tone> = {
   members: 'violet',
@@ -30,7 +31,35 @@ function auditCsv(rows: AuditEvent[], actorName: (e: AuditEvent) => string) {
   );
 }
 
+export { PlatformAccess } from './AccessLog';
+
+type View = 'changes' | 'access';
+
 export default function LogsPage() {
+  const [view, setView] = useState<View>('changes');
+  const picker = (
+    <Segmented<View>
+      className="w-fit"
+      label="Log"
+      value={view}
+      onChange={setView}
+      options={[
+        { value: 'changes', label: 'Changes' },
+        { value: 'access', label: 'Customer data views' },
+      ]}
+    />
+  );
+  if (view === 'changes') return <ActivityLog picker={picker} />;
+  return (
+    <Page>
+      <PageHeader title="Logs" />
+      {picker}
+      <AccessLog />
+    </Page>
+  );
+}
+
+function ActivityLog({ picker }: { picker: ReactNode }) {
   const { scope } = useScopeCtx();
   const q = useAudit();
   const members = useMembers();
@@ -86,6 +115,7 @@ export default function LogsPage() {
           </Button>
         }
       />
+      {picker}
 
       <Card flush>
         <div className="grid gap-2 border-b border-line p-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.4fr)_repeat(4,minmax(0,1fr))]">
