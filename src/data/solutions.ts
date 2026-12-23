@@ -60,7 +60,7 @@ export const SOLUTIONS: Record<SolutionId, Solution> = {
     does: [
       'Adds a chat to every page of your store: install the Truplexy app on Shopify, or the Truplexy Chat plugin on WooCommerce and WordPress.',
       'Looks up order status for signed-in customers, with the permissions you approve when you connect the store.',
-      'Searches your products for names, prices and stock, once you turn on product search under Tools.',
+      'Suggests products from your store with picture, price, stock and link, and can search from a photo a shopper sends.',
       'Answers shipping, returns and other policy questions from the articles you add to your knowledge base.',
       'Hands over to your team with the conversation attached, so nobody asks the shopper to repeat themselves.',
     ],

@@ -204,7 +204,7 @@ function public_conversation(array $conv): array {
     $messages = [];
     foreach ($conv['messages'] ?? [] as $m) {
         if ($m['role'] === 'user' && str_starts_with($m['content'], '[Context only')) continue;
-        $messages[] = array_intersect_key($m, array_flip(['id', 'role', 'content', 'author', 'agent', 'created_at']));
+        $messages[] = array_intersect_key($m, array_flip(['id', 'role', 'content', 'author', 'agent', 'products', 'created_at']));
     }
     $out = ['status' => $conv['status'], 'escalated' => $conv['escalated'], 'messages' => $messages];
     // A closed ticket: the widget shows the chat read-only.
@@ -290,7 +290,7 @@ try {
                 [$conv, $ticket] = start_conversation($in['customer'] ?? null);
                 $r = api('POST', "/conversations/$conv/messages", ['message' => $text]);
             }
-            echo json_encode(['session' => sign_session($conv), 'message' => $r['message'], 'reply' => $r['reply'], 'status' => $r['status'], 'sources' => $r['sources'] ?? []] + ($ticket ? ['ticket' => $ticket] : []));
+            echo json_encode(['session' => sign_session($conv), 'message' => $r['message'], 'reply' => $r['reply'], 'status' => $r['status'], 'sources' => $r['sources'] ?? [], 'products' => $r['products'] ?? []] + ($ticket ? ['ticket' => $ticket] : []));
             break;
         case 'history':
             echo json_encode($conv ? ['session' => sign_session($conv), 'conversation' => public_conversation(api('GET', "/conversations/$conv"))] : ['session' => null]);

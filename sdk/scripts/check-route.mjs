@@ -43,6 +43,12 @@ check('message starts a conversation', first.status === 200 && typeof first.data
 check('message passes status and sources', first.data.status === 'answered' && Array.isArray(first.data.sources) && first.data.sources.length === 2, first.text);
 check('web results pass through as sources', first.data.sources?.[1]?.kind === 'web' && first.data.sources[1].document_id === undefined, first.text);
 const session = first.data.session;
+if (mockBase) {
+  const mug = await post({ action: 'message', session, text: 'do you have a mug' });
+  check('products pass through', mug.data.products?.[0]?.name === 'Blue mug', mug.text);
+  const past = await post({ action: 'history', session });
+  check('history keeps the products', past.data.conversation?.messages?.some((m) => m.products?.[0]?.name === 'Blue mug'), past.text);
+}
 check('the first message opens a ticket', typeof first.data.ticket?.id === 'string', first.text);
 
 const named = await post({ action: 'message', session: null, text: 'hello', customer: { name: ' Ada Lovelace ', email: 'ada@example.com' } });

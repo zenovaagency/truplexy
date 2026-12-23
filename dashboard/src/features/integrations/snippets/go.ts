@@ -355,7 +355,7 @@ func publicConversation(conv map[string]any) map[string]any {
 			continue
 		}
 		keep := map[string]any{}
-		for _, k := range []string{"id", "role", "content", "author", "agent", "created_at"} {
+		for _, k := range []string{"id", "role", "content", "author", "agent", "products", "created_at"} {
 			if v, ok := m[k]; ok {
 				keep[k] = v
 			}
@@ -500,7 +500,7 @@ func widgetHandler(w http.ResponseWriter, r *http.Request) {
             if err == nil { res, err = widgetCall("POST", "/conversations/"+conv+"/messages", map[string]string{"message": text}) }
         }
         if err != nil { fail(err); return }
-		out := map[string]any{"session": signSession(conv), "message": res["message"], "reply": res["reply"], "status": res["status"], "sources": res["sources"]}
+		out := map[string]any{"session": signSession(conv), "message": res["message"], "reply": res["reply"], "status": res["status"], "sources": res["sources"], "products": res["products"]}
 		if ticket != nil {
 			out["ticket"] = ticket
 		}

@@ -170,7 +170,7 @@ export const POSTS: Post[] = [
         list: [
           'A chat on every storefront page, styled to match your store.',
           'Order status for signed-in customers, with the permissions you approve when you connect the store.',
-          'Product search for names, prices and stock.',
+          'Product suggestions with picture, price, stock and link.',
           'Handoff to your team with the conversation attached.',
         ],
       },
@@ -180,7 +180,7 @@ export const POSTS: Post[] = [
           'In the Truplexy dashboard, add your shipping and returns policies as articles under Knowledge.',
           'Open Integrations → Shopify and install the Truplexy app on your store. Approve the permissions when Shopify asks.',
           'Turn on the chat in your theme.',
-          'Under Tools, turn on order status and product search. They are off until you do.',
+          'Under Tools, turn on order status. It is off until you do. Product suggestions work by themselves.',
           'Set the chat’s title, greeting, colour, picture and position under Integrations → Chat widget. There are 8 colour presets, or you can use any custom colour.',
           'Test the assistant on the playground, then switch the channel on.',
         ],

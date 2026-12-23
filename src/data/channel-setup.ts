@@ -44,7 +44,7 @@ export const SETUP: Record<LiveChannelId, ChannelSetup> = {
     ],
     limits: [
       'The chat key belongs on your server. Never put it in front-end code.',
-      'Visitors can’t send pictures in the chat yet.',
+      'Visitors can send one photo per message, not other files.',
       'The widget sets no cookies. It keeps the session in the browser’s local storage.',
       'On WordPress you don’t need the snippet or the route: the plugin adds both.',
     ],
@@ -176,7 +176,7 @@ export const SETUP: Record<LiveChannelId, ChannelSetup> = {
     steps: [
       ['Connect your store', 'Open Integrations → Shopify, enter your store’s address and approve the Truplexy app.'],
       ['Turn on the chat', 'Open your theme editor, check that Truplexy chat is on under App embeds, and press Save.'],
-      ['Turn on the lookups', 'Under Tools, switch on order status and product search. They are off until you do.'],
+      ['Turn on order lookups', 'Under Tools, switch on order status. It is off until you do. Product suggestions work by themselves.'],
       ['Match your brand', 'Set the title, greeting, colour, picture and position under Integrations → Chat widget.'],
       ['Ask it about an order', 'Open your store, sign in and ask about an order of your own.'],
     ],
@@ -196,7 +196,7 @@ export const SETUP: Record<LiveChannelId, ChannelSetup> = {
       ['Install the plugin', 'In WordPress, open Plugins → Add New → Upload Plugin, choose `truplexy-chat.zip` and activate it.'],
       ['Paste your chat key', 'The plugin opens its settings page. It says Connected when the key works.'],
       ['Connect the store', 'In the Truplexy dashboard, connect WooCommerce. Your store asks you to approve read-only access.'],
-      ['Turn on the lookups', 'Under Tools, switch on order status and product search. They are off until you do.'],
+      ['Turn on order lookups', 'Under Tools, switch on order status. It is off until you do. Product suggestions work by themselves.'],
       ['Ask it about an order', 'Use an order number and the email it was placed with.'],
     ],
     limits: [
@@ -221,7 +221,7 @@ export const SETUP: Record<LiveChannelId, ChannelSetup> = {
     limits: [
       'Your site has to allow plugin uploads and the WordPress REST API. Some security plugins block it.',
       'The key is saved in your database. To keep it out, define `TRUPLEXY_CHAT_KEY` in `wp-config.php`.',
-      'Visitors can’t send pictures in the chat yet.',
+      'Visitors can send one photo per message, not other files.',
       'Order lookups need WooCommerce and one more step in the dashboard.',
     ],
   },

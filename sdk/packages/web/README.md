@@ -1,6 +1,6 @@
 # @truplexy/web
 
-The Truplexy chat widget as one custom element, `<truplexy-chat>`, for any website or framework. It has no dependencies, renders in a Shadow DOM and weighs about 19 KB gzipped. The package also includes `TruplexyClient`, the same chat without any UI.
+The Truplexy chat widget as one custom element, `<truplexy-chat>`, for any website or framework. It has no dependencies, renders in a Shadow DOM and weighs about 24 KB gzipped. The package also includes `TruplexyClient`, the same chat without any UI.
 
 The widget talks to a route on **your** server, which holds the chat key. Add that route first with [`@truplexy/server`](https://www.npmjs.com/package/@truplexy/server) (or see the [protocol](https://truplexy.com/docs/web-sdk#protocol)).
 
@@ -53,6 +53,8 @@ React and Vue have wrappers: [`@truplexy/react`](https://www.npmjs.com/package/@
 | `storage-key` | localStorage key for the conversation | `truplexy:<endpoint>` |
 | `closed-retention-days` | Days a conversation whose ticket was closed stays in the browser, read-only, before it is forgotten | `3` |
 
+**Products and photos.** Products a reply suggests appear under it as cards with picture, price, stock and link. When the server route takes photos (`@truplexy/server` 0.4.19, the WordPress plugin 1.0.9), the message box has a photo button; visitors can also paste a picture. A photo is shrunk to a JPEG in the browser before it is sent. A site with a Content-Security-Policy has to allow `img-src https: data: blob:`.
+
 The `labels` property replaces any string, for translations (see `DEFAULT_LABELS`). The panel ends with a small "Powered by Truplexy" link to truplexy.com; translate it with the `poweredBy` label.
 
 **Styling.** CSS variables on the element:
@@ -80,13 +82,14 @@ These events bubble to `document`:
 ## Headless
 
 ```js
-import { TruplexyClient } from "@truplexy/web";
+import { TruplexyClient, shrinkPhoto } from "@truplexy/web";
 
 const chat = new TruplexyClient({ endpoint: "/api/truplexy" });
 chat.subscribe((state) => render(state)); // customer, needsDetails, profile, ticket, closed, messages, sending, offerHandoff, handoff, escalated, unread, error
 await chat.start();
 if (chat.setCustomer("Ann", "ann@example.com")) {
   await chat.send("Where is my order?");
+  // With a photo (a File from an input): await chat.send("Do you have this?", await shrinkPhoto(file));
 }
 await chat.handoff();      // "Talk to a person"
 // When state.closed is true the team closed the ticket: show the messages read-only,

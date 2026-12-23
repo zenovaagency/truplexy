@@ -256,7 +256,7 @@ export const SCENARIOS: Record<OverviewId, Scenario[]> = {
       ],
       behind: [
         { at: 0, title: 'Reads the Direct message', text: 'It arrives through your professional account and the Page it is linked to.' },
-        { at: 1, title: 'Searches your product catalog', text: 'Price and stock come from the products you imported.' },
+        { at: 1, title: 'Searches your product catalog', text: 'Price and stock come from your catalog or connected store.' },
         { at: 3, title: 'Answers from your knowledge base', text: 'The sizing guide has the rest.' },
       ],
     },

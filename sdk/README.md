@@ -66,7 +66,7 @@ npm run playground   # http://localhost:4300: the CDN widget + the real route ag
 TRUPLEXY_CHAT_KEY=tpx_… npm run playground   # the same, against the real API
 ```
 
-**Picture examples (image input, planned).** `IMAGES=1 node playground/mock-api.mjs` serves the mock with image input on (`IMAGES=plan` or `IMAGES=no_vision` for the two ways it can be off; without it the mock behaves like today's API). `npm run build && npm run check:examples` runs `examples/send-picture.mjs` and the browser-widget example against it. The integration guide's "Sending pictures" scripts for Node, Python, PHP, Go, Java, C# and Ruby are extracted next to each language's helper by the command below, and run the same way (Node, Python, Go and Java were run against the mock; `test/images.test.ts` runs the Node one).
+**Picture examples (image input).** `IMAGES=1 node playground/mock-api.mjs` serves the mock with image input on (`IMAGES=plan` or `IMAGES=no_vision` for the two ways it can be off; without it the mock behaves like an API with image input off). `npm run build && npm run check:examples` runs `examples/send-picture.mjs` and the browser-widget example against it. The integration guide's "Sending pictures" scripts for Node, Python, PHP, Go, Java, C# and Ruby are extracted next to each language's helper by the command below, and run the same way (Node, Python, Go and Java were run against the mock; `test/images.test.ts` runs the Node one).
 
 **Testing a route in any language.**
 

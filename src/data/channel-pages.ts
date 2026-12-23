@@ -219,7 +219,7 @@ export const PAGES: Record<OverviewId, ChannelPage> = {
     summary: 'A chat on your Shopify storefront that answers shoppers, looks up their orders and your products, and brings in your team when a person should help.',
     capabilities: [
       'A chat on every page of your storefront, styled to match your theme.',
-      'Looks up order status and searches your products, once you turn the two lookups on.',
+      'Suggests your products with picture, price and link, and looks up order status once you turn that on.',
       'Keeps guests anonymous, and recognises customers who are signed in to your store.',
       'Hands over to your team with the order and the conversation attached.',
     ],
@@ -229,7 +229,7 @@ export const PAGES: Record<OverviewId, ChannelPage> = {
     faq: [
       ['How do I add an AI chatbot to my Shopify store?', 'Approve the Truplexy app on your store from Integrations in the dashboard, then turn on the chat in your theme. No code is needed.'],
       ['Can it look up orders?', 'Yes, for signed-in customers, once you turn on order status under Tools. The order number and the email on the order have to match, so nobody can read someone else’s order.'],
-      ['Can it answer questions about products?', 'Yes. Turn on product search under Tools and it can look up names, prices and stock.'],
+      ['Can it answer questions about products?', 'Yes. It searches your store when a shopper asks and suggests up to five products, each with its picture, price, stock and link. Shoppers can also send a photo of what they are looking for.'],
       readOnly,
       ['Which plan do I need for Shopify?', 'Any of them. Shopify is included on every plan.'],
     ],

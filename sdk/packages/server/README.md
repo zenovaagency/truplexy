@@ -20,9 +20,11 @@ const result = await chat.sendMessage(conversation.id, "Hello");
 
 The [customer chat API guide](https://github.com/zenovaagency/truplexy/blob/main/sdk/CHAT_API.md) documents every method, input and response type, errors, lifecycle controls, contact normalization, webhook delivery and realtime. `chatKey`, `apiBase` and `fetch` configure the client. `TruplexyApiError` preserves the HTTP status, code, request ID and additional error fields for server handling.
 
-## Pictures (coming soon)
+## Products and pictures
 
-Image input isn't served by the API yet; `getAttachmentConfig()` returns `{ enabled: false }` until it is, and plain-text `sendMessage(id, text)` is unchanged. When it is live:
+`sendMessage` answers `products` when the reply suggests some: up to five `{ name, description?, price?, price_max?, currency?, in_stock?, url?, image_url?, sku?, source? }`, straight from the store. The handler passes them to the widget, which draws them as cards.
+
+The handler also takes the photo a visitor adds to a message, so the widget shows its photo button, when the business's plan reads pictures. Allow request bodies of 900 KB on the route. From your own code:
 
 ```ts
 const chat = createChatClient();

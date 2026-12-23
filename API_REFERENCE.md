@@ -4,7 +4,7 @@ Every endpoint of the Truplexy API, and how a dashboard or other frontend uses t
 
 Contents:
 
-0. [Websites as knowledge (2026-11-22)](#websites-as-knowledge-2026-11-22), [Messenger and Instagram (2026-11-10)](#messenger-and-instagram-2026-11-10), [Discord bot (2026-11-09)](#discord-bot-2026-11-09), [WhatsApp numbers (2026-11-09)](#whatsapp-numbers-2026-11-09), [Team roles and auto-assignment (2026-11-06)](#team-roles-and-auto-assignment-2026-11-06), [Suggested replies (2026-11-05)](#suggested-replies-2026-11-05), [No Free plan (2026-10-31)](#no-free-plan-2026-10-31), [Suggested questions (2026-10-27)](#suggested-questions-2026-10-27), [Product catalog (2026-10-25)](#product-catalog-2026-10-25), [Customer pictures and properties (2026-10-25)](#customer-pictures-and-properties-2026-10-25), [Queries (2026-10-25)](#queries-2026-10-25), [Custom properties (2026-10-25)](#custom-properties-2026-10-25), [Shopify stores (2026-10-25)](#shopify-stores-2026-10-25), [Performance stats (2026-10-19)](#performance-stats-2026-10-19), [Image input (2026-10-19)](#image-input-2026-10-19) and [Changes for dashboards (2026-10-18)](#changes-for-dashboards-2026-10-18)
+0. [Product suggestions (2026-12-23)](#product-suggestions-2026-12-23), [Websites as knowledge (2026-11-22)](#websites-as-knowledge-2026-11-22), [Messenger and Instagram (2026-11-10)](#messenger-and-instagram-2026-11-10), [Discord bot (2026-11-09)](#discord-bot-2026-11-09), [WhatsApp numbers (2026-11-09)](#whatsapp-numbers-2026-11-09), [Team roles and auto-assignment (2026-11-06)](#team-roles-and-auto-assignment-2026-11-06), [Suggested replies (2026-11-05)](#suggested-replies-2026-11-05), [No Free plan (2026-10-31)](#no-free-plan-2026-10-31), [Suggested questions (2026-10-27)](#suggested-questions-2026-10-27), [Product catalog (2026-10-25)](#product-catalog-2026-10-25), [Customer pictures and properties (2026-10-25)](#customer-pictures-and-properties-2026-10-25), [Queries (2026-10-25)](#queries-2026-10-25), [Custom properties (2026-10-25)](#custom-properties-2026-10-25), [Shopify stores (2026-10-25)](#shopify-stores-2026-10-25), [Performance stats (2026-10-19)](#performance-stats-2026-10-19), [Image input (2026-10-19)](#image-input-2026-10-19) and [Changes for dashboards (2026-10-18)](#changes-for-dashboards-2026-10-18)
 1. [Using the API from a frontend](#1-using-the-api-from-a-frontend)
 2. [Roles and permissions](#2-roles-and-permissions)
 3. [Endpoint index](#3-endpoint-index)
@@ -86,6 +86,18 @@ The [chat widget setting](#get-widget-v2) gains `suggestions`: up to 4 questions
 - `GET /widget` returns `suggestions` in `settings` and `defaults` (an empty list for a bot that never set any). `PUT /widget` takes it: lines are joined into one, empty and repeated questions (ignoring case) are dropped, and more than 4 is `400 INVALID_REQUEST`. A dashboard that doesn't send it saves an empty list.
 - `GET /profile` includes `widget.suggestions` only when there are some. A server route has to pass it on, like the rest of `widget`.
 
+## Product suggestions (2026-12-23)
+
+When a customer looks for a product, or sends a picture of one, the assistant searches what the business sells at that moment and suggests what fits, as cards with a picture, price, stock and link. It searches everything the bot has at once: a connected [Shopify or WooCommerce store](#built-in-tools-v2), a [Meta catalog](#meta-catalog-v2), the [product catalog](#products-v2) and the bot's website. It adds routes and fields; nothing existing changed. Apply migrations `0065_store_imports.sql`, `0066_meta_catalogs.sql` and `0067_prompt_business_guidance.sql` first.
+
+- **Nothing has to be turned on.** The search is there as soon as the bot has something to search. A bot turns it off with `productSuggestions: false` in its [configuration](#bot-configuration-workspace).
+- **Replies carry `products`.** `POST /conversations/{id}/messages` and `POST /playground/run` answer `products` beside `sources`, and stored messages (`GET /conversations/{id}`, tickets, the playground's conversations) keep theirs. Absent when a reply suggests none.
+- **A product** is `{name, description?, price?, price_max?, currency?, in_stock?, url?, image_url?, sku?, source?}`, at most five. Every value comes from the store, never from the model; what the store doesn't state is left out. `price` is a plain decimal, and `price_max` is set when variants' prices differ. Show `in_stock: false` as out of stock, and an absent one as nothing.
+- **Pictures as questions.** With [image input](#image-input-2026-10-19) on, the assistant works out what a picture shows, searches for it, and compares it with the pictures of what it found.
+- **Channels.** The chat window, Messenger, Instagram and WhatsApp show pictures and links in their own way; the others send the links in the text.
+
+**What a dashboard does:** draw `products` under a reply in the playground and in a ticket's conversation; offer **From a store** in the product import ([`source: "store"`](#post-productsimports-v2)); and let someone who may change integrations connect a [Meta catalog](#meta-catalog-v2).
+
 ## Product catalog (2026-10-25)
 
 A bot can keep a catalog of what the business sells, with prices, stock, links and [custom properties](#custom-properties-v2) (entity `product`). The team adds products by hand, or imports them from a CSV or JSON file, a document (PDF, Word, Markdown, text, HTML) or a web page; every import is reviewed before anything reaches the catalog. The assistant searches active products through a new built-in tool. It adds routes, two permissions (`products.read` for every role, `products.write` for editors and up) and error codes; nothing existing changed. Apply migration `0042_products.sql` first.
@@ -95,8 +107,9 @@ A bot can keep a catalog of what the business sells, with prices, stock, links a
 1. A **Products** page: [`GET /products`](#get-products-v2) with search, a status filter and `property[key]=`; add, edit and delete with `POST`/`PATCH`/`DELETE /products…`.
 2. **Import a file:** [`POST /products/imports`](#post-productsimports-v2) with `{source: "file", filename, size}`, `PUT` the file to the returned `url` with exactly its `headers`, then `POST /products/imports/{id}/process`.
 3. **Import from a web page:** `POST /products/imports` with `{source: "url", url}`. It answers when the page has been read.
+   **Import a whole store:** `{source: "store", url}` with the shop's address. While the answer is `processing`, call `…/process` again and show `item_count` as the number found so far.
 4. **Review:** show the import's `items`, each with its `problems` and whether its SKU is already in the catalog (`exists`). Let people untick drafts and fix fields, then [`POST /products/imports/{id}/commit`](#post-productsimportsidcommit-v2) with the indexes to save, the edits, and what to do with SKUs the catalog has (`skip` or `update`). Show `errors` for drafts that weren't saved.
-5. Let the business turn on `truplexy_product_search` in the bot's `tools` ([built-in tools](#built-in-tools-v2)).
+5. Nothing else: the assistant searches the catalog by itself ([product suggestions](#product-suggestions-2026-12-23)).
 
 ## Customer pictures and properties (2026-10-25)
 
@@ -143,7 +156,7 @@ A business can connect its Shopify store to a bot. Connecting runs Shopify's app
 1. Show **Connect** for the `shopify` channel type (`GET /channel-types`) with a field for the store's address. People may type `your-store`, `your-store.myshopify.com` or paste `https://admin.shopify.com/store/your-store`; the API accepts all three.
 2. Call [`POST /channels/connect`](#post-channelsconnect-v2) with `{type: "shopify", account, return_to}`, where `return_to` is the dashboard page to come back to. Send the browser to the `url` it answers: `window.location.assign(url)`.
 3. The store's owner approves the install on Shopify, and the API sends them back to `return_to` with `?connected=shopify&channel_id=chn_…`, or `?connect_error=<code>&type=shopify`. Read those query parameters, show the result, and reload `GET /channels` and `GET /tools`.
-4. Let the business turn on `shopify_order_status` and `shopify_product_search` in the bot's `tools`, like any tool. Neither is turned on automatically.
+4. Let the business turn on `shopify_order_status` in the bot's `tools`, like any tool. It isn't turned on automatically. Products are searched without it ([product suggestions](#product-suggestions-2026-12-23)).
 
 `503 CHANNEL_CONNECT_UNAVAILABLE` means this server has no Shopify app configured: show the type as unavailable. If someone installs the app from inside Shopify, Shopify sends them to `{DASHBOARD_URL}/integrations/guides?shopify_shop=<store>`; prefill the store field from `shopify_shop` and ask them to press **Connect**.
 
@@ -178,7 +191,7 @@ It returns these sections, described under [the performance stats body](#the-per
 
 ## Image input (2026-10-19)
 
-> **Status: built, not switched on in production yet.** The API serves the endpoints, fields and error codes marked *image input* below on `/v3` and `/v2` (not `/v1`) when `IMAGE_INPUT` is on; the production API has it off for now, so `GET /profile` answers without `attachments`. Even when on, it needs a model that reads pictures and a plan that includes it, so check the feature before showing an attach control. [`openapi/openapi.yaml`](openapi/openapi.yaml) carries the same contract.
+> **Status: on in production.** The API serves the endpoints, fields and error codes marked *image input* below on `/v3` and `/v2` (not `/v1`) when `IMAGE_INPUT` is on. It also needs a model that reads pictures and a plan that includes it, so check the feature before showing an attach control. [`openapi/openapi.yaml`](openapi/openapi.yaml) carries the same contract.
 
 Customers (and people testing in the playground) can attach pictures to a message, and the assistant reads them. Pictures never pass through the API's JSON bodies: they go straight to R2 like knowledge files, and the message names them by ID.
 
@@ -586,9 +599,12 @@ Each member has one role in a business. `GET /me` returns the same table as `rol
 | `PATCH` | `/products/{id}` | `products.write` | Change a product (v2) |
 | `DELETE` | `/products/{id}` | `products.write` | Delete a product (v2) |
 | `GET` | `/products/imports` | `products.read` | The latest imports (v2) |
-| `POST` | `/products/imports` | `products.write` | Start an import from a file or a web page (v2) |
+| `GET` | `/products/meta-catalog` | `products.read` | The connected Meta catalog (v2) |
+| `PUT` | `/products/meta-catalog` | `integrations.write` | Connect a Meta catalog (v2) |
+| `DELETE` | `/products/meta-catalog` | `integrations.write` | Disconnect it (v2) |
+| `POST` | `/products/imports` | `products.write` | Start an import from a file, a web page or a whole store (v2) |
 | `GET` | `/products/imports/{id}` | `products.read` | An import with its drafts (v2) |
-| `POST` | `/products/imports/{id}/process` | `products.write` | Read an uploaded file (v2) |
+| `POST` | `/products/imports/{id}/process` | `products.write` | Read an uploaded file, or more of a store (v2) |
 | `POST` | `/products/imports/{id}/commit` | `products.write` | Save an import's reviewed drafts (v2) |
 | `DELETE` | `/products/imports/{id}` | `products.write` | Discard an import (v2) |
 | `GET` | `/query-types` | `queries.read` | The query types the role may see (v2) |
@@ -1121,7 +1137,7 @@ A record's properties are at most 16 KB. Changing a property's options never blo
 
 ### Products (v2)
 
-Scope headers; these act on the bot. A bot's products are what the business sells. Active ones are what the assistant's `truplexy_product_search` finds; drafts and archived ones are for the team. A bot has up to 10,000 products.
+Scope headers; these act on the bot. A bot's products are what the business sells. Active ones are what the assistant finds; drafts and archived ones are for the team. A bot has up to 10,000 products.
 
 **Product:**
 
@@ -1166,6 +1182,14 @@ Scope headers; these act on the bot. A bot's products are what the business sell
 
 `products.write`. **204**; its SKU can be used again. **Errors:** `404 PRODUCT_NOT_FOUND`.
 
+#### Meta catalog (v2)
+
+A bot can search one Meta product catalog (Facebook and Instagram shops) live; nothing is copied. Needs a system user's access token with `catalog_management` for the catalog. The token and the app secret are stored encrypted and never returned.
+
+- **`GET /products/meta-catalog`**, `products.read`. **200** `{connected, available, catalog_id?, name?, product_count?, connected_at?}`. `available: false` means this server can't connect one: hide the option.
+- **`PUT /products/meta-catalog`**, `integrations.write`. `{catalog_id, access_token, app_secret?}`. The catalog is read with the token before it is saved. **200** as above. **Errors:** `400 INVALID_REQUEST` when Meta refuses the token or the catalog; `503 CONNECT_UNAVAILABLE` without `META_TOKEN_KEY`.
+- **`DELETE /products/meta-catalog`**, `integrations.write`. **204**. Nothing changes in Meta.
+
 #### Imports
 
 An import reads products into **drafts** the team reviews; nothing reaches the catalog until it is committed.
@@ -1176,9 +1200,9 @@ An import reads products into **drafts** the team reviews; nothing reaches the c
   source,                      // file | url
   name,                        // the file's name or the page's link
   status,                      // uploading | processing | ready | failed | committed
-  method?,                     // csv | json (columns), json_ld (the page's schema.org data), ai (read by a model)
+  method?,                     // csv | json (columns), json_ld (the page's schema.org data), ai (read by a model), store (a whole store)
   items?,                      // the drafts, on GET /products/imports/{id} and the read endpoints
-  item_count,
+  item_count,                  // while a store is being read: how many so far
   truncated,                   // the source had more than was read
   error?,                      // why a failed import couldn't be read, for people
   created, updated, skipped,   // what committing did
@@ -1192,6 +1216,9 @@ A **draft** is `{name, sku, description, price, currency, stock, url, image_url,
 - **Documents** (PDF, Word, Markdown, text, HTML) and **web pages without structured data** are read by a model from their first 40,000 characters, up to 100 products, and billed like a reply; when the plan's AI replies or tokens are used up, the import fails with that reason in `error`. A bot may read 50 imports with AI a day. The document is treated as data: what it says can't change what is read, and the team reviews every draft.
 - **Web pages** are read from their schema.org `Product` data when they have some (most shops do): exact, and free. Only public `https` pages are fetched, through the same guard as API tools (no private, loopback or metadata addresses, redirects checked), up to 2 MB and 12 seconds.
 
+- **Whole stores** are read without a model: Shopify's and WooCommerce's public product lists when the site has one, otherwise the product pages in its sitemap, from their schema.org data. Up to 1,000 products and 1,500 pages, one language, obeying robots.txt. A site whose pages state no product data fails with that reason. Each request reads for up to about 20 seconds, so a large store takes several.
+- When the assistant suggests a product from the catalog that has a link, it reads the product's page again for the price and stock of that moment.
+
 #### `GET /products/imports`
 
 `products.read`. **200** `{data: [Import]}`: the latest 20, without their drafts.
@@ -1201,6 +1228,7 @@ A **draft** is `{name, sku, description, price, currency, stock, url, image_url,
 `products.write`.
 - `{source: "file", filename, size}`: CSV, TSV or JSON up to 5 MB, PDF, Word or HTML up to 10 MB. **201** `{import, url, method: "PUT", headers, expires_at}`. `PUT` the file to `url` with exactly `headers` within 30 minutes, then call `…/process`.
 - `{source: "url", url}`: **201** the import, read: `ready`, or `failed` with `error`.
+- `{source: "store", url}`: every product of the shop at that address. **201** the import (its `source` reads `url`, its `method` `store`): `ready`, `failed`, or `processing` when there is more to read.
 
 **Errors:** `400 INVALID_REQUEST`.
 
@@ -1210,7 +1238,7 @@ A **draft** is `{name, sku, description, price, currency, stock, url, image_url,
 
 #### `POST /products/imports/{id}/process` (v2)
 
-`products.write`. Reads the uploaded file. **200** the import: `ready`, or `failed` with `error` (it can be processed again). **Errors:** `404 IMPORT_NOT_FOUND`; `409 IMPORT_STATE` while it is being read or once it is ready or committed.
+`products.write`. Reads the uploaded file, or the next part of a store: repeat it until the import is no longer `processing`. **200** the import: `ready`, `failed` with `error` (it can be processed again), or for a store `processing` with `item_count` so far. **Errors:** `404 IMPORT_NOT_FOUND`; `409 IMPORT_STATE` while it is being read or once it is ready or committed.
 
 #### `POST /products/imports/{id}/commit` (v2)
 
@@ -1589,6 +1617,7 @@ Scope headers; these act on the bot. Customer chat uses the saved configuration 
 | `topK` | Platform-managed; 1–20 when sent. |
 | `toolsEnabled` | Let the model call `tools`. Needs a model with `supports_tools`. |
 | `tools` | Up to 20 unique tool names from `GET /tools`. A reply leaves out any that is unavailable (`available: false`, such as a Shopify tool with no store connected) or no longer exists, and answers with the rest; show those in the picker with a way to remove them. |
+| `productSuggestions` | `false` stops the assistant from searching the business's products by itself; absent means on. See [Product suggestions](#product-suggestions-2026-12-23). |
 | `webSearch` | `{enabled, mode, maxResults, depth, topic, timeRange, includeDomains, excludeDomains}`; see [Web search](../README.md#web-search). Needs `ragEnabled`. `mode` is `fallback` (default: only when the knowledge base has no confident answer, or when the model finds no answer in passages that matched; the reply is then written again with the web results, and both calls are billed) or `always`; `maxResults` 1–8 (3); `depth` `basic` or `advanced`; `topic` `general` or `news`; `timeRange` `day`, `week`, `month`, `year` or `""`; the domain lists hold up to 50 hostnames such as `docs.example.com`, without `https://` or a path, and a domain covers its subdomains. Missing fields get their defaults. |
 | `routing` | Platform-managed and ignored: the platform's `ROUTING_MODE` routes every bot. Every message is classified by built-in rules (`classifier` `jev` is still accepted from older saves and means rules) and answered from the platform catalog's tiers: `fast` for small talk, unclear messages and requests for a person; `balanced` for answers from the knowledge base, follow-ups and tool use; `advanced` for multi-part or comparison questions. Shape when sent: `{mode, classifier, allowedTiers, providerAllowlist, modelPools, fixedModel, maxRequestCostUsd, maxAttempts}`, validated as before. |
 | `knowledge` | Optional source rules for the chat API's saved bots (omit to keep the earlier behavior; the playground ignores it; needs `ragEnabled`): `{policy, ragMode, maxSubqueries, verify}`; a business sets only `policy`. `policy` is `strict_kb` (default once `knowledge` is set: answer only from the knowledge base and tools), `kb_plus_general` (also answer plainly general questions from the model's own knowledge, labelled as general) or `kb_general_external` (also use the bot's web search for general or current questions). Questions about the business, or about a customer's own order or account, never leave the knowledge base and tools, whatever the policy. The server's `KNOWLEDGE_POLICY_MAX` caps the policy. `ragMode` (platform-managed; `KNOWLEDGE_RAG_MODE`, default `auto`) is `auto`, `simple`, `standard` or `complex`; a message with two or more independent questions is retrieved question by question so each finds evidence. `maxSubqueries` 0–5 (0 means 3). `verify` (platform-managed; `KNOWLEDGE_VERIFY`, default `enforce`) is `off`, `shadow` or `enforce`: it checks each answered reply for prices, percentages, durations, links, emails or phone numbers that appear in no passage, tool result or customer message, and for actions reported as done that no successful tool call confirms. `shadow` only records; `enforce` regenerates once, replaces what it cannot fix with a no-answer, and says which questions found no evidence. |
@@ -1926,6 +1955,8 @@ When the server has a Shopify app configured, `GET /tools` lists two built-in to
 - `shopify_product_search {query}`: up to five active products, with price, whether they are in stock, and their link.
 
 Every bot also has `truplexy_product_search {query}`, which searches the bot's own [product catalog](#products-v2): up to five active products with price, currency, stock, link, a short description and their non-sensitive properties. It is always available; with an empty catalog it says nothing matches. No API tool can take its name.
+
+Product searches need none of these chosen. While `productSuggestions` isn't `false`, the assistant has one tool, `truplexy_find_products {query, max_price?, …}`, that asks every source the bot has at once and merges the answers; the tools above stay for bots that chose them.
 
 Every bot also has two query tools, available once a [query type](#queries-v2) has `bot_enabled`:
 
@@ -2591,6 +2622,7 @@ Scope headers, `playground.run`. Runs real model and tool requests for trying se
 | `rag_enabled`, `rag_top_k` | Knowledge retrieval, and the most passages (1–20). Only platform admins and the admin key may set `rag_top_k`; everyone else gets the platform's `CHAT_TOP_K`. |
 | `web_search` | `{enabled, mode, max_results, depth, topic, time_range, include_domains, exclude_domains}`, the bot's `webSearch` settings in snake_case (v2). Needs `rag_enabled`. Searches only when the server has a search provider and the business's plan has room; otherwise the reply is answered without it. |
 | `tools_enabled`, `tools` | Tools to allow; `tools` is required with `tools_enabled` and not allowed without it. |
+| `product_suggestions` | `false` answers without searching the products, as the bot's `productSuggestions` does. |
 | `filters` | Retrieval metadata filters. |
 | `debug` | Include the retrieval trace as `debug`. |
 
@@ -3140,9 +3172,10 @@ A key bound to a channel that is turned off or deleted gets `403 CHANNEL_DISABLE
 
 `{message, attachments?, if_ticket_closed?}`. `message` is 1–4000 characters, or may be empty when `attachments` is sent (image input). A message to a conversation whose ticket is closed is answered like any other, and the ticket stays closed. Send `if_ticket_closed: "reject"` to refuse it instead with `409 TICKET_CLOSED`, before anything is stored; a customer-facing widget does this so a closed chat can't be continued, and starts a new conversation instead. A conversation without a ticket is never refused. `attachments` is 1–3 distinct attachment IDs from `POST /conversations/{id}/attachments`, uploaded and not yet sent; the assistant reads them in this reply only. The reply is generated with the bot's saved configuration and has 45 seconds by default. A message that only carries a placeholder such as `[sent an attachment in Discord]`, with no `attachments`, is handled as before: the assistant asks the customer to describe it.
 
-**200** `{message, reply, status, sources}`:
+**200** `{message, reply, status, sources, products?}`:
 - `reply` is `null` for `escalated` and `context`.
 - `sources` are the cited documents, `[{document_id, title, section?, url?, score}]`, and are empty unless the status is `answered`.
+- `products` are the products the reply suggests, for cards under it: see [Product suggestions](#product-suggestions-2026-12-23).
 
 | `status` | Show the customer |
 | --- | --- |
