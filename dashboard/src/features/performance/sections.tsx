@@ -17,7 +17,7 @@ import {
   STAGE_HELP,
   stageLabel,
 } from '@/lib/performance';
-import { Badge, Callout, Card, DataTable, EmptyState, Segmented, Tip, type Column } from '@/components/ui';
+import { Badge, Callout, Card, DataTable, EmptyState, RollingNumber, Segmented, Tip, type Column } from '@/components/ui';
 import { RequestsChart } from '@/components/charts';
 
 type Stats = PerformanceStats;
@@ -247,7 +247,7 @@ export function ReplyTime({ s }: { s: Stats }) {
           className="flex h-5 gap-[2px] overflow-hidden rounded-full bg-surface-3"
         >
           {bar.map((b) => (
-            <div key={b.stage} title={`${stageLabel(b.stage)}: ${formatPercent(b.share, 1)}`} style={{ ...stageStyle(b.stage), flex: b.share, minWidth: 3 }} />
+            <div key={b.stage} className="transition-[flex-grow] duration-700 ease-[var(--ease-out-expo)]" title={`${stageLabel(b.stage)}: ${formatPercent(b.share, 1)}`} style={{ ...stageStyle(b.stage), flex: b.share, minWidth: 3 }} />
           ))}
         </div>
       ) : (
@@ -312,11 +312,11 @@ function Metric({ label, help, value, meter, children }: { label: string; help: 
           {label}
           <Help label={`About ${label}`}>{help}</Help>
         </dt>
-        <dd className="text-sm font-semibold tabular-nums text-ink">{value}</dd>
+        <dd className="text-sm font-semibold tabular-nums text-ink">{typeof value === 'string' ? <RollingNumber value={value} /> : value}</dd>
       </div>
       {meter != null && (
         <div className="h-1 overflow-hidden rounded-full bg-surface-3" aria-hidden>
-          <div className="h-full rounded-full bg-[var(--chart-1)]" style={{ width: `${Math.min(100, Math.max(0, meter * 100))}%` }} />
+          <div className="h-full rounded-full bg-[var(--chart-1)] transition-[width] duration-700 ease-[var(--ease-out-expo)]" style={{ width: `${Math.min(100, Math.max(0, meter * 100))}%` }} />
         </div>
       )}
       {children}

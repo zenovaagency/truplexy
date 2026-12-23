@@ -1,85 +1,109 @@
 ---
 import Button from '../ui/Button.astro';
-import Mark from '../brand/Mark.astro';
 import { SITE } from '../../data/site';
 ---
 
-<!-- One dark band with the footer below it. No card: the section is the panel.
-     Behind the copy, the mark at full size in outline: its bars sit apart
-     until the band scrolls into view, then lock together. -->
+<!-- The top half of the dark close; the footer below shares its ink ground.
+     The hero's light returns here as a horizon: it glows up from the section's
+     lower edge, and the footer is the ground it rises behind. The copy sits
+     above the bright part of the light. -->
 <section class="cta relative isolate overflow-hidden bg-ink text-white" aria-labelledby="cta-title" data-cta>
-  <Mark class="cta-mark pointer-events-none absolute -z-10" />
+  <div class="cta-aurora" aria-hidden="true">
+    <span class="haze haze-blue"></span>
+    <span class="haze haze-pink"></span>
+    <span class="haze haze-violet"></span>
+    <span class="bloom"></span>
+    <span class="horizon"></span>
+  </div>
 
-  <div class="container-t pb-[clamp(48px,6vw,88px)] pt-[clamp(72px,10vw,152px)]">
-    <div class="grid gap-12 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:items-end lg:gap-16">
-      <div>
-        <h2 id="cta-title" class="display text-balance text-[clamp(2.4rem,1.3rem+4.4vw,5rem)]">
-          Wherever they message,
-          <span class="gradient-text-on-dark block">Truplexy is there.</span>
-        </h2>
-        <p class="mt-7 max-w-[580px] text-[clamp(1.05rem,1rem+0.35vw,1.25rem)] leading-relaxed text-white/75">
-          Customer support, managed from one place: an AI assistant on every channel you connect, and your team
-          there the moment a person matters.
-        </p>
-      </div>
-
-      <div class="lg:pb-2">
-        <div class="flex flex-wrap items-center gap-3">
-          <Button href={SITE.signupUrl} variant="light">Get started</Button>
-          <Button href={SITE.demoUrl} variant="onDark" arrow={false}>Book a demo</Button>
-        </div>
-        <p class="mono mt-7 text-white/60">Every channel. One platform. Human when it matters.</p>
-      </div>
+  <div class="container-t pb-[clamp(148px,11vw,192px)] pt-[clamp(64px,6vw,96px)] text-center">
+    <h2 id="cta-title" class="display text-balance text-[clamp(2.4rem,1.5rem+3.4vw,4.5rem)]">
+      Wherever they message,
+      <span class="cta-tone block">Truplexy is there.</span>
+    </h2>
+    <p class="mx-auto mt-6 max-w-[660px] text-pretty text-[clamp(1.05rem,1rem+0.25vw,1.175rem)] leading-relaxed text-white/75">
+      Customer support, managed from one place: an AI assistant on every channel you connect, and your team
+      there the moment a person matters.
+    </p>
+    <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
+      <Button href={SITE.signupUrl} variant="light">Get started</Button>
+      <Button href={SITE.demoUrl} variant="onDark" arrow={false}>Book a demo</Button>
     </div>
   </div>
 </section>
 
 <style>
-  /* The headline's second tone on ink. */
-  .gradient-text-on-dark {
-    color: rgb(255 255 255 / 0.45);
+  /* The headline's second tone: the hero's lavender, on ink. */
+  .cta-tone { color: #b9b2e6; }
+
+  /* ---------------------------------------------------------------- *
+   * The light. Every layer is centred on the section's lower edge, which
+   * cuts it in half: the flat cut is the horizon. The styles without
+   * animation are the finished picture.
+   * ---------------------------------------------------------------- */
+  .cta-aurora {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .cta-aurora > * {
+    position: absolute;
+    top: 100%;
+    left: var(--x, 50%);
+    translate: -50% -50%;
   }
 
-  /* The outlined mark: oversized, off the right edge. */
-  .cta :global(.cta-mark) {
-    right: -6%;
-    top: 50%;
-    width: min(760px, 70vw);
-    height: auto;
-    translate: 0 -50%;
-    fill: none;
-    stroke: rgb(255 255 255 / 0.14);
-    stroke-width: 1.4;
+  .haze {
+    width: max(74vw, 560px);
+    height: clamp(280px, 23vw, 420px);
+    background: radial-gradient(closest-side, rgb(var(--c) / 0.6), rgb(var(--c) / 0.34) 32%, rgb(var(--c) / 0.12) 62%, transparent);
   }
-  .cta :global(.cta-mark .bar) {
-    vector-effect: non-scaling-stroke;
-    transform-box: fill-box;
-    transform-origin: center;
-    transition: transform 1.4s var(--ease-out-expo), stroke 1.2s var(--ease-out-expo);
-  }
-  /* Apart until the band is in view (only when JS can bring them home). */
-  :global(.js) .cta:not(.is-locked) :global(.cta-mark .bar) {
-    transform: translate(calc(var(--dx) * -70px + var(--dy) * 26px), calc(var(--dy) * -70px - var(--dx) * 26px));
-  }
-  .cta.is-locked :global(.cta-mark .bar) { stroke: rgb(255 255 255 / 0.2); }
-  .cta :global(.cta-mark .bar-1) { transition-delay: 0.12s; }
-  .cta :global(.cta-mark .bar-2) { transition-delay: 0.24s; }
+  .haze-blue { --c: 104 160 255; --x: 16%; }
+  .haze-pink { --c: 244 134 190; --x: 84%; }
+  .haze-violet { --c: 158 142 255; }
 
-  @media (prefers-reduced-motion: reduce) {
-    .cta :global(.cta-mark .bar) { transform: none !important; transition: none; }
+  .bloom {
+    width: max(64vw, 420px);
+    height: clamp(64px, 5.5vw, 104px);
+    background: radial-gradient(closest-side, rgb(255 255 255 / 0.85), rgb(236 230 255 / 0.4) 30%, rgb(214 205 246 / 0.12) 64%, transparent);
+  }
+
+  .horizon {
+    width: 100%;
+    height: 4px;
+    background: linear-gradient(90deg, transparent, rgb(160 195 255 / 0.7) 18%, #fff 42%, #fff 58%, rgb(247 180 220 / 0.7) 82%, transparent);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .haze { animation: cta-drift 16s ease-in-out infinite alternate; animation-play-state: var(--play, running); }
+    .haze-pink { animation-duration: 19s; animation-direction: alternate-reverse; }
+    .haze-violet { animation-name: cta-breathe; animation-duration: 9s; }
+    .bloom { animation: cta-breathe 7s ease-in-out infinite alternate; animation-play-state: var(--play, running); }
+  }
+  .cta[data-play='off'] { --play: paused; }
+
+  @keyframes cta-drift {
+    from { transform: translateX(-5%) scaleY(0.94); }
+    to { transform: translateX(5%) scaleY(1.08); }
+  }
+  @keyframes cta-breathe {
+    from { opacity: 0.82; transform: scale(0.96); }
+    to { opacity: 1; transform: scale(1.05); }
+  }
+
+  @media print, (forced-colors: active) {
+    .cta-aurora { display: none; }
   }
 </style>
 
 <script>
+  // The light only moves while the section is on screen.
   const cta = document.querySelector<HTMLElement>('[data-cta]');
   if (cta) {
-    new IntersectionObserver(
-      ([e], io) => {
-        if (!e.isIntersecting) return;
-        cta.classList.add('is-locked');
-        io.disconnect();
-      },
-      { threshold: 0.35 },
-    ).observe(cta);
+    new IntersectionObserver(([e]) => {
+      cta.dataset.play = e.isIntersecting ? 'on' : 'off';
+    }).observe(cta);
   }
 </script>

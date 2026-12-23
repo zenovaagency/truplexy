@@ -83,7 +83,7 @@ export default function UsagePage() {
         ) : (
           <span className="flex items-center gap-2">
             <span className="h-1.5 w-20 overflow-hidden rounded-full bg-surface-3">
-              <span className="block h-full rounded-full bg-[var(--chart-1)]" style={{ width: `${(r.requests / u.requests) * 100}%` }} />
+              <span className="block h-full rounded-full bg-[var(--chart-1)] transition-[width] duration-700 ease-[var(--ease-out-expo)]" style={{ width: `${(r.requests / u.requests) * 100}%` }} />
             </span>
             <span className="text-xs tabular-nums text-ink-muted">{formatPercent(r.requests / u.requests)}</span>
           </span>

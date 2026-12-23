@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { ArrowDownRight, ArrowUpRight, Info, Minus } from 'lucide-react';
 import { cn } from '@/lib/cn';
-import { Skeleton, Tip } from '@/components/ui';
+import { RollingNumber, Skeleton, Tip } from '@/components/ui';
 
 export interface StatDelta {
   label: string;
@@ -94,7 +94,7 @@ export function StatCard({
         <div className="mt-auto grid gap-1.5">
           <div className="flex flex-wrap items-start gap-x-1.5 gap-y-1">
             <p className={cn('text-[2rem] font-semibold leading-none tracking-[-0.035em] tabular-nums text-ink', tone === 'warn' && 'text-warn', tone === 'danger' && 'text-danger')}>
-              {value}
+              {typeof value === 'string' ? <RollingNumber value={value} /> : value}
             </p>
             {delta && <DeltaPill delta={delta} />}
           </div>
@@ -104,7 +104,7 @@ export function StatCard({
       {meter !== undefined && !loading && (
         <div className="-mt-1 h-2 w-full overflow-hidden rounded-full bg-surface">
           <div
-            className={cn('h-full rounded-full bg-[var(--chart-1)]', tone === 'warn' && 'bg-warn', tone === 'danger' && 'bg-danger')}
+            className={cn('h-full rounded-full bg-[var(--chart-1)] transition-[width] duration-700 ease-[var(--ease-out-expo)]', tone === 'warn' && 'bg-warn', tone === 'danger' && 'bg-danger')}
             style={{ width: `${Math.min(100, Math.max(1, meter * 100))}%` }}
           />
         </div>

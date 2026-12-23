@@ -36,7 +36,7 @@ import {
 } from '@/lib/format';
 import { useScopeCtx } from '@/lib/session/scope-context';
 import { useStoredState } from '@/hooks';
-import { Avatar, Button, Card, DataTable, EmptyState, ErrorState, Page, PageHeader, Segmented, Skeleton, SkeletonRows } from '@/components/ui';
+import { Avatar, Button, Card, DataTable, EmptyState, ErrorState, Page, PageHeader, RollingNumber, Segmented, Skeleton, SkeletonRows } from '@/components/ui';
 import { BarList, Legend, TrendChart, type Series } from '@/components/charts';
 import { compareStat, StatCard } from '@/components/domain/StatCard';
 import { TicketStatusBadge } from '@/components/domain/badges';
@@ -292,10 +292,10 @@ export default function OverviewPage() {
                 <li key={r.label} className="grid gap-1.5">
                   <div className="flex items-baseline justify-between gap-3">
                     <span className="text-ink-muted">{r.label}</span>
-                    <span className={cn('text-xs font-semibold tabular-nums', r.bad && r.v > 0.15 ? 'text-warn' : 'text-ink')}>{formatPercent(r.v, 1)}</span>
+                    <span className={cn('text-xs font-semibold tabular-nums', r.bad && r.v > 0.15 ? 'text-warn' : 'text-ink')}><RollingNumber value={formatPercent(r.v, 1)} /></span>
                   </div>
                   <div className="h-2 overflow-hidden rounded-full bg-surface">
-                    <div className="h-full rounded-full bg-[var(--chart-1)]" style={{ width: `${Math.max(1, r.v * 100)}%` }} />
+                    <div className="h-full rounded-full bg-[var(--chart-1)] transition-[width] duration-700 ease-[var(--ease-out-expo)]" style={{ width: `${Math.max(1, r.v * 100)}%` }} />
                   </div>
                 </li>
               ))}
@@ -377,9 +377,9 @@ function GlanceRow({
       </div>
       <div className="hidden shrink-0 items-baseline gap-2 sm:flex">
         <span className="text-xs text-ink-faint">{label}</span>
-        <span className={cn('text-[0.9375rem] font-semibold tabular-nums text-ink', tone === 'warn' && 'text-warn', tone === 'danger' && 'text-danger')}>{value}</span>
+        <span className={cn('text-[0.9375rem] font-semibold tabular-nums text-ink', tone === 'warn' && 'text-warn', tone === 'danger' && 'text-danger')}><RollingNumber value={value} /></span>
       </div>
-      <span className={cn('text-[0.9375rem] font-semibold tabular-nums text-ink sm:hidden', tone === 'warn' && 'text-warn', tone === 'danger' && 'text-danger')}>{value}</span>
+      <span className={cn('text-[0.9375rem] font-semibold tabular-nums text-ink sm:hidden', tone === 'warn' && 'text-warn', tone === 'danger' && 'text-danger')}><RollingNumber value={value} /></span>
       {to ? (
         <Link to={to} className="grid size-8 shrink-0 place-items-center rounded-full bg-surface-2 text-ink-muted transition-colors hover:bg-btn hover:text-btn-ink" aria-label={`Open ${title.toLowerCase()}`}>
           <ArrowUpRight className="size-4" />
