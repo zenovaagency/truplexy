@@ -1888,7 +1888,8 @@ export function PlatformUsage() {
       ) : (
         <>
           <Card title={group === 'day' ? 'Cost and billed per day' : `OpenRouter cost by ${group === 'tenant' ? 'business' : 'model'}`}>
-            {!q.data ? (
+            {/* Until the days arrive, the rows are still the previous grouping's, whose keys aren't dates. */}
+            {!q.data || (group === 'day' && q.data.group !== 'day') ? (
               <Skeleton className="h-[240px]" />
             ) : group === 'day' ? (
               <TrendChart
