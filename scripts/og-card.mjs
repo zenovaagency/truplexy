@@ -27,6 +27,7 @@ const candidates = [
 const browser = candidates.find((p) => existsSync(p));
 if (!browser) throw new Error('No Chrome or Edge found. Set CHROME=/path/to/browser.');
 
+// A palette keeps the file small: WhatsApp can skip a heavy preview image.
 // Headless windows can come out a few pixels short, so shoot taller and crop.
 const raw = path.join(root, 'public', '.og-card-raw.png');
 execFileSync(browser, [
@@ -41,6 +42,6 @@ execFileSync(browser, [
   pathToFileURL(html).href,
 ]);
 
-await sharp(raw).extract({ left: 0, top: 0, width: 1200, height: 630 }).png({ compressionLevel: 9 }).toFile(out);
+await sharp(raw).extract({ left: 0, top: 0, width: 1200, height: 630 }).png({ palette: true, quality: 100, dither: 1, effort: 10, compressionLevel: 9 }).toFile(out);
 await import('node:fs/promises').then((fs) => fs.rm(raw));
 console.log('Wrote public/og-card.png');

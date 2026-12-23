@@ -1,4 +1,4 @@
-import { SITE } from '../data/site';
+import { OG_IMAGE, SITE } from '../data/site';
 
 /**
  * JSON-LD nodes added to a page's shared @graph (Base.astro `schema` prop).
@@ -20,7 +20,7 @@ export function techArticle(headline: string, path: string, description: string)
     isPartOf: { '@id': `${SITE.url}/#website` },
     author: { '@id': `${SITE.url}/#org` },
     publisher: { '@id': `${SITE.url}/#org` },
-    image: new URL('/og-card.png', SITE.url).href,
+    image: new URL(OG_IMAGE, SITE.url).href,
   };
 }
 
@@ -76,6 +76,6 @@ export function blogPosting(post: { slug: string; title: string; description: st
     mainEntityOfPage: { '@id': `${url}#webpage` },
     author: { '@id': `${SITE.url}/#org` },
     publisher: { '@id': `${SITE.url}/#org` },
-    image: new URL('/og-card.png', SITE.url).href,
+    image: new URL(OG_IMAGE, SITE.url).href,
   };
 }

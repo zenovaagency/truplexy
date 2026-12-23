@@ -97,3 +97,12 @@ export const PAGES: NavLink[] = [
 export function navHref(href: string, onHome: boolean) {
   return href.startsWith('#') && !onHome ? `/${href}` : href;
 }
+
+/**
+ * The link preview image, drawn by scripts/og-card.html (`npm run og`). Social
+ * sites keep a copy per address: raise `v` when the picture changes, so they
+ * fetch the new one.
+ */
+export const OG_IMAGE = '/og-card.png?v=2';
+export const OG_IMAGE_ALT =
+  'Truplexy: Support your customers 24/7. A human-like AI assistant on every channel, and one platform for your team, beside the chat widget answering a shopper.';
