@@ -1,40 +1,19 @@
 /**
  * Overview content for the channel pages (/channels/<id>): what Truplexy does
- * on a channel, how a conversation runs, and a sample conversation. No setup
- * detail and no code here; that is ./setup-guides.ts and the /docs pages.
+ * on a channel, the facts about it and the questions people ask. The sample
+ * conversations are in ./channel-demos.ts, and the short answer, setup steps
+ * and limits in ./channel-setup.ts. No code here: that is on the /docs pages.
  * Platforms with an app marketplace (`connect` in ./channels.ts) have no docs:
- * they connect from the dashboard in one click, and their page says so.
+ * they connect from the dashboard, and their page has the steps.
  *
  * Which channels exist, and whether they are live, comes from ./channels.ts.
  * Developer tools (REST API, webhooks, custom integrations) aren't channels
  * customers use, so they have docs but no overview page.
- *
- * Sample conversations use the fictional store and cast of ./demo.ts.
  */
 import type { ChannelId } from './channels';
-import { availability, type FlowNodeText } from './setup-guides';
+import { availability } from './setup-guides';
 
 export type OverviewId = Exclude<ChannelId, 'api' | 'webhooks' | 'custom'>;
-
-export interface DemoLine {
-  /** customer / ai / agent are chat bubbles; event is a status line between them. */
-  from: 'customer' | 'ai' | 'agent' | 'event';
-  text: string;
-  author?: string;
-}
-
-/** A sample conversation, drawn in the platform's own look by ChannelDemo. */
-export interface ChannelDemoData {
-  /** Where it happens, e.g. "Loom & Lane · WhatsApp". The demo's accessible label. */
-  context: string;
-  /** The customer's display name. */
-  customer: string;
-  /** The thread subject, for email and help desks. */
-  subject?: string;
-  /** The page the website chat sits on, as a URL path. */
-  page?: string;
-  lines: DemoLine[];
-}
 
 export interface ChannelPage {
   /** One line for cards and lists. */
@@ -43,10 +22,6 @@ export interface ChannelPage {
   summary: string;
   /** What Truplexy does on this channel, in plain words. */
   capabilities: string[];
-  /** How a conversation runs, from the customer's side. */
-  journey: [FlowNodeText, FlowNodeText, FlowNodeText];
-  journeyLabel: string;
-  demo: ChannelDemoData;
   /** How Truplexy recognises a person here. */
   recognisedBy: string;
   /** Where your team answers from. */
@@ -60,13 +35,11 @@ export interface ChannelPage {
   related: OverviewId[];
 }
 
-const STORE = 'Loom & Lane';
-
 /* Answers several channels share. Every FAQ answer restates something the product, the setup guides or the pricing
    data already say: keep it that way when editing. Plain text: the same words go into the page's FAQPage JSON-LD. */
 const metaWindow: [string, string] = [
   'How long does my team have to reply?',
-  'Up to 24 hours after the customer’s last message. That is Meta’s rule, and Truplexy doesn’t send template messages, so your team can write again once the customer does.',
+  'Up to 24 hours after the customer’s last message. That is Meta’s rule, and Truplexy doesn’t send template messages, so your team can write again once the customer does. A later reply is saved on the ticket but not sent.',
 ];
 const metaFees = (name: string): [string, string] => [
   `Does ${name} cost extra?`,
@@ -79,13 +52,6 @@ const readOnly: [string, string] = [
 ];
 const fromTickets = 'Tickets in the Truplexy dashboard. The reply goes out on this channel.';
 
-/** The usual three steps of a conversation on a channel customers write on. */
-const journey = (name: string, team = 'Your team takes over from Tickets with the whole conversation in front of them. Their reply goes back on ' + name + '.'): ChannelPage['journey'] => [
-  { label: 'Customer', title: `Writes on ${name}`, text: `Your customer uses ${name} as they always do. Nothing to install, no new account.` },
-  { label: 'Truplexy', title: 'Answers right away', text: 'From your knowledge base and tools, day or night, and remembers the customer for next time.' },
-  { label: 'Your team', title: 'Steps in when needed', text: team },
-];
-
 export const PAGES: Record<OverviewId, ChannelPage> = {
   web: {
     blurb: 'A chat widget for any website, in every popular framework.',
@@ -96,19 +62,6 @@ export const PAGES: Record<OverviewId, ChannelPage> = {
       'Your team’s replies appear in the chat live, so a handoff feels like one conversation.',
       'Ask for a name and email when you want them, or recognise your own signed-in customers.',
     ],
-    journey: journey('your website', 'Your team takes over from Tickets with the whole conversation in front of them. Their reply appears in the chat live.'),
-    journeyLabel: 'A visitor asks a question in the chat on your website, Truplexy answers right away, and your team steps in from Tickets when a person should help.',
-    demo: {
-      context: `${STORE} · Website chat`,
-      customer: 'Daniel Park',
-      page: '/account/billing',
-      lines: [
-        { from: 'customer', text: 'I was charged twice for September.' },
-        { from: 'ai', text: 'Sorry about that — I can see both charges. I’m bringing in billing to review the refund.' },
-        { from: 'event', text: 'Handed to Priya · Billing, with the full history' },
-        { from: 'agent', author: 'Priya · Billing', text: 'Hi Daniel — I can see the duplicate charge. I’ve started your refund; it’ll be back on your card in 3–5 business days.' },
-      ],
-    },
     recognisedBy: 'A signed session per visitor, plus an email address when they share one or you sign them in.',
     teamRepliesFrom: 'Tickets in the Truplexy dashboard. Replies show up in the chat live.',
     setup: 'Add the widget to your pages and one small route on your server.',
@@ -132,23 +85,12 @@ export const PAGES: Record<OverviewId, ChannelPage> = {
       'Hands the conversation to your team when a person should help, and delivers their reply in the same chat.',
       'Every conversation that needs follow-up becomes a ticket, with the customer attached.',
     ],
-    journey: journey('Telegram'),
-    journeyLabel: 'A customer messages your Telegram bot, Truplexy answers right away, and your team steps in from Tickets when needed.',
-    demo: {
-      context: `${STORE} bot · Telegram`,
-      customer: 'Ryan Cooper',
-      lines: [
-        { from: 'customer', text: 'Can I swap my shirt for a Large?' },
-        { from: 'ai', text: 'Yes. I’ve set up the exchange — the courier brings the Large on Friday and collects the Medium.' },
-        { from: 'customer', text: 'Perfect, thanks.' },
-      ],
-    },
     recognisedBy: 'Their Telegram account.',
     teamRepliesFrom: fromTickets,
     setup: 'Create a bot with @BotFather and add a small handler on your server.',
     faq: [
       ['How do I make an AI support bot on Telegram?', 'Create a bot with @BotFather, point its webhook at your server, and add a small handler that asks Truplexy for each reply. The setup guide has the steps and the code.'],
-      ['Do I need a server?', 'Yes, one reachable over https. It keeps the bot token and your chat key private. The guide has sample code for Node.js, Python, PHP, Go, Java, C# and Ruby.'],
+      ['Do I need a server?', 'Yes, one reachable over https. It keeps the bot token and your chat key private. The guide has sample code for Node.js, Python, PHP and Go.'],
       ['Does it work in groups?', 'Yes. Add the bot to a group and it answers text messages there, as well as in private chats.'],
       ['How does my team answer a Telegram customer?', `${webhookReplies} It arrives in the same Telegram chat.`],
     ],
@@ -157,32 +99,22 @@ export const PAGES: Record<OverviewId, ChannelPage> = {
   },
 
   discord: {
-    blurb: 'A support bot for your community server, in channels or DMs.',
-    summary: 'A support bot for your Discord community that answers in server channels or direct messages, so members get help without waiting for a moderator.',
+    blurb: 'A ready-made bot that answers support tickets in your server.',
+    summary: 'A ready-made bot for your Discord server. Members open a private ticket, your assistant answers first, and your team steps in when a person should help.',
     capabilities: [
-      'Answers in the server channels you choose and in direct messages.',
-      'Recognises each member, with their history from other channels too.',
-      'Shows that it’s typing while it works on an answer.',
-      'Hands over to your team, whose reply the bot posts back in Discord.',
+      'Members press “Open a ticket” and get a private channel of their own.',
+      'Your assistant answers first, from the articles and files you add.',
+      'A teammate takes over in Discord or from the dashboard, and both stay in step.',
+      'Comes with moderation commands and welcome messages.',
     ],
-    journey: journey('Discord'),
-    journeyLabel: 'A member writes to your Discord bot, Truplexy answers right away, and your team steps in from Tickets when needed.',
-    demo: {
-      context: `#help · ${STORE} community`,
-      customer: 'Emma Rossi',
-      lines: [
-        { from: 'customer', text: 'What was the black one you showed me earlier?' },
-        { from: 'event', text: 'Remembered from the website chat this morning' },
-        { from: 'ai', text: 'The one we looked at earlier was the Atlas Jacket in Black. Want me to send you the product link again?' },
-      ],
-    },
     recognisedBy: 'Their Discord account.',
-    teamRepliesFrom: fromTickets,
+    teamRepliesFrom: 'The ticket’s channel in Discord, or Tickets in the Truplexy dashboard.',
     setup: 'One click in the dashboard: pick your server in Discord and approve the Truplexy bot. No code.',
     faq: [
       ['How do I add the support bot to my Discord server?', 'Open Integrations in the dashboard, connect Discord, pick your server and approve the Truplexy bot. There is no code to write and nothing to host.'],
-      ['Will it answer every message in my server?', 'It answers in the channels it can read and in direct messages. Choose its channels with Discord’s own permissions.'],
-      ['Can a moderator or teammate take over?', 'Yes. Your team replies from Tickets with the whole conversation in front of them, and the bot posts the reply back in Discord.'],
+      ['Will it answer every message in my server?', 'No. It answers in tickets. A member presses “Open a ticket”, gets a private channel, and the assistant replies there. Your open channels stay as they are.'],
+      ['Can a moderator or teammate take over?', 'Yes, in Discord or from Tickets in the dashboard. A reply written in the dashboard is posted in the ticket’s channel.'],
+      ['Does the bot work without a paid plan?', 'Partly. Moderation commands and welcome messages work on a linked server without an active plan. Tickets and AI replies need one.'],
       ['Where do the answers come from?', 'From the articles and files you add to your knowledge base. When the assistant can’t find a reliable answer it says so, asks a question or offers a person.'],
     ],
     planLabel: 'Discord',
@@ -198,18 +130,6 @@ export const PAGES: Record<OverviewId, ChannelPage> = {
       'Passes questions it shouldn’t answer, like bulk pricing, to your team with everything said so far.',
       'Your team’s reply arrives in the same WhatsApp chat.',
     ],
-    journey: journey('WhatsApp'),
-    journeyLabel: 'A customer messages your WhatsApp number, Truplexy answers right away, and your team steps in from Tickets when needed.',
-    demo: {
-      context: `${STORE} · WhatsApp`,
-      customer: 'Lucas Martin',
-      lines: [
-        { from: 'customer', text: 'Do you deliver to Chicago? And is there a discount on 20 jackets?' },
-        { from: 'ai', text: 'Yes — Chicago takes 2–3 days. Bulk pricing is our team’s call, so I’ve passed it on for 9 AM.' },
-        { from: 'event', text: 'Next morning · picked up by Alex · Sales' },
-        { from: 'agent', author: 'Alex · Sales', text: 'Morning Lucas! For 20 jackets we can do 15% off, delivered to Chicago by Thursday. Shall I send the invoice?' },
-      ],
-    },
     recognisedBy: 'Their phone number.',
     teamRepliesFrom: fromTickets,
     setup: 'From Integrations in the dashboard, through your own Meta app, with a step-by-step guide. Plan a good part of a day the first time, especially for WhatsApp Business verification. No code on your server.',
@@ -233,23 +153,13 @@ export const PAGES: Record<OverviewId, ChannelPage> = {
       'Hands over to your team, whose reply arrives in Messenger.',
       'Every conversation that needs follow-up becomes a ticket.',
     ],
-    journey: journey('Messenger'),
-    journeyLabel: 'A customer messages your Facebook Page, Truplexy answers right away, and your team steps in from Tickets when needed.',
-    demo: {
-      context: `${STORE} · Messenger`,
-      customer: 'Lena Fischer',
-      lines: [
-        { from: 'customer', text: 'Hi from Berlin — do you ship to Germany?' },
-        { from: 'ai', text: 'We do. International orders arrive in 7–10 business days, tracked all the way.' },
-        { from: 'customer', text: 'Great, ordering now.' },
-      ],
-    },
     recognisedBy: 'Their Messenger account.',
     teamRepliesFrom: fromTickets,
     setup: 'From Integrations in the dashboard, through your own Meta app, with a step-by-step guide. You will need your Page ID, a Page access token and the app secret. No code on your server.',
     faq: [
       ['What do I need to connect my Facebook Page?', 'Your own Meta app, your Page ID, a Page access token and the app secret. A step-by-step guide in the dashboard shows where to find each one.'],
       ['Do I need to write code?', 'No. You connect from Integrations in the dashboard, and nothing runs on your server.'],
+      ['Why don’t messages from customers arrive yet?', 'Until Meta reviews your app, only people with a role on it reach the assistant. Publish the app and request pages_messaging in App Review, and messages from everyone else start to arrive.'],
       ['Can a person take over the conversation?', 'Yes. It reaches your team in Tickets with everything said so far. The assistant stays quiet while a teammate has it, and their reply arrives in Messenger.'],
       metaWindow,
       metaFees('Messenger'),
@@ -267,18 +177,6 @@ export const PAGES: Record<OverviewId, ChannelPage> = {
       'Hands over to your team, whose reply arrives in Direct.',
       'Every conversation that needs follow-up becomes a ticket.',
     ],
-    journey: journey('Instagram'),
-    journeyLabel: 'A customer sends your Instagram account a Direct message, Truplexy answers right away, and your team steps in from Tickets when needed.',
-    demo: {
-      context: `@loomandlane · Instagram Direct`,
-      customer: 'Mia Johnson',
-      lines: [
-        { from: 'customer', text: 'Is the Atlas Jacket back in Medium?' },
-        { from: 'ai', text: 'It is — Medium came back in this morning, in Black and Olive. Want me to hold one for you?' },
-        { from: 'customer', text: 'Black, please!' },
-        { from: 'ai', text: 'Done. A Black Medium is on hold for you until tomorrow evening.' },
-      ],
-    },
     recognisedBy: 'Their Instagram account.',
     teamRepliesFrom: fromTickets,
     setup: 'From Integrations in the dashboard, through your own Meta app and the Facebook Page your professional account is linked to, with a step-by-step guide. No code on your server.',
@@ -286,6 +184,7 @@ export const PAGES: Record<OverviewId, ChannelPage> = {
       ['How do I automate replies to Instagram DMs?', 'Connect your professional account from Integrations in the dashboard, through your own Meta app and the Facebook Page it is linked to. The assistant then answers Direct messages from your knowledge base.'],
       ['Does it work with a personal Instagram account?', 'No. Instagram only offers messaging to professional accounts connected to a Facebook Page.'],
       ['Do I need to write code?', 'No. A step-by-step guide in the dashboard covers Meta’s side, and nothing runs on your server.'],
+      ['Does Meta have to approve my app?', 'Yes, before customers can reach the assistant. Until App Review passes, only people with a role on your Meta app get answers.'],
       metaWindow,
       metaFees('Instagram'),
     ],
@@ -302,19 +201,6 @@ export const PAGES: Record<OverviewId, ChannelPage> = {
       'Recognises the sender by email address, so a customer who also chats on your site is one customer.',
       'Hands over to your team, whose reply goes out by email.',
     ],
-    journey: journey('email', 'Your team takes over from Tickets with the whole thread in front of them. Their reply goes out by email.'),
-    journeyLabel: 'A customer emails your support address, Truplexy answers right away, and your team steps in from Tickets when needed.',
-    demo: {
-      context: `support@loomandlane.example · Email`,
-      customer: 'Sarah Miller',
-      subject: 'Order #4821',
-      lines: [
-        { from: 'customer', text: 'Hi, can I still change the delivery address on my order?' },
-        { from: 'ai', text: 'Hi Sarah — yes, #4821 hasn’t been dispatched yet. Reply with the new address and I’ll update it.' },
-        { from: 'customer', text: '14 Elm Street, please.' },
-        { from: 'ai', text: 'Done — #4821 will now be delivered to 14 Elm Street.' },
-      ],
-    },
     recognisedBy: 'Their email address.',
     teamRepliesFrom: 'Tickets in the Truplexy dashboard. The reply goes out by email.',
     setup: 'Route your support address to an inbound mail service and add a small handler on your server.',
@@ -333,29 +219,16 @@ export const PAGES: Record<OverviewId, ChannelPage> = {
     summary: 'A chat on your Shopify storefront that answers shoppers, looks up their orders and your products, and brings in your team when a person should help.',
     capabilities: [
       'A chat on every page of your storefront, styled to match your theme.',
-      'Looks up order status for signed-in customers, and searches your products.',
+      'Looks up order status and searches your products, once you turn the two lookups on.',
       'Keeps guests anonymous, and recognises customers who are signed in to your store.',
       'Hands over to your team with the order and the conversation attached.',
     ],
-    journey: journey('your Shopify store', 'Your team takes over from Tickets with the order and conversation in front of them. Their reply appears in the chat.'),
-    journeyLabel: 'A shopper asks a question in the chat on your Shopify store, Truplexy answers and looks up their order, and your team steps in from Tickets when needed.',
-    demo: {
-      context: `${STORE} storefront · Shopify`,
-      customer: 'James Wong',
-      page: '/products/atlas-jacket',
-      lines: [
-        { from: 'customer', text: 'Where is my order?' },
-        { from: 'event', text: 'Looked up order #4821' },
-        { from: 'ai', text: 'Order #4821 left the warehouse this morning and should reach you on Thursday. Want the tracking link?' },
-        { from: 'customer', text: 'Yes please.' },
-      ],
-    },
     recognisedBy: 'Their Shopify customer account when signed in; guests stay anonymous.',
     teamRepliesFrom: 'Tickets in the Truplexy dashboard. The reply appears in the storefront chat.',
     setup: 'One click in the dashboard: approve the Truplexy app on your store, then turn on the chat in your theme. No code.',
     faq: [
       ['How do I add an AI chatbot to my Shopify store?', 'Approve the Truplexy app on your store from Integrations in the dashboard, then turn on the chat in your theme. No code is needed.'],
-      ['Can it look up orders?', 'Yes, for signed-in customers, once you turn on order status under Tools. Guests stay anonymous, so they can’t see an order.'],
+      ['Can it look up orders?', 'Yes, for signed-in customers, once you turn on order status under Tools. The order number and the email on the order have to match, so nobody can read someone else’s order.'],
       ['Can it answer questions about products?', 'Yes. Turn on product search under Tools and it can look up names, prices and stock.'],
       readOnly,
       ['Which plan do I need for Shopify?', 'Any of them. Shopify is included on every plan.'],
@@ -369,28 +242,17 @@ export const PAGES: Record<OverviewId, ChannelPage> = {
     summary: 'Support chat for your WooCommerce store that answers shoppers and looks up their orders, added with one WordPress plugin.',
     capabilities: [
       'A chat button on every page of your store, from one plugin.',
-      'Looks up orders for your customers.',
+      'Looks up an order when the number and the email on it match.',
       'Choose the title, greeting, colour, picture and position from the Truplexy dashboard.',
       'Hands over to your team with the conversation attached.',
     ],
-    journey: journey('your store', 'Your team takes over from Tickets with the whole conversation in front of them. Their reply appears in the chat.'),
-    journeyLabel: 'A shopper asks a question in the chat on your WooCommerce store, Truplexy answers and looks up their order, and your team steps in from Tickets when needed.',
-    demo: {
-      context: `${STORE} store · WooCommerce`,
-      customer: 'Olivia Brown',
-      page: '/shop/linen-shirt',
-      lines: [
-        { from: 'customer', text: 'Has my order shipped yet? It’s #4821.' },
-        { from: 'event', text: 'Looked up order #4821' },
-        { from: 'ai', text: 'Not yet — #4821 is packed and leaves the warehouse today. You’ll get the tracking link by email.' },
-      ],
-    },
     recognisedBy: 'An email address, when the shopper shares one.',
     teamRepliesFrom: 'Tickets in the Truplexy dashboard. Replies show up in the chat live.',
     setup: 'Install the Truplexy Chat plugin, then connect your store in the dashboard for order and product lookups.',
     faq: [
       ['How do I add an AI chatbot to WooCommerce?', 'Install the Truplexy Chat plugin and paste your chat key. Then connect the store in the dashboard, and turn on the order and product lookups under Tools.'],
       ['What access does it need to my store?', 'Read-only. Your store asks you to approve it when you connect, so there are no API keys to copy.'],
+      ['Can a shopper see someone else’s order?', 'No. An order is only shown when the email matches its billing email. A wrong email and a missing order get the same answer.'],
       readOnly,
       ['Is it the same plugin as for WordPress?', 'Yes. The Truplexy Chat plugin works on any WordPress site; for a store you also connect order lookups.'],
     ],
@@ -407,17 +269,6 @@ export const PAGES: Record<OverviewId, ChannelPage> = {
       'Visitors keep their conversation when they come back.',
       'Your team’s replies appear in the chat live.',
     ],
-    journey: journey('your WordPress site', 'Your team takes over from Tickets with the whole conversation in front of them. Their reply appears in the chat live.'),
-    journeyLabel: 'A visitor asks a question in the chat on your WordPress site, Truplexy answers right away, and your team steps in from Tickets when needed.',
-    demo: {
-      context: `${STORE} blog · WordPress`,
-      customer: 'Mateo García',
-      page: '/journal/caring-for-linen',
-      lines: [
-        { from: 'customer', text: 'How do I wash the linen shirts?' },
-        { from: 'ai', text: 'Cold, gentle cycle, and hang to dry. Linen softens with every wash, so skip the fabric softener.' },
-      ],
-    },
     recognisedBy: 'A session per visitor, plus an email address when they share one.',
     teamRepliesFrom: 'Tickets in the Truplexy dashboard. Replies show up in the chat live.',
     setup: 'Install the Truplexy Chat plugin and paste your chat key on its settings page.',
@@ -441,17 +292,6 @@ export const PAGES: Record<OverviewId, ChannelPage> = {
       'Leaves the thread to your team when a person should help.',
       'Every conversation that needs follow-up becomes a ticket.',
     ],
-    journey: journey('HubSpot', 'Your team takes over from Tickets with the whole conversation in front of them. Their reply reaches the HubSpot thread.'),
-    journeyLabel: 'A new message arrives in your HubSpot inbox, Truplexy answers right away, and your team steps in from Tickets when needed.',
-    demo: {
-      context: `HubSpot inbox · ${STORE}`,
-      customer: 'James Wong',
-      subject: 'Moving my renewal date',
-      lines: [
-        { from: 'customer', text: 'Can I move my renewal date to the 15th?' },
-        { from: 'ai', text: 'Yes. Your renewal moves to the 15th from next month, and nothing changes on this cycle. Want a reminder a few days before?' },
-      ],
-    },
     recognisedBy: 'Their HubSpot contact, or their email address.',
     teamRepliesFrom: 'Tickets in the Truplexy dashboard. The reply reaches the HubSpot thread.',
     setup: 'One click in the dashboard: sign in to HubSpot and approve the Truplexy app. No code.',
@@ -471,23 +311,6 @@ export const PAGES: Record<OverviewId, ChannelPage> = {
       'Recognises the requester and their history on your other channels.',
       'Leaves the ticket to your team when a person should help.',
     ],
-    journey: [
-      { label: 'Customer', title: 'Opens a ticket', text: 'By email, form or widget, as they do today in Zendesk.' },
-      { label: 'Truplexy', title: 'Replies first', text: 'Posts a public reply from your knowledge base within seconds.' },
-      { label: 'Your team', title: 'Takes it from there', text: 'Picks up anything the assistant couldn’t solve from Tickets; the reply is posted on the Zendesk ticket.' },
-    ],
-    journeyLabel: 'A customer opens a Zendesk ticket, Truplexy posts the first reply within seconds, and your team takes it from there when needed.',
-    demo: {
-      context: `Ticket #3107 · Zendesk`,
-      customer: 'Sarah Miller',
-      subject: 'Discount code not working',
-      lines: [
-        { from: 'customer', text: 'My discount code SPRING10 isn’t working at checkout.' },
-        { from: 'ai', author: 'Loom & Lane Support', text: 'Thanks for writing in! SPRING10 ended on Sunday, but WELCOME5 still gives you 5% off. If you’d like, our team can look at matching the spring discount.' },
-        { from: 'customer', text: 'Yes please, I started the order last week.' },
-        { from: 'event', text: 'Assigned to Priya · Billing' },
-      ],
-    },
     recognisedBy: 'Their Zendesk requester.',
     teamRepliesFrom: 'Tickets in the Truplexy dashboard. The reply is posted on the Zendesk ticket.',
     setup: 'One click in the dashboard: sign in to Zendesk as the agent the assistant replies as, and approve. No code.',
@@ -507,21 +330,6 @@ export const PAGES: Record<OverviewId, ChannelPage> = {
       'A teammate replies in the thread, and the customer gets it on the channel they wrote from.',
       'Every reply is recorded on the ticket, so nothing is lost outside Slack.',
     ],
-    journey: [
-      { label: 'Customer', title: 'Needs a person', text: 'On WhatsApp, your website or any channel, the assistant hands the conversation over.' },
-      { label: 'Slack', title: 'Your team sees it', text: 'The escalation appears in your support channel.' },
-      { label: 'Customer', title: 'Gets the reply', text: 'A teammate answers in the thread; the customer receives it where they wrote.' },
-    ],
-    journeyLabel: 'When a conversation needs a person it is posted to your Slack support channel, and a teammate’s thread reply goes back to the customer on their own channel.',
-    demo: {
-      context: '#support · Slack',
-      customer: 'Lucas Martin',
-      lines: [
-        { from: 'ai', author: 'Truplexy', text: 'Escalated from WhatsApp · Lucas Martin\nBulk discount on 20 jackets, delivered to Chicago' },
-        { from: 'agent', author: 'Alex · Sales', text: 'For 20 jackets we can do 15% off, delivered by Thursday. Shall I send the invoice?' },
-        { from: 'event', text: 'Delivered to Lucas on WhatsApp' },
-      ],
-    },
     recognisedBy: 'Customers aren’t on Slack. Your teammates are, and their replies are recorded under their names.',
     teamRepliesFrom: 'A Slack thread. Replies are recorded on the ticket too.',
     setup: 'One click in the dashboard: add the Truplexy app to your workspace and pick the support channel. No code.',
@@ -541,21 +349,6 @@ export const PAGES: Record<OverviewId, ChannelPage> = {
       'A teammate replies in the card’s thread, and the customer gets it on the channel they wrote from.',
       'Every reply is recorded on the ticket, so nothing is lost outside Teams.',
     ],
-    journey: [
-      { label: 'Customer', title: 'Needs a person', text: 'On your website, Telegram or any channel, the assistant hands the conversation over.' },
-      { label: 'Teams', title: 'Your team sees it', text: 'A card for the escalation appears in your support channel.' },
-      { label: 'Customer', title: 'Gets the reply', text: 'A teammate answers in the thread; the customer receives it where they wrote.' },
-    ],
-    journeyLabel: 'When a conversation needs a person it is posted as a card to your Teams channel, and a teammate’s thread reply goes back to the customer on their own channel.',
-    demo: {
-      context: 'Support › Escalations · Microsoft Teams',
-      customer: 'Daniel Park',
-      lines: [
-        { from: 'ai', author: 'Truplexy', text: 'Escalated from Website chat · Daniel Park\nCharged twice for September' },
-        { from: 'agent', author: 'Priya · Billing', text: 'Hi Daniel — I can see the duplicate charge. I’ve started your refund.' },
-        { from: 'event', text: 'Delivered to Daniel in the website chat' },
-      ],
-    },
     recognisedBy: 'Customers aren’t on Teams. Your teammates are, and their replies are recorded under their names.',
     teamRepliesFrom: 'A Teams thread. Replies are recorded on the ticket too.',
     setup: 'One click in the dashboard: sign in with Microsoft and add the Truplexy app to your support team. No code.',

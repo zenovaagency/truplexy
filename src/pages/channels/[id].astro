@@ -11,9 +11,11 @@ import ChannelDemo from '../../components/channels/ChannelDemo.astro';
 import { SITE } from '../../data/site';
 import { channel } from '../../data/channels';
 import { CHANNEL_POST, HEADINGS, OVERVIEW_IDS, PAGES, SEO_TITLES, SOON_SEO, TINTS, type OverviewId } from '../../data/channel-pages';
+import { setupFor } from '../../data/channel-setup';
 import { availability, setupHref } from '../../data/setup-guides';
 import { SOLUTIONS, SOLUTION_IDS } from '../../data/solutions';
 import { postBySlug } from '../../data/blog';
+import { inline } from '../../lib/inline';
 import { faqPage } from '../../lib/schema';
 
 export function getStaticPaths() {
@@ -24,126 +26,145 @@ const id = Astro.params.id as OverviewId;
 const ch = channel(id);
 const page = PAGES[id];
 const plan = availability(page.planLabel);
-const live = ch.status === 'live';
-const soon = !live;
-// Platforms with an app marketplace connect from the dashboard in one click; the rest have a setup guide.
+const soon = ch.status === 'soon';
+// The answer, steps and limits: only for a channel that works today.
+const how = soon ? undefined : setupFor(id);
+// Connected from the dashboard; the rest have a guide with code or a plugin under /docs.
 const connect = ch.connect === true;
 const guide = setupHref(id);
-// WhatsApp, Messenger and Instagram go through the customer's own Meta app: a guide, not one click.
-const meta = ['whatsapp', 'messenger', 'instagram'].includes(id);
 
 const glance: [string, string][] = [
-  ['Available on', live ? (plan.detail ? `${plan.text} (${plan.detail})` : plan.text) : `Coming soon, planned for ${plan.text}`],
+  ['Available on', soon ? `Coming soon, planned for ${plan.text}` : plan.detail ? `${plan.text} (${plan.detail})` : plan.text],
+  ['Setup', how?.effort ?? 'Not available yet'],
   ['Customers recognised by', page.recognisedBy],
   ['Your team replies from', page.teamRepliesFrom],
-  ['Setting it up', live ? page.setup : 'Not available yet'],
 ];
 
 // Use cases that name this channel, and the blog guide written for it.
 const uses = SOLUTION_IDS.filter((s) => SOLUTIONS[s].channels.includes(id)).slice(0, 3);
 const slug = CHANNEL_POST[id];
 const post = slug ? postBySlug(slug) : undefined;
-const where = id === 'web' ? 'on your website' : id === 'email' ? 'with email' : `on ${ch.name}`;
 // The name inside a sentence.
 const named = id === 'web' ? 'website chat' : id === 'email' ? 'email' : ch.name;
+const crumbs = [{ name: 'Channels', path: '/channels' }, { name: ch.name, path: `/channels/${id}` }];
 ---
 
 <Base
-  title={live ? SEO_TITLES[id] : (SOON_SEO[id]?.title ?? `${ch.name} (Coming Soon) | Truplexy`)}
-  description={live ? page.summary : (SOON_SEO[id]?.description ?? `Coming soon: ${page.summary}`)}
-  breadcrumbs={[{ name: 'Channels', path: '/channels' }, { name: ch.name, path: `/channels/${id}` }]}
-  schema={live && page.faq.length ? [faqPage(`/channels/${id}`, page.faq)] : undefined}
+  title={soon ? (SOON_SEO[id]?.title ?? `${ch.name} (Coming Soon) | Truplexy`) : SEO_TITLES[id]}
+  description={soon ? (SOON_SEO[id]?.description ?? `Coming soon: ${page.summary}`) : page.summary}
+  breadcrumbs={crumbs}
+  schema={how ? [faqPage(`/channels/${id}`, [[how.question, how.answer], ...page.faq])] : undefined}
 >
   <Nav />
   <main id="main" class="relative overflow-x-clip" style={`--tint:${TINTS[id]}`}>
-    <section class="relative isolate overflow-hidden bg-paper pb-20 pt-[calc(var(--nav-h)+clamp(1.75rem,3vw,2.75rem))]" aria-labelledby="channel-title">
+    <section class="relative isolate overflow-hidden bg-paper pb-20 pt-[calc(var(--nav-h)+clamp(1.5rem,2.5vw,2.25rem))]" aria-labelledby="channel-title">
       <div class="aura" aria-hidden="true"></div>
       <div class="hero-foot" aria-hidden="true"></div>
       <div class="container-t relative z-[1]">
-        <Breadcrumbs items={[{ name: 'Channels', path: '/channels' }, { name: ch.name, path: `/channels/${id}` }]} class="hero-in" />
-        <div class="mt-8 grid items-center gap-x-14 gap-y-12 lg:mt-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.12fr)]">
-          <div class="hero-in" style="--d:60ms">
+        <Breadcrumbs items={crumbs} class="hero-in" />
+        <div class="hero-in mt-7 grid items-end gap-x-14 gap-y-6 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]" style="--d:60ms">
+          <div>
             <div class="flex items-center gap-3">
-              <span class="grid h-14 w-14 place-items-center rounded-[18px] bg-white shadow-md" aria-hidden="true"><ChannelIcon id={id} size={28} /></span>
-              {live
-                ? <span class="inline-flex items-center gap-2 text-[0.875rem] font-medium text-ink-muted"><span class="live-dot" aria-hidden="true"></span>Live now</span>
-                : <span class="soon-tag">Coming soon</span>}
+              <span class="grid h-12 w-12 place-items-center rounded-2xl bg-white shadow-md" aria-hidden="true"><ChannelIcon id={id} size={24} /></span>
+              {soon
+                ? <span class="soon-tag">Coming soon</span>
+                : <span class="inline-flex items-center gap-2 text-[0.875rem] font-medium text-ink-muted"><span class="live-dot" aria-hidden="true"></span>Live now</span>}
             </div>
-            <h1 id="channel-title" class="mt-6 bg-[linear-gradient(180deg,#1b1926_0%,#2c2a38_55%,#4a4760_100%)] bg-clip-text pb-[0.1em] text-balance text-[clamp(2.4rem,1.5rem+2.9vw,3.85rem)] font-semibold leading-[1.02] tracking-[-0.05em] text-transparent forced-colors:bg-none forced-colors:text-[CanvasText]">{HEADINGS[id]}</h1>
-            <p class="mt-4 max-w-[540px] text-pretty text-[clamp(1rem,0.95rem+0.3vw,1.1875rem)] leading-[1.6] text-[#3f3c54]">{soon ? `Planned: ${page.summary.charAt(0).toLowerCase()}${page.summary.slice(1)}` : page.summary}</p>
-            <div class="mt-7 flex flex-wrap gap-3">
+            <h1 id="channel-title" class="mt-5 bg-[linear-gradient(180deg,#1b1926_0%,#2c2a38_55%,#4a4760_100%)] bg-clip-text pb-[0.1em] text-balance text-[clamp(2.4rem,1.5rem+2.9vw,3.75rem)] font-semibold leading-[1.02] tracking-[-0.05em] text-transparent forced-colors:bg-none forced-colors:text-[CanvasText]">{HEADINGS[id]}</h1>
+          </div>
+          <div class="lg:pb-2">
+            <p class="max-w-[540px] text-pretty text-[clamp(1rem,0.95rem+0.25vw,1.125rem)] leading-[1.6] text-[#3f3c54]">{soon ? `Planned: ${page.summary.charAt(0).toLowerCase()}${page.summary.slice(1)}` : page.summary}</p>
+            <div class="mt-5 flex flex-wrap gap-3">
               <Button href={SITE.signupUrl}>Start free trial</Button>
-              {live
-                ? <Button href={guide} variant="ghost" arrow={false}>{connect ? `Connect ${ch.name}` : `Set up ${named}`}</Button>
-                : <Button href="/channels" variant="ghost" arrow={false}>See what works today</Button>}
+              {soon
+                ? <Button href="/channels" variant="ghost" arrow={false}>See what works today</Button>
+                : <Button href="#setup" variant="ghost" arrow={false}>How to set it up</Button>}
             </div>
           </div>
-          <div id="demo" class="hero-in channel-hero-demo" style="--d:140ms">
-            <h2 class="sr-only">{soon ? 'A preview of the plan (coming soon)' : 'See it in action'}</h2>
-            <ChannelDemo id={id} demo={page.demo} />
-          </div>
+        </div>
+
+        <div id="demo" class="hero-in mt-10 scroll-mt-[calc(var(--nav-h)+1rem)]" style="--d:140ms">
+          <h2 class="sr-only">{soon ? `A preview of the plan for ${ch.name} (coming soon)` : `Sample conversations: ${named}`}</h2>
+          <ChannelDemo id={id} />
         </div>
       </div>
     </section>
 
-    <section id="what" class="bg-ground-white pb-[var(--section-y)] pt-10" aria-labelledby="what-title">
-      <div class="container-t">
-        <div class="flex flex-wrap items-center gap-3">
-          <h2 id="what-title" class="h2">{soon ? `What it will do with ${ch.name}` : `What Truplexy does ${where}`}</h2>
-          {soon && <span class="soon-tag">Coming soon</span>}
-        </div>
-        <ul class:list={['mt-8 grid gap-4 sm:grid-cols-2', page.capabilities.length === 3 ? 'lg:grid-cols-3' : 'lg:grid-cols-4']}>
-          {page.capabilities.map((c) => (
-            <li class="can">
-              <span class="tick" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg></span>
-              {c}
-            </li>
-          ))}
-        </ul>
-      </div>
-    </section>
-
-    <section id="how" class="section bg-ground-cream" aria-labelledby="how-title">
-      <div class="container-t">
-        <div class="flex flex-wrap items-center gap-3">
-          <h2 id="how-title" class="h2">{soon ? 'How it is planned to work' : 'How a conversation runs'}</h2>
-          {soon && <span class="soon-tag">Coming soon</span>}
-        </div>
-        <ol class="journey mt-10" aria-label={page.journeyLabel}>
-          {page.journey.map((n, i) => (
-            <li>
-              <span class:list={['who', i === 1 && 'is-mid']}>{n.label}</span>
-              <h3>{n.title}</h3>
-              <p>{n.text}</p>
-            </li>
-          ))}
-        </ol>
-      </div>
-    </section>
-
-    <section id="glance" class="section bg-ground-white" aria-labelledby="glance-title">
-      <div class="container-t grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] lg:gap-20">
+    <section id="answer" class="bg-ground-white pb-[var(--section-y)] pt-8" aria-labelledby="answer-title">
+      <div class="container-t grid gap-x-20 gap-y-10 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
         <div>
-          <h2 id="glance-title" class="h2">{soon ? 'At a glance' : `Setting up ${named}`}</h2>
-          <p class="setup mt-4 text-ink-muted">
-            {!live
-              ? <Fragment>{ch.name} is coming soon and can’t be connected yet. <a href="/channels">See the channels you can use today</a>, or <a href="/pricing">pricing</a> for the plans.</Fragment>
-              : meta
-              ? <Fragment>Connect it from <a href={guide}>Integrations in the dashboard</a>: a step-by-step guide walks you through your own Meta app. No code on your server. <a href="/pricing">Pricing</a> has the limits on each plan.</Fragment>
-              : connect
-              ? <Fragment>Connect it from <a href={guide}>Integrations in the dashboard</a>: sign in to {ch.name}, approve the Truplexy app, and you’re live. No code or server needed. <a href="/pricing">Pricing</a> has the limits on each plan.</Fragment>
-              : <Fragment>The <a href={guide}>setup guide</a> has every step, and <a href="/pricing">pricing</a> has the limits on each plan.</Fragment>}
-          </p>
-          {post && live && <p class="setup mt-4 text-ink-muted">Step by step: <a href={`/blog/${post.slug}`}>{post.title}</a>.</p>}
+          <h2 id="answer-title" class="h2 max-w-[620px] text-balance">{how ? how.question : `${ch.name} is coming soon`}</h2>
+          {how
+            ? <p class="mt-5 max-w-[640px] text-pretty text-[clamp(1.0625rem,1rem+0.35vw,1.25rem)] leading-[1.6] text-ink-muted">{how.answer}</p>
+            : <p class="prose-links mt-5 max-w-[640px] text-[clamp(1.0625rem,1rem+0.35vw,1.25rem)] leading-[1.6] text-ink-muted">It can’t be connected yet. <a href="/channels">See the channels you can use today</a>, or <a href="/pricing">pricing</a> for the plans.</p>}
         </div>
-        <dl class="divide-y divide-line border-y border-line">
+        <dl class="divide-y divide-line border-y border-line lg:mt-2">
           {glance.map(([k, v]) => (
-            <div class="grid gap-x-8 gap-y-1 py-5 sm:grid-cols-[200px_minmax(0,1fr)]">
+            <div class="grid gap-x-6 gap-y-0.5 py-4 sm:grid-cols-[150px_minmax(0,1fr)]">
               <dt class="font-semibold text-ink">{k}</dt>
               <dd class="text-ink-muted">{v}</dd>
             </div>
           ))}
         </dl>
+      </div>
+    </section>
+
+    {how && (
+      <section id="setup" class="section scroll-mt-[var(--nav-h)] bg-ground-cream" aria-labelledby="setup-title">
+        <div class="container-t grid gap-x-20 gap-y-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]">
+          <div class="lg:sticky lg:top-[calc(var(--nav-h)+2rem)] lg:self-start">
+            <h2 id="setup-title" class="h2 [text-wrap:wrap]">How to set up {named}</h2>
+            <p class="mt-3 text-ink-muted">
+              {connect
+                ? 'You do this from the dashboard. The guide there shows each screen as you go.'
+                : id === 'wordpress' || id === 'woocommerce'
+                  ? 'You do this in WordPress and the dashboard. No code.'
+                  : 'The short version. The guide has the code for each step.'}
+            </p>
+            <div class="mt-6"><Button href={guide}>{connect ? `Connect ${ch.name}` : 'Open the setup guide'}</Button></div>
+            {post && <p class="prose-links mt-6 text-ink-muted">In more detail: <a href={`/blog/${post.slug}`}>{post.title}</a></p>}
+          </div>
+          <ol class="steps">
+            {how.steps.map(([title, text]) => (
+              <li>
+                <h3>{title}</h3>
+                <p set:html={inline(text)} />
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+    )}
+
+    <section id="what" class="section bg-ground-white" aria-label={soon ? `What it will do with ${ch.name}` : `What it does, and its limits`}>
+      <div class:list={['container-t grid gap-x-20 gap-y-14', how && 'lg:grid-cols-2']}>
+        <div>
+          <div class="flex flex-wrap items-center gap-3">
+            <h2 class="h2">{soon ? `What it will do with ${ch.name}` : 'What it does'}</h2>
+            {soon && <span class="soon-tag">Coming soon</span>}
+          </div>
+          <ul class="points mt-6">
+            {page.capabilities.map((c) => (
+              <li>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
+                <span>{c}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+        {how && (
+          <div>
+            <h2 class="h2">What to know first</h2>
+            <ul class="points mt-6">
+              {how.limits.map((l) => (
+                <li>
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 11v5.5M12 7.6v.01" /></svg>
+                  <span set:html={inline(l)} />
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
       </div>
     </section>
 
@@ -159,7 +180,10 @@ const named = id === 'web' ? 'website chat' : id === 'email' ? 'email' : ch.name
 
     <section id="related" class="section bg-ground-white" aria-labelledby="related-title">
       <div class="container-t">
-        <h2 id="related-title" class="h2">Works well with</h2>
+        <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
+          <h2 id="related-title" class="h2">Works well with</h2>
+          <a href="/channels" class="font-semibold text-ink underline decoration-line-strong underline-offset-4 hover:decoration-current">See all channels</a>
+        </div>
         <ul class="mt-8 grid gap-4 md:grid-cols-3">
           {page.related.map((r) => (
             <li>
@@ -174,7 +198,7 @@ const named = id === 'web' ? 'website chat' : id === 'email' ? 'email' : ch.name
             </li>
           ))}
         </ul>
-        {uses.length > 0 && live && (
+        {uses.length > 0 && !soon && (
           <Fragment>
             <h3 class="mt-14 text-[1.25rem] font-semibold">Ways to use {named}</h3>
             <ul class="uses mt-4">
@@ -184,7 +208,6 @@ const named = id === 'web' ? 'website chat' : id === 'email' ? 'email' : ch.name
             </ul>
           </Fragment>
         )}
-        <p class="mt-10"><a href="/channels" class="font-semibold text-ink underline decoration-line-strong underline-offset-4 hover:decoration-current">See all channels</a></p>
       </div>
     </section>
 
@@ -194,86 +217,69 @@ const named = id === 'web' ? 'website chat' : id === 'email' ? 'email' : ch.name
 </Base>
 
 <style>
-  /* The demo sits on glass, with the channel's own colour as the light behind it. */
-  .channel-hero-demo { position: relative; }
-  .channel-hero-demo::before {
-    content: '';
-    position: absolute;
-    inset: 6% 4%;
-    z-index: -1;
-    border-radius: 50%;
-    background: var(--tint);
-    opacity: 0.32;
-    filter: blur(70px);
-  }
-  .channel-hero-demo :global(.demo-stage) {
-    border: 1px solid var(--glass-edge);
-    border-radius: 32px;
-    background: rgb(255 255 255 / 0.42);
-    box-shadow: 0 0 0 1px rgb(40 32 100 / 0.05), var(--shadow-lg);
-  }
-  .channel-hero-demo :global(.demo-caption) { padding-inline: 14px; }
-
-  .can {
-    padding: 24px;
-    border-radius: 24px;
-    background: #fff;
-    box-shadow: 0 0 0 1px rgb(40 32 100 / 0.07), var(--shadow-sm);
-    font-size: 1rem;
-    line-height: 1.5;
-    color: var(--color-ink);
-  }
-  .tick {
-    display: grid;
-    width: 34px;
-    height: 34px;
-    margin-bottom: 18px;
-    place-items: center;
-    border-radius: 50%;
-    background: color-mix(in oklab, var(--tint) 16%, #fff);
-  }
-
-  .journey { display: grid; gap: 32px; }
-  .journey li { position: relative; padding-left: 26px; }
-  .journey li::before {
-    content: '';
-    position: absolute;
-    top: 7px;
-    bottom: -32px;
-    left: 5px;
-    width: 1px;
-    background: var(--color-line-strong);
-  }
-  .journey li:last-child::before { display: none; }
-  .journey li::after {
-    content: '';
-    position: absolute;
-    top: 6px;
-    left: 0;
-    width: 11px;
-    height: 11px;
-    border-radius: 50%;
-    background: var(--color-ink);
-    box-shadow: 0 0 0 5px var(--color-ground-cream);
-  }
-  .journey .who { font-size: 0.875rem; font-weight: 500; color: var(--color-ink-faint); }
-  .journey h3 { margin-top: 8px; font-size: 1.375rem; font-weight: 600; line-height: 1.25; }
-  .journey p { margin-top: 8px; max-width: 360px; color: var(--color-ink-muted); }
-  @media (min-width: 900px) {
-    .journey { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px; }
-    .journey li { padding: 34px 0 0; }
-    .journey li::before { top: 5px; right: -40px; bottom: auto; left: 0; width: auto; height: 1px; }
-    .journey li::after { top: 0; }
-  }
-
-  .setup a {
+  .prose-links a {
     font-weight: 600;
     color: var(--color-ink);
     text-decoration: underline;
     text-decoration-color: var(--color-line-strong);
     text-underline-offset: 3px;
   }
-  .setup a:hover { text-decoration-color: currentColor; }
+  .prose-links a:hover { text-decoration-color: currentColor; }
+
+  .steps { counter-reset: step; }
+  .steps li {
+    position: relative;
+    padding: 0 0 30px 64px;
+    counter-increment: step;
+  }
+  .steps li:last-child { padding-bottom: 0; }
+  .steps li::before {
+    content: counter(step);
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: grid;
+    width: 40px;
+    height: 40px;
+    place-items: center;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 0 0 1px color-mix(in oklab, var(--tint) 35%, rgb(40 32 100 / 0.1)), var(--shadow-sm);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .steps li:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    top: 48px;
+    bottom: 8px;
+    left: 19.5px;
+    width: 1px;
+    background: var(--color-line-strong);
+  }
+  .steps h3 { padding-top: 7px; font-size: 1.125rem; font-weight: 600; line-height: 1.45; }
+  .steps p { margin-top: 3px; max-width: 600px; line-height: 1.6; color: var(--color-ink-muted); }
+  .steps :global(code),
+  .points :global(code) {
+    padding: 1px 6px;
+    border-radius: 6px;
+    background: rgb(30 20 70 / 0.07);
+    font-size: 0.9em;
+    color: var(--color-ink);
+    overflow-wrap: anywhere;
+  }
+
+  .points { border-top: 1px solid var(--color-line); }
+  .points li {
+    display: grid;
+    grid-template-columns: 20px minmax(0, 1fr);
+    gap: 16px;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--color-line);
+    line-height: 1.55;
+    color: var(--color-ink-muted);
+  }
+  .points svg { margin-top: 2px; color: var(--color-ink); }
 
   .link-card {
     display: block;

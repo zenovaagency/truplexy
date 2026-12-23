@@ -12,8 +12,8 @@ import '../styles/docs.css';
  * The article page shell: hero, sticky "On this page" list and the `.docs`
  * article. The setup guides, blog, comparisons, use cases and legal pages use
  * it. The hero sits in the home page's light and the article on white. A setup
- * guide passes `doc`, which swaps the list for the documentation's own sidebar
- * and adds previous and next links.
+ * guide passes `doc`: a short header with the facts beside it, the guides on the
+ * left, "On this page" on the right, and previous and next links.
  */
 interface Props {
   title: string;
@@ -28,13 +28,39 @@ interface Props {
   schema?: Record<string, unknown>[];
   /** Which setup guide this is, on /docs pages. */
   doc?: DocPageId;
+  /** Setup guides: short facts shown beside the heading. */
+  facts?: [label: string, value: string][];
 }
-const { title, description, breadcrumbs, eyebrow, heading, lede, toc, schema, doc } = Astro.props;
+const { title, description, breadcrumbs, eyebrow, heading, lede, toc, schema, doc, facts = [] } = Astro.props;
 ---
 
 <Base title={title} description={description} breadcrumbs={breadcrumbs} schema={schema}>
   <Nav />
   <main id="main" class="relative overflow-x-clip">
+    {doc ? (
+    <section class="relative isolate overflow-hidden bg-paper pb-10 pt-[calc(var(--nav-h)+1.5rem)]" aria-labelledby="docs-title">
+      <div class="aura" aria-hidden="true"></div>
+      <div class="hero-foot" aria-hidden="true"></div>
+      <div class="container-t relative z-[1]">
+        <Breadcrumbs items={breadcrumbs} class="hero-in" />
+        <div class="hero-in mt-6 grid items-end gap-x-16 gap-y-7 lg:grid-cols-[minmax(0,1fr)_380px]">
+          <div>
+            <div class="flex items-center gap-4">
+              <slot name="hero-top" />
+              <h1 id="docs-title" class="text-balance text-[clamp(1.85rem,1.4rem+1.6vw,2.75rem)] font-semibold leading-[1.08] tracking-[-0.04em] text-ink">{heading}</h1>
+            </div>
+            <p class="mt-4 max-w-[640px] text-pretty text-[1.0625rem] leading-[1.6] text-[#3f3c54]">{lede}</p>
+            <div class="mt-5 flex flex-wrap gap-3"><slot name="hero-actions" /></div>
+          </div>
+          {facts.length > 0 && (
+            <dl class="guide-facts">
+              {facts.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}
+            </dl>
+          )}
+        </div>
+      </div>
+    </section>
+    ) : (
     <section class="relative isolate overflow-hidden bg-paper pb-14 pt-[calc(var(--nav-h)+clamp(2rem,4vw,3.25rem))]" aria-labelledby="docs-title">
       <div class="aura" aria-hidden="true"></div>
       <div class="hero-foot" aria-hidden="true"></div>
@@ -51,6 +77,7 @@ const { title, description, breadcrumbs, eyebrow, heading, lede, toc, schema, do
         </div>
       </div>
     </section>
+    )}
 
     <div class="bg-ground-white">
     <div class="container-t pb-[var(--section-y)] pt-8 lg:pt-14">
@@ -63,7 +90,7 @@ const { title, description, breadcrumbs, eyebrow, heading, lede, toc, schema, do
         </div>
       </details>
 
-      <div class:list={['grid gap-12', doc ? 'lg:grid-cols-[248px_minmax(0,1fr)] xl:gap-16' : 'lg:grid-cols-[220px_minmax(0,1fr)]']}>
+      <div class:list={['grid gap-12', doc ? 'lg:grid-cols-[232px_minmax(0,1fr)] xl:grid-cols-[232px_minmax(0,1fr)_190px]' : 'lg:grid-cols-[220px_minmax(0,1fr)]']}>
         <nav class="hidden lg:block" aria-label={doc ? 'Documentation' : 'On this page'}>
           {doc ? (
             <div class="docs-side sticky top-[calc(var(--nav-h)+1.25rem)] -ml-2.5 max-h-[calc(100dvh-var(--nav-h)-2.5rem)] overflow-y-auto pb-6 pr-1">
@@ -84,6 +111,19 @@ const { title, description, breadcrumbs, eyebrow, heading, lede, toc, schema, do
           </article>
           {doc && <DocsPager current={doc} />}
         </div>
+
+        {doc && (
+          <nav class="hidden xl:block" aria-label="On this page">
+            <div class="sticky top-[calc(var(--nav-h)+1.75rem)]">
+              <p class="mb-2 text-[0.8125rem] font-semibold text-ink">On this page</p>
+              <ul class="grid border-l border-line text-[0.8125rem] leading-snug" data-spy>
+                {toc.map(([id, label]) => (
+                  <li><a href={`#${id}`} class="-ml-px block border-l-2 border-transparent py-1.5 pl-4 text-ink-muted transition-colors hover:text-ink aria-[current]:border-ink aria-[current]:font-semibold aria-[current]:text-ink">{label}</a></li>
+                ))}
+              </ul>
+            </div>
+          </nav>
+        )}
       </div>
     </div>
     </div>

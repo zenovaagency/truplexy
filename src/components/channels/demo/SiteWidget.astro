@@ -1,6 +1,6 @@
 ---
 import { ArrowUp, Lock, RotateCcw, ShoppingBag, X } from 'lucide-react';
-import type { ChannelDemoData } from '../../../data/channel-pages';
+import type { Scenario } from '../../../data/channel-demos';
 import type { SiteVariant } from './shared';
 import { getImage } from 'astro:assets';
 import bubbly from '../../../assets/brand/bubbly-avatar.png';
@@ -14,7 +14,7 @@ import bubbly from '../../../assets/brand/bubbly-avatar.png';
 
 interface Props {
   variant: SiteVariant;
-  demo: ChannelDemoData;
+  demo: Scenario;
 }
 const { variant, demo } = Astro.props;
 const url = `loomandlane.example${demo.page ?? '/'}`;

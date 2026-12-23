@@ -1,5 +1,7 @@
 ---
 import { DOC_ORDER, docEntry, docToc } from '../../data/doc-nav';
+import { channel, isConnect } from '../../data/channels';
+import { LIVE_IDS, SETUP } from '../../data/channel-setup';
 import { GUIDES } from '../../data/setup-guides';
 
 /**
@@ -17,6 +19,12 @@ const index = DOC_ORDER.flatMap((id) => {
     ...problems,
   ];
 });
+// Channels connected from the dashboard have their steps on the channel page.
+for (const id of LIVE_IDS.filter(isConnect)) {
+  const { name } = channel(id);
+  index.push({ t: name, p: SETUP[id].effort, h: `/channels/${id}#setup`, k: 'connect setup steps' });
+  for (const [title, text] of SETUP[id].steps) index.push({ t: title, p: `${name} · Setup`, h: `/channels/${id}#setup`, k: plain(text) });
+}
 ---
 
 <div class="docs-search" data-docs-search hidden>

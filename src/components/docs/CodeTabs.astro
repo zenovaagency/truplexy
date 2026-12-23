@@ -10,7 +10,8 @@ export interface Tab {
   id: string;
   label: string;
   install?: string;
-  files: { name: string; code: string }[];
+  /** `fold` starts a file closed, with this line saying what it is. */
+  files: { name: string; code: string; fold?: string }[];
   note?: string;
   /** Prose instead of code, for tabs like WordPress. */
   html?: string;
@@ -37,7 +38,16 @@ const { group, tabs, label, remember = group } = Astro.props;
     <div class="panel" role="tabpanel" id={`${group}-panel-${t.id}`} aria-labelledby={`${group}-tab-${t.id}`} data-panel={t.id}>
       {t.html && <div class="prose-sm" set:html={t.html} />}
       {t.install && <CodeBlock name="Terminal" code={t.install} />}
-      {t.files.map((f) => <CodeBlock name={f.name} code={f.code} />)}
+      {t.files.map((f) =>
+        f.fold ? (
+          <details class="fold">
+            <summary><span><b>{f.name}</b>{f.fold}</span></summary>
+            <CodeBlock name={f.name} code={f.code} />
+          </details>
+        ) : (
+          <CodeBlock name={f.name} code={f.code} />
+        ),
+      )}
       {t.note && <p class="note">{t.note}</p>}
     </div>
   ))}
@@ -62,7 +72,8 @@ const { group, tabs, label, remember = group } = Astro.props;
     flex: none;
     border: 0;
     border-radius: 8px;
-    padding: 7px 12px;
+    min-height: 40px;
+    padding: 7px 14px;
     background: transparent;
     font: inherit;
     font-size: 0.85rem;
@@ -86,6 +97,39 @@ const { group, tabs, label, remember = group } = Astro.props;
   :global(.js) .panel[hidden] {
     display: none;
   }
+  .fold {
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 0 0 1px rgb(40 32 100 / 0.1);
+  }
+  .fold summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 12px 18px;
+    border-radius: 14px;
+    list-style: none;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    cursor: pointer;
+  }
+  .fold summary::-webkit-details-marker { display: none; }
+  .fold summary:hover { background: var(--color-surface-2); }
+  .fold summary:focus-visible { outline: 2px solid var(--color-ink); outline-offset: 2px; }
+  .fold b { display: block; font-weight: 600; color: var(--color-ink); }
+  .fold summary::after {
+    content: '';
+    flex: none;
+    width: 8px;
+    height: 8px;
+    margin-top: -4px;
+    border-right: 2px solid var(--color-ink-faint);
+    border-bottom: 2px solid var(--color-ink-faint);
+    transform: rotate(45deg);
+  }
+  .fold[open] summary::after { margin-top: 4px; transform: rotate(-135deg); }
+  .fold[open] > :global(.code-block) { border-radius: 0 0 14px 14px; }
   .note {
     margin: 0;
     font-size: 0.85rem;

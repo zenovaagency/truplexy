@@ -76,6 +76,8 @@ const { current, toc } = Astro.props;
     margin: 6px 0 10px 17px;
     border-left: 1px solid var(--color-line);
   }
+  /* Wide screens list the sections on the right of the article instead. */
+  @media (min-width: 80rem) { .sections { display: none; } }
   .sections a {
     display: block;
     margin-left: -1px;

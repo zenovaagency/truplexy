@@ -2,16 +2,18 @@
 import Docs from '../../layouts/Docs.astro';
 import Button from '../../components/ui/Button.astro';
 import ChannelIcon from '../../components/ui/ChannelIcon';
+import CodeBlock from '../../components/docs/CodeBlock.astro';
 import CodeTabs from '../../components/docs/CodeTabs.astro';
 import DataTable from '../../components/docs/DataTable.astro';
 import Flow from '../../components/docs/Flow.astro';
 import SendingPictures from '../../components/docs/SendingPictures.astro';
 import { SITE } from '../../data/site';
+import { inline } from '../../lib/inline';
 import { techArticle } from '../../lib/schema';
 import { docPlatformHeading, docToc } from '../../data/doc-nav';
 import { channel } from '../../data/channels';
 import { OVERVIEW_IDS } from '../../data/channel-pages';
-import { COMMON_TROUBLESHOOTING, DOC_IDS, DOC_SEO_TITLES, GUIDES, availability, docsHref, type DocId } from '../../data/setup-guides';
+import { COMMON_TROUBLESHOOTING, DOC_IDS, DOC_SEO_TITLES, GUIDES, availability, docsHref, stepText, type DocId } from '../../data/setup-guides';
 import { codeTabs, webhookTabs, verifyTabs } from '../../data/snippets';
 import { CHAT_API_ENDPOINTS, CUSTOMER_RULES } from '../../../dashboard/src/features/integrations/snippets/chat-api';
 
@@ -60,11 +62,18 @@ const troubleshooting = [...guide.troubleshooting, ...(relays ? COMMON_TROUBLESH
 const channelLabel = guide.channelType === 'website' ? 'Website' : guide.channelType === 'custom' ? 'Custom' : ch.name;
 const where = kind === 'widget' ? 'your site' : ch.name;
 const next = guide.next.slice(0, 3);
+
+const langs = (code.length ? code : hooks).map((t) => t.label);
+const facts: [string, string][] = [
+  ['Plan', plan.text === 'Every plan' ? plan.text : `${plan.text}${plan.detail ? ` (${plan.detail})` : ''}`],
+  ['Sample code', isWordPress ? 'None needed' : langs.join(', ')],
+  ...(isHooks ? [] : [['Team replies', isWordPress ? 'In the chat, live' : `Through a webhook, on ${availability('Webhooks').text}`] as [string, string]]),
+];
 ---
 
 <Docs
   title={DOC_SEO_TITLES[id]}
-  schema={[techArticle(heading, `/docs/${id}`)]}
+  schema={[techArticle(heading, `/docs/${id}`, guide.summary)]}
   description={guide.summary}
   breadcrumbs={[{ name: 'Docs', path: '/docs' }, { name: guide.name, path: `/docs/${id}` }]}
   eyebrow={`Setup guide · ${guide.name}`}
@@ -72,14 +81,12 @@ const next = guide.next.slice(0, 3);
   lede={guide.summary}
   toc={docToc(id)}
   doc={id}
+  facts={facts}
 >
   <Fragment slot="hero-top">
-    <div class="mb-5 flex items-center gap-3">
-      <span class="grid h-12 w-12 place-items-center rounded-2xl border border-line bg-surface shadow-sm" aria-hidden="true">
-        <ChannelIcon id={id} size={24} />
-      </span>
-      {ch.status === 'soon' && <span class="soon-tag">Coming soon</span>}
-    </div>
+    <span class="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-white shadow-md" aria-hidden="true">
+      <ChannelIcon id={id} size={24} />
+    </span>
   </Fragment>
   <Fragment slot="hero-actions">
     <Button href={`${SITE.dashboardUrl}/`}>{isHooks ? 'Set up the webhook' : 'Get a chat key'}</Button>
@@ -91,8 +98,6 @@ const next = guide.next.slice(0, 3);
     <li>A Truplexy account on <strong>{plan.text === 'Every plan' ? 'any plan' : plan.text}</strong>{plan.detail ? ` (${plan.detail})` : ''}.</li>
     {guide.needs.map((n) => <li>{n}</li>)}
   </ul>
-  <p>What you’ll connect:</p>
-  <Flow nodes={guide.flow} description={guide.flowLabel} />
   {guide.env.length > 0 && (
     <Fragment>
       <p>Secrets the code reads from the environment{isHooks ? '' : <Fragment>, besides <code>TRUPLEXY_CHAT_KEY</code></Fragment>}:</p>
@@ -104,7 +109,7 @@ const next = guide.next.slice(0, 3);
     <Fragment>
       <h2 id="setup">1. Create the webhook</h2>
       <ol>
-        {guide.steps.map((s) => <li>{s}</li>)}
+        {guide.steps.map((s) => <li set:html={inline(stepText(s))} />)}
       </ol>
       <p>Each bot has one webhook. The URL is <code>https://</code>, up to 2000 characters, with no user name, password or <code>#</code> fragment. Saving with <code>enabled: false</code> pauses deliveries. Events are sent for conversations started through the chat API.</p>
 
@@ -141,7 +146,7 @@ const next = guide.next.slice(0, 3);
         <Fragment>
           <h2 id="calls">2. Call the chat API</h2>
           <ol>
-            {guide.steps.map((s) => <li>{s}</li>)}
+            {guide.steps.map((s) => <li set:html={inline(stepText(s))} />)}
           </ol>
           <DataTable
             headers={['Method', 'Endpoint', 'Behavior']}
@@ -173,7 +178,12 @@ const next = guide.next.slice(0, 3);
         <Fragment>
           <h2 id="platform">{platformHeading}</h2>
           <ol>
-            {guide.steps.map((s) => <li>{s}</li>)}
+            {guide.steps.map((s) => (
+              <li>
+                <span set:html={inline(stepText(s))} />
+                {typeof s !== 'string' && <CodeBlock name={s.name} code={s.code} lang="txt" />}
+              </li>
+            ))}
           </ol>
 
           {code.length > 0 && (
@@ -182,7 +192,7 @@ const next = guide.next.slice(0, 3);
               {kind === 'widget' ? (
                 <p>One file is the route and the widget. Save it, activate it, and the chat button appears on every page.</p>
               ) : (
-                <p>This handler keeps one Truplexy conversation per customer thread, asks Truplexy for the reply and sends it back on {where}. The second file calls the chat API; it is the same on every channel. The sample keeps threads in memory: use your database in production.</p>
+                <p>This handler keeps one Truplexy conversation per customer thread, asks Truplexy for the reply and sends it back on {where}. The sample keeps threads in memory: use your database in production.</p>
               )}
               <CodeTabs group="code" remember="lang" label="Your server language" tabs={code} />
             </Fragment>
@@ -225,7 +235,9 @@ const next = guide.next.slice(0, 3);
             Truplexy matches people by their contacts, so one person across channels is one customer. {guide.contactType && (relays ? <Fragment>On {ch.name}, send the person as a <code>{guide.contactType}</code> contact; </Fragment> : <Fragment>Contact types are yours to choose: <code>{guide.contactType}</code> works well for your own users' IDs; </Fragment>)}add any others you know, such as an email address.
             Create the conversation with the returned <code>customer_id</code>, and its tickets inherit the customer and the channel.
           </p>
-          <ul>{CUSTOMER_RULES.map((rule) => <li>{rule}</li>)}</ul>
+          {isApi
+            ? <ul>{CUSTOMER_RULES.map((rule) => <li>{rule}</li>)}</ul>
+            : <p>If a contact already belongs to someone else, the call returns <code>CUSTOMER_CONFLICT</code> and changes nothing. The formats and limits are in the <a href="/docs/api#identity">chat API guide</a>.</p>}
         </Fragment>
       )}
     </Fragment>
@@ -246,6 +258,10 @@ const next = guide.next.slice(0, 3);
       <li>Take it over and reply from the ticket. Your reply should appear {isApi ? 'through your webhook' : `on ${where}`}.</li>
     </ul>
   )}
+
+  <h2 id="how">How it works</h2>
+  <p>{guide.flowLabel}</p>
+  <Flow nodes={guide.flow} description={guide.flowLabel} />
 
   <h2 id="troubleshooting">Troubleshooting</h2>
   <DataTable headers={['Problem', 'Fix']} rows={troubleshooting} codeFirst={false} />

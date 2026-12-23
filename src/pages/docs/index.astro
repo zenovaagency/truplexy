@@ -5,10 +5,15 @@ import Footer from '../../components/chrome/Footer.astro';
 import DocsSearch from '../../components/docs/DocsSearch.astro';
 import Button from '../../components/ui/Button.astro';
 import ChannelIcon from '../../components/ui/ChannelIcon';
+import FaqList from '../../components/ui/FaqList.astro';
 import { SITE } from '../../data/site';
-import { SOON_CHANNELS, listNames } from '../../data/channels';
-import { DOC_GROUPS } from '../../data/setup-guides';
+import { SOON_CHANNELS, channel, isConnect, listNames, type ChannelId } from '../../data/channels';
+import { LIVE_IDS, SETUP, type LiveChannelId } from '../../data/channel-setup';
+import { DOC_GROUPS, availability, docsHref, type DocChannelId } from '../../data/setup-guides';
 import { docEntry, docToc } from '../../data/doc-nav';
+import { langsFor } from '../../data/snippets';
+import { LANG_LABEL } from '../../../dashboard/src/features/integrations/snippets/types';
+import { faqPage } from '../../lib/schema';
 
 const concepts: [term: string, what: string, href: string, link: string][] = [
   ['Chat key', 'The secret your server uses to talk to Truplexy, for channels you run yourself. It can be bound to one channel, and never goes in a browser, app or theme. Connected platforms need none.', '/docs/api#key', 'Issuing a key'],
@@ -18,23 +23,37 @@ const concepts: [term: string, what: string, href: string, link: string][] = [
   ['Webhook', 'A signed event sent to your server when your team replies or a ticket changes, so your integration can deliver it.', '/docs/webhooks', 'Webhooks'],
 ];
 
-const GROUP_NOTE: Record<string, string> = {
-  website: 'Put the chat on a site or a store you run.',
-  messaging: 'Your server passes messages between the platform and Truplexy.',
-  build: 'Connect anything else your customers write on.',
+/** Where each channel's steps are: its guide here, or its channel page for the ones connected from the dashboard. */
+const setupPath = (id: LiveChannelId) => (isConnect(id) ? `/channels/${id}#setup` : docsHref(id as DocChannelId));
+const picker = [
+  { label: 'No code', note: 'Connect these from the dashboard, or with a plugin.', ids: LIVE_IDS.filter((id) => isConnect(id) || id === 'wordpress' || id === 'woocommerce') },
+  { label: 'A little code', note: 'These need a small route or handler on your server.', ids: LIVE_IDS.filter((id) => !isConnect(id) && id !== 'wordpress' && id !== 'woocommerce') },
+];
+
+const langs = (id: ChannelId) => {
+  const names = langsFor(id).map((l) => LANG_LABEL[l]);
+  return `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`;
 };
+const faq: [string, string][] = [
+  ['How long does it take to set up Truplexy?', 'It depends on the channel. Discord connects in one click, Shopify in one click plus a switch in your theme, and WordPress with one plugin. WhatsApp goes through your own Meta app, so plan a good part of a day the first time. Telegram and email need a developer and a server.'],
+  ['Where do I keep the chat key?', 'On your server only, as TRUPLEXY_CHAT_KEY. Never put it in a website, a mobile app or a theme file, because anyone could copy it. Channels you connect from the dashboard don’t need one.'],
+  ['Which languages have sample code?', `Telegram and email have it for ${langs('telegram')}. The REST API and webhooks have it for ${langs('api')}.`],
+  ['Why did the assistant stop replying?', 'Usually because a person has taken over the conversation: the assistant stays quiet while they have it. If it is quiet everywhere, check that the channel is switched on under Integrations and that this month’s AI replies aren’t used up.'],
+  ['Why don’t my team’s replies reach the customer?', `On Telegram, email and channels you build yourself, replies travel through a webhook. Webhooks are on ${availability('Webhooks').text}. Check that yours is https, answers within 2.5 seconds and verifies the signature.`],
+];
 // Shown under each guide: where people most often jump to.
 const isStep = (label: string) => /^\d\. |Troubleshooting|WooCommerce|Events|custom channel/.test(label);
 ---
 
 <Base
   title="AI Customer Support Setup Docs | Truplexy"
-  description="Set up Truplexy: a quickstart, the core concepts, and setup guides for the website chat SDK, WordPress, Telegram, email, the REST API and webhooks."
+  description="Set up Truplexy: steps for every channel, a quickstart, and guides for the website chat SDK, WordPress, Telegram, email, the REST API and webhooks."
   breadcrumbs={[{ name: 'Docs', path: '/docs' }]}
+  schema={[faqPage('/docs', faq)]}
 >
   <Nav />
   <main id="main" class="relative overflow-x-clip">
-    <section class="relative z-[2] isolate bg-paper pb-24 pt-[calc(var(--nav-h)+44px)] sm:pt-[calc(var(--nav-h)+64px)]" aria-labelledby="docs-title">
+    <section class="relative z-[2] isolate bg-paper pb-16 pt-[calc(var(--nav-h)+36px)] sm:pt-[calc(var(--nav-h)+48px)]" aria-labelledby="docs-title">
       <div class="aura" aria-hidden="true"></div>
       <div class="hero-foot" aria-hidden="true"></div>
       <div class="container-t relative z-[1] text-center">
@@ -42,22 +61,48 @@ const isStep = (label: string) => /^\d\. |Troubleshooting|WooCommerce|Events|cus
           Set up AI support on your channels.
         </h1>
         <p class="hero-in mx-auto mt-4 max-w-[620px] text-pretty text-[clamp(1rem,0.95rem+0.25vw,1.125rem)] leading-[1.55] text-[#3f3c54]" style="--d:70ms">
-          A quickstart, the few ideas every guide relies on, and step-by-step setup for the channels you run yourself.
+          Pick a channel to see its steps, or search for a section or an error code.
         </p>
         <div class="hero-in relative z-[3] mt-8" style="--d:140ms"><DocsSearch /></div>
-        <div class="hero-in mt-6 flex flex-wrap justify-center gap-3" style="--d:200ms">
-          <Button href={SITE.signupUrl}>Create an account</Button>
-          <Button href="/docs/web-sdk" variant="ghost" arrow={false}>Website chat SDK</Button>
+      </div>
+    </section>
+
+    <section id="channels" class="bg-ground-white pb-[var(--section-y)] pt-2" aria-labelledby="pick-title">
+      <div class="container-t">
+        <h2 id="pick-title" class="h2">Which channel are you setting up?</h2>
+        <div class="mt-8 grid gap-x-14 gap-y-12 lg:grid-cols-2">
+          {picker.map((g) => (
+            <div>
+              <h3 class="text-[1.125rem] font-semibold">{g.label}</h3>
+              <p class="mt-1 text-ink-muted">{g.note}</p>
+              <ul class="picker mt-4">
+                {g.ids.map((id) => (
+                  <li>
+                    <a href={setupPath(id)}>
+                      <ChannelIcon id={id} size={22} />
+                      <span class="pick-name">{channel(id).name}</span>
+                      <span class="pick-note">{SETUP[id].effort}</span>
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+              {g.label === 'A little code' && (
+                <p class="mt-6 text-ink-muted">Somewhere else? <a href="/docs/api#custom-channel" class="font-semibold text-ink underline decoration-line-strong underline-offset-[3px] hover:decoration-current">Build a custom channel</a> on the REST API.</p>
+              )}
+            </div>
+          ))}
         </div>
       </div>
     </section>
 
-    <section id="quickstart" class="bg-ground-white pb-[var(--section-y)] pt-6" aria-labelledby="quickstart-title">
+    <section id="quickstart" class="section bg-ground-cream" aria-labelledby="quickstart-title">
       <div class="container-t">
         <div class="grid gap-10 lg:grid-cols-[300px_minmax(0,1fr)] lg:gap-20">
           <div class="lg:sticky lg:top-[calc(var(--nav-h)+2rem)] lg:self-start">
             <h2 id="quickstart-title" class="h2">Quickstart</h2>
             <p class="mt-3 text-ink-muted">From a new account to the first answered customer.</p>
+            <div class="mt-6"><Button href={SITE.signupUrl}>Create an account</Button></div>
           </div>
           <ol class="steps">
             <li>
@@ -70,11 +115,7 @@ const isStep = (label: string) => /^\d\. |Troubleshooting|WooCommerce|Events|cus
             </li>
             <li>
               <h3>Connect a channel</h3>
-              <p>Open <strong>Integrations → Add a channel</strong>. Discord and Shopify connect with one click: sign in to the platform and approve. WhatsApp, Messenger and Instagram go through your own Meta app, with a step-by-step guide.{SOON_CHANNELS.length > 0 && <> {listNames(SOON_CHANNELS)} {SOON_CHANNELS.length > 1 ? 'are' : 'is'} coming soon.</>} <a href="/channels">See every channel</a></p>
-            </li>
-            <li>
-              <h3>Or run one yourself</h3>
-              <p>For the channels in the guides below, issue a chat key there and follow the guide: the steps on the platform, then a small piece of server code. Keep the key on your server.</p>
+              <p>Open <strong>Integrations → Add a channel</strong>. Discord and Shopify connect with one click: sign in to the platform and approve. WhatsApp, Messenger and Instagram go through your own Meta app, with a step-by-step guide.{SOON_CHANNELS.length > 0 && <> {listNames(SOON_CHANNELS)} {SOON_CHANNELS.length > 1 ? 'are' : 'is'} coming soon.</>} For website chat, Telegram and email, issue a chat key there and follow the guide.</p>
             </li>
             <li>
               <h3>Answer what needs a person</h3>
@@ -85,40 +126,31 @@ const isStep = (label: string) => /^\d\. |Troubleshooting|WooCommerce|Events|cus
       </div>
     </section>
 
-    <section class="section bg-ground-cream" aria-labelledby="guides-title">
+    <section class="section bg-ground-white" aria-labelledby="guides-title">
       <div class="container-t">
-        <h2 id="guides-title" class="h2">Setup guides</h2>
-        <div class="mt-10 grid gap-12">
-          {DOC_GROUPS.map((g) => (
-            <div id={g.id} class="grid scroll-mt-[calc(var(--nav-h)+1.5rem)] gap-5 lg:grid-cols-[300px_minmax(0,1fr)] lg:gap-20">
-              <div>
-                <h3 class="text-[1.125rem] font-semibold">{g.label}</h3>
-                <p class="mt-1.5 max-w-[280px] text-[0.9375rem] leading-relaxed text-ink-muted">{GROUP_NOTE[g.id]}</p>
+        <h2 id="guides-title" class="h2">Guides with code</h2>
+        <p class="mt-3 max-w-[560px] text-ink-muted">The full reference for channels you run yourself, and for anything you build.</p>
+        <div class="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          {DOC_GROUPS.flatMap((g) => g.ids).map((id) => {
+            const doc = docEntry(id);
+            return (
+              <div class="guide">
+                <a href={doc.href} class="top">
+                  <span class="icon" aria-hidden="true"><ChannelIcon id={id} size={20} /></span>
+                  <span class="name">{doc.name}</span>
+                  <span class="blurb">{doc.blurb}</span>
+                </a>
+                <ul>
+                  {docToc(id).filter(([, label]) => isStep(label)).slice(0, 5).map(([anchor, label]) => <li><a href={`${doc.href}#${anchor}`}>{label}</a></li>)}
+                </ul>
               </div>
-              <div class="grid gap-4 md:grid-cols-2">
-                {g.ids.map((id) => {
-                  const doc = docEntry(id);
-                  return (
-                    <div class="guide">
-                      <a href={doc.href} class="top">
-                        <span class="icon" aria-hidden="true"><ChannelIcon id={id} size={20} /></span>
-                        <span class="name">{doc.name}</span>
-                        <span class="blurb">{doc.blurb}</span>
-                      </a>
-                      <ul>
-                        {docToc(id).filter(([, label]) => isStep(label)).slice(0, 5).map(([anchor, label]) => <li><a href={`${doc.href}#${anchor}`}>{label}</a></li>)}
-                      </ul>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </div>
     </section>
 
-    <section id="concepts" class="section bg-ground-white" aria-labelledby="concepts-title">
+    <section id="concepts" class="section bg-ground-cream" aria-labelledby="concepts-title">
       <div class="container-t">
         <div class="grid gap-10 lg:grid-cols-[300px_minmax(0,1fr)] lg:gap-20">
           <div class="lg:sticky lg:top-[calc(var(--nav-h)+2rem)] lg:self-start">
@@ -134,7 +166,14 @@ const isStep = (label: string) => /^\d\. |Troubleshooting|WooCommerce|Events|cus
             ))}
           </dl>
         </div>
-        <p class="mt-16 text-center text-[0.95rem] text-ink-faint">
+      </div>
+    </section>
+
+    <section id="faq" class="section bg-ground-white" aria-labelledby="faq-title">
+      <div class="container-t">
+        <h2 id="faq-title" class="h2 text-center">Questions about setup</h2>
+        <div class="mx-auto mt-10 max-w-[820px]"><FaqList faq={faq} /></div>
+        <p class="mt-14 text-center text-[0.95rem] text-ink-faint">
           Want to know what a channel does before setting it up? <a href="/channels" class="font-semibold text-ink hover:underline">See the channels</a>. Stuck? <a href={`mailto:${SITE.email}`} class="font-semibold text-ink hover:underline">Email us</a>.
         </p>
       </div>
@@ -187,6 +226,27 @@ const isStep = (label: string) => /^\d\. |Troubleshooting|WooCommerce|Events|cus
     text-decoration: underline;
     text-decoration-color: var(--color-line-strong);
     text-underline-offset: 3px;
+  }
+
+  .picker { border-top: 1px solid var(--color-line); }
+  .picker li { border-bottom: 1px solid var(--color-line); }
+  .picker a {
+    display: grid;
+    grid-template-columns: 22px 148px minmax(0, 1fr) 16px;
+    align-items: center;
+    gap: 14px;
+    min-height: 60px;
+    padding: 8px 2px;
+  }
+  .pick-name { font-weight: 600; }
+  .pick-note { font-size: 0.9375rem; line-height: 1.4; color: var(--color-ink-muted); }
+  .picker a > :global(svg:last-child) { color: var(--color-ink-faint); transition: transform 0.2s; }
+  .picker a:hover .pick-name { text-decoration: underline; text-underline-offset: 3px; }
+  .picker a:hover > :global(svg:last-child) { transform: translateX(3px); }
+  @media (max-width: 520px) {
+    .picker a { grid-template-columns: 22px minmax(0, 1fr) 16px; row-gap: 0; }
+    .pick-note { grid-column: 2; grid-row: 2; }
+    .picker a > :global(svg:last-child) { grid-column: 3; grid-row: 1 / span 2; }
   }
 
   .guide {

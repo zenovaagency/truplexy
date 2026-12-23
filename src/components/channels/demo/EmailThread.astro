@@ -1,13 +1,13 @@
 ---
 import { Archive, ArrowLeft, Forward, Reply, Star, Trash2 } from 'lucide-react';
-import type { ChannelDemoData } from '../../../data/channel-pages';
+import type { Scenario } from '../../../data/channel-demos';
 import { initials, times } from './shared';
 import { getImage } from 'astro:assets';
 import bubbly from '../../../assets/brand/bubbly-avatar.png';
 
 /** The customer's own inbox: one email thread with the store's support address. */
 interface Props {
-  demo: ChannelDemoData;
+  demo: Scenario;
 }
 const { demo } = Astro.props;
 const at = times(demo.lines.length);

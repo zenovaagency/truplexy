@@ -1,6 +1,6 @@
 ---
 import { Camera, CheckCheck, ChevronLeft, Image, Info, Mic, Paperclip, Phone, Plus, Smile, ThumbsUp, Video } from 'lucide-react';
-import type { ChannelDemoData } from '../../../data/channel-pages';
+import type { Scenario } from '../../../data/channel-demos';
 import { times, type PhoneVariant } from './shared';
 import { getImage } from 'astro:assets';
 import bubbly from '../../../assets/brand/bubbly-avatar.png';
@@ -12,7 +12,7 @@ import bubbly from '../../../assets/brand/bubbly-avatar.png';
 
 interface Props {
   variant: PhoneVariant;
-  demo: ChannelDemoData;
+  demo: Scenario;
 }
 const { variant, demo } = Astro.props;
 const at = times(demo.lines.length);

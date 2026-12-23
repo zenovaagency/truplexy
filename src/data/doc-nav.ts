@@ -65,6 +65,6 @@ export function docToc(id: DocPageId): [string, string][] {
     }
     if (relays || isApi) toc.push(['identity', 'Customer identity']);
   }
-  toc.push(['try', 'Test it'], ['troubleshooting', 'Troubleshooting'], ['next', 'Next steps']);
+  toc.push(['try', 'Test it'], ['how', 'How it works'], ['troubleshooting', 'Troubleshooting'], ['next', 'Next steps']);
   return toc;
 }
