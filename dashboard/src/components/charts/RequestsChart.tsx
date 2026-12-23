@@ -1,6 +1,7 @@
-import { Bar, CartesianGrid, ComposedChart, Line, ResponsiveContainer, Tooltip, XAxis, YAxis, type TooltipContentProps } from 'recharts';
+import { Bar, CartesianGrid, ComposedChart, Curve, Line, matchByIndex, ResponsiveContainer, Tooltip, XAxis, YAxis, type LineDrawShapeProps, type TooltipContentProps } from 'recharts';
 import { formatDay, formatNumber } from '@/lib/format';
 import { formatLatency } from '@/lib/performance';
+import { useChartMotion } from './motion';
 
 export interface RequestsChartDay {
   date: string;
@@ -40,8 +41,14 @@ function Tip({ active, payload, label }: TooltipContentProps) {
   );
 }
 
+/** The whole line at every step. Recharts' own shape also draws it in from the left the first time it moves. */
+function WholeLine({ visibleLength: _v, isEntrance: _e, isAnimating: _a, animationElapsedTime: _t, ...curve }: LineDrawShapeProps) {
+  return <Curve {...curve} />;
+}
+
 /** Requests and errors per day as bars, p95 latency as a line on the right axis. */
 export default function RequestsChart({ data, height = 260 }: { data: RequestsChartDay[]; height?: number }) {
+  const { marks } = useChartMotion(data);
   return (
     <div style={{ height }} className="w-full [&_.recharts-surface]:overflow-visible">
       <ResponsiveContainer width="100%" height="100%">
@@ -51,8 +58,8 @@ export default function RequestsChart({ data, height = 260 }: { data: RequestsCh
           <YAxis yAxisId="count" {...axis} width={44} allowDecimals={false} tickFormatter={compact} />
           <YAxis yAxisId="ms" orientation="right" {...axis} width={52} tickFormatter={(n: number) => formatLatency(n)} />
           <Tooltip cursor={{ fill: 'var(--color-surface-2)' }} content={(p) => <Tip {...(p as TooltipContentProps)} />} />
-          <Bar yAxisId="count" dataKey="requests" name="Requests" fill="var(--chart-1)" radius={[4, 4, 0, 0]} maxBarSize={18} isAnimationActive={false} />
-          <Bar yAxisId="count" dataKey="errors" name="Errors" fill="var(--chart-3)" radius={[4, 4, 0, 0]} maxBarSize={18} isAnimationActive={false} />
+          <Bar yAxisId="count" dataKey="requests" name="Requests" fill="var(--chart-1)" radius={[4, 4, 0, 0]} maxBarSize={18} animationMatchBy={matchByIndex} {...marks} />
+          <Bar yAxisId="count" dataKey="errors" name="Errors" fill="var(--chart-3)" radius={[4, 4, 0, 0]} maxBarSize={18} animationMatchBy={matchByIndex} {...marks} />
           <Line
             yAxisId="ms"
             type="monotone"
@@ -62,9 +69,10 @@ export default function RequestsChart({ data, height = 260 }: { data: RequestsCh
             strokeWidth={2}
             strokeDasharray="6 4"
             connectNulls={false}
+            shape={WholeLine}
             dot={{ r: 2.5, strokeWidth: 0, fill: 'var(--chart-2)' }}
             activeDot={{ r: 4, strokeWidth: 2, stroke: 'var(--color-surface)' }}
-            isAnimationActive={false}
+            {...marks}
           />
         </ComposedChart>
       </ResponsiveContainer>

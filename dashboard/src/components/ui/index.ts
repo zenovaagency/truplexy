@@ -5,6 +5,7 @@ export * from './overlay';
 export * from './confirm';
 export * from './display';
 export * from './layout';
+export * from './rolling-number';
 export * from './code';
 export * from './status';
 export * from './status-glyph';

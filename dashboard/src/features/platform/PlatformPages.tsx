@@ -1867,6 +1867,8 @@ export function PlatformUsage() {
   const range = useMemo(() => dayRange(Number(days)), [days]);
   const q = usePlatformUsage(range, group);
   const rows = q.data?.data ?? [];
+  // Kept between renders: a new array would read as new data and animate the chart.
+  const byDay = useMemo(() => q.data?.data.map((r) => ({ ...r, date: r.key })) ?? [], [q.data]);
   const total = rows.reduce((a, r) => ({ cost: a.cost + r.estimated_cost, billed: a.billed + r.billed_cost, req: a.req + r.requests, tok: a.tok + r.total_tokens }), { cost: 0, billed: 0, req: 0, tok: 0 });
   return (
     <Page>
@@ -1890,7 +1892,7 @@ export function PlatformUsage() {
               <Skeleton className="h-[240px]" />
             ) : group === 'day' ? (
               <TrendChart
-                data={rows.map((r) => ({ ...r, date: r.key }))}
+                data={byDay}
                 series={[
                   { key: 'estimated_cost', label: 'OpenRouter cost', slot: 1 },
                   { key: 'billed_cost', label: 'Billed', slot: 2 },

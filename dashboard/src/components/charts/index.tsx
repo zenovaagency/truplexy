@@ -1,6 +1,6 @@
 import { lazy, Suspense, type ReactNode } from 'react';
 import { cn } from '@/lib/cn';
-import { Skeleton } from '@/components/ui';
+import { RollingNumber, Skeleton } from '@/components/ui';
 import type { RequestsChartDay } from './RequestsChart';
 import type { Series, TrendChartProps } from './TrendChart';
 
@@ -68,12 +68,12 @@ export function BarList({
           <div className="flex items-baseline justify-between gap-3 text-[0.8125rem]">
             <span className="truncate font-medium text-ink">{i.label}</span>
             <span className="shrink-0 text-xs tabular-nums text-ink-muted">
-              {format(i.value)}
+              <RollingNumber value={format(i.value)} />
               {i.hint && <span className="ml-2 text-ink-faint">{i.hint}</span>}
             </span>
           </div>
           <div className="h-2 overflow-hidden rounded-full bg-surface">
-            <div className="h-full rounded-full bg-[var(--chart-1)]" style={{ width: `${Math.max(2, (i.value / top) * 100)}%` }} />
+            <div className="h-full rounded-full bg-[var(--chart-1)] transition-[width] duration-700 ease-[var(--ease-out-expo)]" style={{ width: `${Math.max(2, (i.value / top) * 100)}%` }} />
           </div>
         </li>
       ))}

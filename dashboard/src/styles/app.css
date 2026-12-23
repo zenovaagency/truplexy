@@ -1059,6 +1059,88 @@
   animation: route-bar 1s ease-in-out infinite;
 }
 
+/* Rolling numbers (ui/rolling-number.tsx): each digit is a 0–9 strip behind a one-digit window, as on the marketing
+ * site's prices. The window is a little taller than the digit, so its edge fade only touches empty space at rest. */
+.roll {
+  --cell: 1.15em;
+  --roll-ms: 700ms;
+  position: relative;
+  display: inline-flex;
+  margin-block: calc((1em - var(--cell)) / 2);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--cell);
+  white-space: pre;
+}
+
+/* A 1fr track is as wide as its content and 0fr is nothing, so a column can open and close at its real width. */
+.roll-col {
+  --delay: calc(var(--col) * 40ms);
+  display: inline-grid;
+  grid-template-columns: 1fr;
+  transition:
+    grid-template-columns var(--roll-ms) var(--ease-out-expo),
+    opacity var(--roll-ms) var(--ease-out-expo);
+}
+
+.roll-col > * {
+  min-width: 0;
+}
+
+.roll-col[data-entering] > .roll-text,
+.roll-col[data-leaving] > .roll-text {
+  overflow-x: clip;
+}
+
+.roll-col[data-leaving] {
+  grid-template-columns: 0fr;
+  opacity: 0;
+}
+
+@starting-style {
+  .roll-col[data-entering] {
+    grid-template-columns: 0fr;
+    opacity: 0;
+  }
+  .roll-col[data-entering] .roll-strip {
+    translate: 0 0;
+  }
+}
+
+.roll-text::before {
+  content: attr(data-text);
+}
+
+.roll-reel {
+  height: var(--cell);
+  overflow: clip;
+  mask-image: linear-gradient(transparent, #000 16%, #000 84%, transparent);
+}
+
+.roll-strip {
+  display: block;
+  translate: 0 calc(var(--d) * var(--cell) * -1);
+  transition: translate var(--roll-ms) var(--ease-out-expo) var(--delay);
+}
+
+.roll-strip::before {
+  content: '0\A 1\A 2\A 3\A 4\A 5\A 6\A 7\A 8\A 9';
+}
+
+/* Two copies of one blur: a digit alternates between them, so every change plays it again. */
+.roll-strip[data-turn='odd'] {
+  animation: roll-blur-odd var(--roll-ms) var(--ease-out-expo) var(--delay);
+}
+.roll-strip[data-turn='even'] {
+  animation: roll-blur-even var(--roll-ms) var(--ease-out-expo) var(--delay);
+}
+
+@keyframes roll-blur-odd {
+  30% { filter: blur(1.2px); }
+}
+@keyframes roll-blur-even {
+  30% { filter: blur(1.2px); }
+}
+
 /* Theme change. With View Transitions the new theme is revealed by a growing circle (lib/theme.ts), so the two
  * snapshots must not cross-fade on their own. Elsewhere, html.theme-fade eases the colours for a moment. */
 ::view-transition-old(root),
@@ -1091,5 +1173,8 @@ html.theme-fade *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+  .roll-col {
+    --delay: 0ms;
   }
 }
