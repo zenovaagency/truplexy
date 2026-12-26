@@ -118,7 +118,7 @@ export const PAGES: Record<OverviewId, ChannelPage> = {
       ['Where do the answers come from?', 'From the articles and files you add to your knowledge base. When the assistant can’t find a reliable answer it says so, asks a question or offers a person.'],
     ],
     planLabel: 'Discord',
-    related: ['telegram', 'slack', 'web'],
+    related: ['telegram', 'whatsapp', 'web'],
   },
 
   whatsapp: {
@@ -211,7 +211,7 @@ export const PAGES: Record<OverviewId, ChannelPage> = {
       ['How does my team answer an email?', `${webhookReplies} Your server sends it by email.`],
     ],
     planLabel: 'Email',
-    related: ['web', 'hubspot', 'zendesk'],
+    related: ['web', 'whatsapp', 'telegram'],
   },
 
   shopify: {
@@ -282,83 +282,6 @@ export const PAGES: Record<OverviewId, ChannelPage> = {
     planLabel: 'Website chat',
     related: ['woocommerce', 'web', 'shopify'],
   },
-
-  hubspot: {
-    blurb: 'Answer HubSpot conversations inbox threads automatically.',
-    summary: 'Answer threads in your HubSpot conversations inbox automatically, with each customer matched to the rest of their history.',
-    capabilities: [
-      'Answers new messages in your HubSpot conversations inbox.',
-      'Matches the sender to their history on your other channels.',
-      'Leaves the thread to your team when a person should help.',
-      'Every conversation that needs follow-up becomes a ticket.',
-    ],
-    recognisedBy: 'Their HubSpot contact, or their email address.',
-    teamRepliesFrom: 'Tickets in the Truplexy dashboard. The reply reaches the HubSpot thread.',
-    setup: 'One click in the dashboard: sign in to HubSpot and approve the Truplexy app. No code.',
-    faq: [
-      ['Can I connect HubSpot now?', 'Not yet. The HubSpot integration is coming soon. Until then, website chat, email and WhatsApp work today.'],
-    ],
-    planLabel: 'HubSpot',
-    related: ['zendesk', 'email', 'slack'],
-  },
-
-  zendesk: {
-    blurb: 'Send first replies on new Zendesk tickets.',
-    summary: 'Send a first reply on every new Zendesk ticket within seconds, from an agent account you choose, so customers aren’t left waiting in the queue.',
-    capabilities: [
-      'Answers each new ticket with a public reply within seconds.',
-      'Replies as an agent account you choose.',
-      'Recognises the requester and their history on your other channels.',
-      'Leaves the ticket to your team when a person should help.',
-    ],
-    recognisedBy: 'Their Zendesk requester.',
-    teamRepliesFrom: 'Tickets in the Truplexy dashboard. The reply is posted on the Zendesk ticket.',
-    setup: 'One click in the dashboard: sign in to Zendesk as the agent the assistant replies as, and approve. No code.',
-    faq: [
-      ['Can I connect Zendesk now?', 'Not yet. The Zendesk integration is coming soon. Until then, website chat, email and WhatsApp work today.'],
-      ['Will customers know it’s an assistant?', 'The plan is for replies to be posted by the agent account you connect with, so you can name and sign it the way you want.'],
-    ],
-    planLabel: 'Zendesk',
-    related: ['hubspot', 'email', 'slack'],
-  },
-
-  slack: {
-    blurb: 'Get escalations in Slack and reply to customers from a thread.',
-    summary: 'Get escalated conversations in a Slack channel and answer customers from the thread. Slack is where your team works; customers stay on their own channel.',
-    capabilities: [
-      'Posts each escalation to your support channel, so the right teammate can pick it up.',
-      'A teammate replies in the thread, and the customer gets it on the channel they wrote from.',
-      'Every reply is recorded on the ticket, so nothing is lost outside Slack.',
-    ],
-    recognisedBy: 'Customers aren’t on Slack. Your teammates are, and their replies are recorded under their names.',
-    teamRepliesFrom: 'A Slack thread. Replies are recorded on the ticket too.',
-    setup: 'One click in the dashboard: add the Truplexy app to your workspace and pick the support channel. No code.',
-    faq: [
-      ['Can I connect Slack now?', 'Not yet. The Slack integration is coming soon. Until then, your team answers escalations from Tickets in the dashboard.'],
-      ['Will customers need Slack?', 'No. Customers stay on their own channel; Slack is planned as a place for your team to see escalations and answer them.'],
-    ],
-    planLabel: 'Slack',
-    related: ['teams', 'zendesk', 'whatsapp'],
-  },
-
-  teams: {
-    blurb: 'Route escalations to a Teams channel and answer from there.',
-    summary: 'Route escalated conversations to a Microsoft Teams channel and answer customers from the thread, while customers stay on the channel they wrote from.',
-    capabilities: [
-      'Posts each escalation as a card in your support channel.',
-      'A teammate replies in the card’s thread, and the customer gets it on the channel they wrote from.',
-      'Every reply is recorded on the ticket, so nothing is lost outside Teams.',
-    ],
-    recognisedBy: 'Customers aren’t on Teams. Your teammates are, and their replies are recorded under their names.',
-    teamRepliesFrom: 'A Teams thread. Replies are recorded on the ticket too.',
-    setup: 'One click in the dashboard: sign in with Microsoft and add the Truplexy app to your support team. No code.',
-    faq: [
-      ['Can I connect Microsoft Teams now?', 'Not yet. The Microsoft Teams integration is coming soon. Until then, your team answers escalations from Tickets in the dashboard.'],
-      ['Will customers need Teams?', 'No. Customers stay on their own channel; Teams is planned as a place for your team to see escalations and answer them.'],
-    ],
-    planLabel: 'Microsoft Teams',
-    related: ['slack', 'zendesk', 'web'],
-  },
 };
 
 export const OVERVIEW_IDS = Object.keys(PAGES) as OverviewId[];
@@ -368,24 +291,7 @@ export const OVERVIEW_IDS = Object.keys(PAGES) as OverviewId[];
  * describe the plan in the future tense. Used instead of SEO_TITLES and the
  * page summary while the channel's status in channels.ts is 'soon'.
  */
-export const SOON_SEO: Partial<Record<OverviewId, { title: string; description: string }>> = {
-  hubspot: {
-    title: 'HubSpot Integration for Truplexy (Coming Soon)',
-    description: 'Coming soon: Truplexy is planned to answer threads in your HubSpot conversations inbox, matching each customer to their history.',
-  },
-  zendesk: {
-    title: 'Zendesk Integration for Truplexy (Coming Soon)',
-    description: 'Coming soon: Truplexy is planned to send a first reply on new Zendesk tickets, so customers aren’t left waiting in the queue.',
-  },
-  slack: {
-    title: 'Slack Escalations for Truplexy (Coming Soon)',
-    description: 'Coming soon: get escalated Truplexy conversations in a Slack channel and answer customers from the thread.',
-  },
-  teams: {
-    title: 'Microsoft Teams Escalations for Truplexy (Coming Soon)',
-    description: 'Coming soon: route escalated Truplexy conversations to a Microsoft Teams channel and answer customers from the thread.',
-  },
-};
+export const SOON_SEO: Partial<Record<OverviewId, { title: string; description: string }>> = {};
 
 /**
  * The <title> of each channel page: the phrase someone would search for, then
@@ -403,10 +309,6 @@ export const SEO_TITLES: Record<OverviewId, string> = {
   shopify: 'Shopify AI Support Chatbot | Truplexy',
   woocommerce: 'WooCommerce AI Support Chatbot | Truplexy',
   wordpress: 'WordPress AI Chat Plugin for Support | Truplexy',
-  hubspot: 'HubSpot AI Support Assistant | Truplexy',
-  zendesk: 'Zendesk AI First-Reply Automation | Truplexy',
-  slack: 'Slack Handoff for AI Customer Support | Truplexy',
-  teams: 'Microsoft Teams Handoff for AI Support | Truplexy',
 };
 
 /** The H1 of each channel page: the same search phrase as the title, in plain words. A channel that is not live says so. */
@@ -421,10 +323,6 @@ export const HEADINGS: Record<OverviewId, string> = {
   shopify: 'AI support chatbot for Shopify',
   woocommerce: 'AI support chatbot for WooCommerce',
   wordpress: 'AI chat plugin for WordPress',
-  hubspot: 'HubSpot integration',
-  zendesk: 'Zendesk integration',
-  slack: 'Slack integration',
-  teams: 'Microsoft Teams integration',
 };
 
 /** The channel's own colour, as light behind its demo. Decoration only: it never carries text. */
@@ -439,10 +337,6 @@ export const TINTS: Record<OverviewId, string> = {
   shopify: '#95bf47',
   woocommerce: '#7f54b3',
   wordpress: '#21759b',
-  hubspot: '#ff7a59',
-  zendesk: '#17494d',
-  slack: '#e01e5a',
-  teams: '#5b5fc7',
 };
 
 /** How a channel connects, in a few words, and whether code runs on the customer's own server. */
@@ -451,8 +345,7 @@ export function connection(id: OverviewId): { how: string; code: string } {
   if (id === 'whatsapp' || id === 'messenger' || id === 'instagram') return { how: 'Your own Meta app, guided', code: 'None' };
   if (id === 'wordpress' || id === 'woocommerce') return { how: 'WordPress plugin', code: 'None' };
   if (id === 'web') return { how: 'Widget and one route', code: 'One small route' };
-  if (id === 'telegram' || id === 'email') return { how: 'Setup guide with code', code: 'A small handler' };
-  return { how: 'Coming soon', code: 'None planned' };
+  return { how: 'Setup guide with code', code: 'A small handler' };
 }
 
 /** The blog guide that goes with a channel, by slug. */

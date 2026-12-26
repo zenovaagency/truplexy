@@ -1,6 +1,6 @@
 /**
- * The sample conversations on the channel pages: two or three per live
- * channel, one for a channel that is still planned. ChannelDemo draws the
+ * The sample conversations on the channel pages, two or three per channel.
+ * ChannelDemo draws the
  * lines in the platform's own look, and lists `behind` beside them: what
  * Truplexy does at each point.
  *
@@ -25,14 +25,12 @@ export interface Scenario {
   tab: string;
   /** The customer's display name. */
   customer: string;
-  /** The thread subject, for email and help desks. */
+  /** The thread subject, for email. */
   subject?: string;
   /** The page the website chat sits on, as a URL path. */
   page?: string;
   /** Not available yet on this channel: shown with a "Coming soon" label. */
   soon?: true;
-  /** The help desk's ticket number. */
-  ticket?: string;
   lines: DemoLine[];
   /** What Truplexy does. `at` is the line it happens on, counted from 0. */
   behind: { at: number; title: string; text: string }[];
@@ -463,76 +461,6 @@ export const SCENARIOS: Record<OverviewId, Scenario[]> = {
         { at: 1, title: 'Opens a ticket', text: 'Alex gets the whole chat in Tickets.' },
         { at: 2, title: 'Tells the visitor', text: 'Mateo sees that a person has joined.' },
         { at: 3, title: 'Delivers the reply live', text: 'It appears in the same chat window, with no webhook to set up.' },
-      ],
-    },
-  ],
-
-  // Planned channels: one conversation each, and `behind` describes the plan.
-  hubspot: [
-    {
-      tab: 'The plan for HubSpot',
-      customer: 'James Wong',
-      subject: 'Moving my renewal date',
-      lines: [
-        c('When does my plan renew, and can I move the date?'),
-        ai('Plans renew on the day you signed up. Moving the date is something our team does, so I’ve left this with them.'),
-        event('Assigned to Priya · Billing'),
-      ],
-      behind: [
-        { at: 0, title: 'A message reaches your inbox', text: 'Your customer writes as they do today. Nothing changes for them.' },
-        { at: 1, title: 'Truplexy answers first', text: 'From your knowledge base, in the same HubSpot thread.' },
-        { at: 2, title: 'Your team steps in', text: 'The thread is left to a teammate when a person should help.' },
-      ],
-    },
-  ],
-  zendesk: [
-    {
-      tab: 'The plan for Zendesk',
-      customer: 'Sarah Miller',
-      ticket: '#3107',
-      subject: 'Discount code not working',
-      lines: [
-        c('My discount code SPRING10 isn’t working at checkout.'),
-        ai('Thanks for writing in! SPRING10 ended on Sunday, but WELCOME5 still gives you 5% off. Our team can look at matching the spring discount if you’d like.', 'Loom & Lane Support'),
-        c('Yes please, I started the order last week.'),
-        event('Assigned to Priya · Billing'),
-      ],
-      behind: [
-        { at: 0, title: 'A customer opens a ticket', text: 'By email, form or widget, as they do today in Zendesk.' },
-        { at: 1, title: 'Truplexy replies first', text: 'A public reply from your knowledge base, from the agent account you choose.' },
-        { at: 3, title: 'Your team takes it from there', text: 'Anything the assistant couldn’t solve is left on the ticket for them.' },
-      ],
-    },
-  ],
-  slack: [
-    {
-      tab: 'The plan for Slack',
-      customer: 'Lucas Martin',
-      lines: [
-        ai('Escalated from WhatsApp · Lucas Martin\nBulk discount on 20 jackets, delivered to Chicago', 'Truplexy'),
-        agent(ALEX, 'For 20 jackets we can do 15% off, delivered by Thursday. Shall I send the invoice?'),
-        event('Delivered to Lucas on WhatsApp'),
-      ],
-      behind: [
-        { at: 0, title: 'Your team sees it', text: 'A conversation that needs a person is posted in your support channel.' },
-        { at: 1, title: 'A teammate answers', text: 'In the thread, without leaving Slack.' },
-        { at: 2, title: 'The customer gets the reply', text: 'On the channel they wrote from. It is recorded on the ticket too.' },
-      ],
-    },
-  ],
-  teams: [
-    {
-      tab: 'The plan for Teams',
-      customer: 'Daniel Park',
-      lines: [
-        ai('Escalated from Website chat · Daniel Park\nCharged twice for September', 'Truplexy'),
-        agent(PRIYA, 'Hi Daniel, I can see the duplicate charge. I’ve started your refund.'),
-        event('Delivered to Daniel in the website chat'),
-      ],
-      behind: [
-        { at: 0, title: 'Your team sees it', text: 'A conversation that needs a person is posted as a card in your support channel.' },
-        { at: 1, title: 'A teammate answers', text: 'In the card’s thread, without leaving Teams.' },
-        { at: 2, title: 'The customer gets the reply', text: 'On the channel they wrote from. It is recorded on the ticket too.' },
       ],
     },
   ],

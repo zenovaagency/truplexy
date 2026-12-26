@@ -21,7 +21,7 @@ export type SetupKind = 'customer' | 'widget' | 'developer';
 
 /**
  * Channels with a guide of their own. Website chat has the longer /docs/web-sdk.
- * Platforms with an app marketplace (WhatsApp, Slack, Shopify…) have none: they
+ * Platforms with an app marketplace (WhatsApp, Discord, Shopify…) have none: they
  * connect from the dashboard in one click (`connect` in ./channels.ts).
  */
 export type DocId =
@@ -248,7 +248,7 @@ export const DOC_GROUPS: { id: string; label: string; ids: (DocId | 'web')[] }[]
 ];
 
 /** Channels that have setup docs: everything except the one-click Connect platforms. */
-export type DocChannelId = Exclude<ChannelId, 'discord' | 'whatsapp' | 'messenger' | 'instagram' | 'shopify' | 'hubspot' | 'zendesk' | 'slack' | 'teams'>;
+export type DocChannelId = Exclude<ChannelId, 'discord' | 'whatsapp' | 'messenger' | 'instagram' | 'shopify'>;
 
 /** Where the setup for a channel is documented. */
 export function docsHref(id: DocChannelId): string {

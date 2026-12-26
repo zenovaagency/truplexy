@@ -613,10 +613,6 @@ function channelTypes(): MockDb['channelTypes'] {
       ['email', 'Email', 'A support address, through an inbound mail webhook.'],
       ['shopify', 'Shopify', 'The Truplexy app on a Shopify store: order status and product search.'],
       ['woocommerce', 'WooCommerce', 'A WooCommerce store, with read-only keys: order status and product search.'],
-      ['hubspot', 'HubSpot', 'A HubSpot conversations inbox.'],
-      ['zendesk', 'Zendesk', 'New tickets in a Zendesk account.'],
-      ['slack', 'Slack', 'The Truplexy app in a Slack workspace, for escalations.'],
-      ['teams', 'Microsoft Teams', 'The Truplexy app in a Teams team, for escalations.'],
       ['custom', 'Custom', 'Anything else built on the chat API.'],
     ] as const
   ).map(([id, label, description], i) => ({ id, label, description, icon: id, status: 'active', sort_order: (i + 1) * 10, created_at: ago(120 * DAY), updated_at: ago(120 * DAY) }));

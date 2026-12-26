@@ -20,7 +20,6 @@ A past test found that a new bot can drift off-topic (a store bot wrote a poem w
 
 ## Decisions made while writing
 
-- HubSpot, Zendesk, Slack and Microsoft Teams are written as **coming soon**. The marketing registry (`src/data/channels.ts`) still marks them `live`, while the dashboard catalog marks them `soon` and the backend has no code for them. The registry and the pricing/FAQ copy should be fixed separately.
 - WhatsApp, Messenger and Instagram are written as **your own Meta app** (IDs and tokens, 24-hour reply window). Some site copy still says "one click, sign in with Meta".
 - Web search is Pro and above (Pro: 1,000 searches a month), as the pricing page lists it. Since 2026-12-02 the backend matches: Starter has none.
 - Left out on purpose: the "Founding 100" offer (not launched), MCP (parked), and any customers or reviews (none yet).

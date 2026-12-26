@@ -29,7 +29,7 @@ import { channelHref } from '../../data/setup-guides';
 
 // Channels menu: every live channel, in columns by group, and one line naming
 // what is coming. All read from the registry, so shipping a channel moves it.
-const channelColumns = (['messaging', 'business', 'internal', 'developer'] as ChannelGroup[])
+const channelColumns = (['messaging', 'business', 'developer'] as ChannelGroup[])
   .map((g) => ({ id: g, label: GROUP_LABEL[g], items: channelsIn(g).filter((c) => c.status === 'live') }))
   .filter((g) => g.items.length > 0);
 

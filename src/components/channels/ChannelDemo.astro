@@ -6,13 +6,11 @@ import SiteWidget from './demo/SiteWidget.astro';
 import PhoneChat from './demo/PhoneChat.astro';
 import TeamChat from './demo/TeamChat.astro';
 import EmailThread from './demo/EmailThread.astro';
-import HelpdeskTicket from './demo/HelpdeskTicket.astro';
-import type { HelpdeskVariant, PhoneVariant, SiteVariant, TeamVariant } from './demo/shared';
+import type { PhoneVariant, SiteVariant } from './demo/shared';
 
 /**
  * Sample conversations drawn the way they look on the platform (the widget on
- * the store's site, the customer's phone, the team's workspace, an inbox or a
- * help desk), with what Truplexy does at each point listed beside them.
+ * the store's site, the customer's phone, a Discord server or an inbox), with what Truplexy does at each point listed beside them.
  *
  * Every conversation is in the HTML. With JavaScript they sit behind tabs and
  * play line by line; without it, or with reduced motion, nothing is hidden.
@@ -21,9 +19,8 @@ import type { HelpdeskVariant, PhoneVariant, SiteVariant, TeamVariant } from './
 type Skin =
   | { skin: 'site'; variant: SiteVariant }
   | { skin: 'phone'; variant: PhoneVariant }
-  | { skin: 'team'; variant: TeamVariant }
-  | { skin: 'email' }
-  | { skin: 'helpdesk'; variant: HelpdeskVariant };
+  | { skin: 'team' }
+  | { skin: 'email' };
 
 const SKIN: Record<OverviewId, Skin> = {
   web: { skin: 'site', variant: 'site' },
@@ -34,12 +31,8 @@ const SKIN: Record<OverviewId, Skin> = {
   telegram: { skin: 'phone', variant: 'telegram' },
   messenger: { skin: 'phone', variant: 'messenger' },
   instagram: { skin: 'phone', variant: 'instagram' },
-  discord: { skin: 'team', variant: 'discord' },
-  slack: { skin: 'team', variant: 'slack' },
-  teams: { skin: 'team', variant: 'teams' },
+  discord: { skin: 'team' },
   email: { skin: 'email' },
-  zendesk: { skin: 'helpdesk', variant: 'zendesk' },
-  hubspot: { skin: 'helpdesk', variant: 'hubspot' },
 };
 
 interface Props {
@@ -67,9 +60,8 @@ const many = scenarios.length > 1;
       <figure class="stage" aria-label={`Sample conversation on ${ch.name}: ${sc.tab}${sc.soon ? ' (coming soon)' : ''}`}>
         {s.skin === 'site' && <SiteWidget variant={s.variant} demo={sc} />}
         {s.skin === 'phone' && <PhoneChat variant={s.variant} demo={sc} />}
-        {s.skin === 'team' && <TeamChat variant={s.variant} demo={sc} />}
+        {s.skin === 'team' && <TeamChat demo={sc} />}
         {s.skin === 'email' && <EmailThread demo={sc} />}
-        {s.skin === 'helpdesk' && <HelpdeskTicket variant={s.variant} demo={sc} />}
       </figure>
 
       <div class="behind">

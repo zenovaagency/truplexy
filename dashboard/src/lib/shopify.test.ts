@@ -31,7 +31,7 @@ describe('readConnectReturn', () => {
 
   it("ignores another feature's connected parameter", () => {
     expect(readConnectReturn(q('connected=1'))).toBeNull();
-    expect(readConnectReturn(q('connected=shopify&type=zendesk'))).toBeNull();
+    expect(readConnectReturn(q('connected=shopify&type=telegram'))).toBeNull();
     expect(readConnectReturn(q('tab=x'))).toBeNull();
   });
 });

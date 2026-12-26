@@ -24,7 +24,6 @@ Pro costs $79 a month ($63 a month billed yearly). It includes everything in Sta
 - The full REST API and webhooks.
 - Web search for the AI agent, up to 1,000 searches a month. Starter does not include web search.
 - Priority support.
-- HubSpot, Zendesk, Slack and Microsoft Teams, which are coming soon (see the channels article).
 
 ## What does the Enterprise plan include?
 Enterprise is priced on request. It includes everything in Pro, plus:

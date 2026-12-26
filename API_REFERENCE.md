@@ -1027,7 +1027,7 @@ Fields of `POST` and `PATCH`:
 A customer needs a name or at least one contact. On `PATCH`, fields left out keep their value.
 
 **Contacts.** Each is `{type, value, label?, primary?}`:
-- `type` is any lowercase word of 2–32 letters, digits, hyphens or underscores, starting with a letter. Use `email` and `phone` for those, and a platform's name for its user IDs, such as `discord`, `telegram`, `whatsapp`, `messenger`, `instagram` or `slack`; use `app` or any word you like for your own user ID.
+- `type` is any lowercase word of 2–32 letters, digits, hyphens or underscores, starting with a letter. Use `email` and `phone` for those, and a platform's name for its user IDs, such as `discord`, `telegram`, `whatsapp`, `messenger` or `instagram`; use `app` or any word you like for your own user ID.
 - `value` is 1–254 characters. An `email` is lowercased and must be an address such as `ann@example.com`. A `phone` loses spaces, dashes, dots and parentheses and must be 5–20 digits, optionally starting with `+`. Other values are stored as sent, case included.
 - `label` is up to 60 characters of free text, such as "work".
 - `primary` marks the customer's main contact of its type. Mark at most one per type; the first of a type is primary when none is marked. A customer may have several contacts of a type, such as two emails.
@@ -3058,7 +3058,7 @@ Any of the fields above. Retired templates' bots fall back to their business typ
 
 #### `GET /platform/channel-types` (v2)
 
-**200** `{data: [{id, label, description, icon, status, sort_order, auto_close_hours, channels, created_at, updated_at}]}`, by `sort_order`. `channels` counts businesses' channels of the type, leaving out deleted ones. The catalog starts with `website`, `discord`, `slack`, `telegram`, `whatsapp`, `email` and `custom`.
+**200** `{data: [{id, label, description, icon, status, sort_order, auto_close_hours, channels, created_at, updated_at}]}`, by `sort_order`. `channels` counts businesses' channels of the type, leaving out deleted ones. The catalog starts with `website`, `discord`, `telegram`, `whatsapp`, `email` and `custom`.
 
 #### `POST /platform/channel-types` (v2)
 

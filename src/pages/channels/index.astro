@@ -19,12 +19,11 @@ const live = OVERVIEW_IDS.filter((id) => channel(id).status === 'live');
 
 const GROUP_NOTE: Partial<Record<ChannelGroup, string>> = {
   messaging: 'Where customers write to you. The assistant answers there, and so does your team.',
-  business: 'Your store, your site and your help desk.',
-  internal: 'Where your team would pick up a conversation that needs a person.',
+  business: 'Your store and your site.',
 };
 
 // Wide cards, so each group's last row is full.
-const WIDE: Partial<Record<OverviewId, string>> = { web: 'sm:col-span-2', email: 'lg:col-span-2', shopify: 'sm:col-span-2' };
+const WIDE: Partial<Record<OverviewId, string>> = { web: 'sm:col-span-2', email: 'lg:col-span-2', shopify: 'sm:col-span-2 lg:col-span-1' };
 
 const faq: [string, string][] = [
   ['Which channels does Truplexy work on today?', `${listNames(live.map(channel))}.${SOON_CHANNELS.length ? ` ${listNames(SOON_CHANNELS)} ${SOON_CHANNELS.length > 1 ? 'are' : 'is'} coming soon.` : ''}`],
@@ -71,7 +70,7 @@ const faq: [string, string][] = [
           <div id={g} class="scroll-mt-[calc(var(--nav-h)+1.5rem)]">
             <h2 class="h2">{GROUP_LABEL[g]}</h2>
             <p class="mt-2 max-w-[560px] text-ink-muted">{GROUP_NOTE[g]}</p>
-            <ul class:list={['mt-8 grid gap-4 sm:grid-cols-2', g !== 'internal' && 'lg:grid-cols-3']}>
+            <ul class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {channelsIn(g).filter((c) => has(c.id)).map((c) => {
                 const id = c.id as OverviewId;
                 const soon = c.status === 'soon';

@@ -68,6 +68,12 @@
       "source": "/sitemap-index.xml",
       "destination": "/sitemap.xml",
       "permanent": true
+    },
+    {
+      "source": "/channels/(hubspot|zendesk|slack|teams)",
+      "has": [{ "type": "host", "value": "truplexy.com" }],
+      "destination": "/channels",
+      "permanent": true
     }
   ],
   "rewrites": [

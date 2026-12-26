@@ -18,11 +18,7 @@ const BRANDS: Record<string, string> = {
   viber: '/brands/viber.svg',
   wechat: '/brands/wechat.svg',
   signal: '/brands/signal.svg',
-  slack: '/brands/slack.svg',
-  teams: '/brands/microsoft-teams.svg',
   shopify: '/brands/shopify.svg',
-  hubspot: '/brands/hubspot.svg',
-  zendesk: '/brands/zendesk.svg',
   wordpress: '/brands/wordpress.svg',
   woocommerce: '/brands/woocommerce.svg',
 };

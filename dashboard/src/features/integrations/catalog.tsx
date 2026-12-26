@@ -3,12 +3,11 @@ import type { ApiKey, Channel } from '@/lib/api/types';
 import { cn } from '@/lib/cn';
 import { WORDPRESS_PLUGIN_ZIP, type Lang } from './snippets/types';
 
-export type IntegrationGroup = 'messaging' | 'business' | 'internal' | 'developer';
+export type IntegrationGroup = 'messaging' | 'business' | 'developer';
 
 export const GROUP_LABEL: Record<IntegrationGroup, string> = {
   messaging: 'Customer messaging',
   business: 'Business platforms',
-  internal: 'Team collaboration',
   developer: 'Developer',
 };
 
@@ -26,23 +25,20 @@ export interface Integration {
   channelType?: string;
   /**
    * Platforms with an app marketplace: Truplexy's own app connects them with the
-   * platform's sign-in. No guide, code or chat key. Only Shopify connects today
-   * (POST /channels/connect); the others are shown as coming soon. 'whatsapp',
-   * 'messenger' and 'instagram' use the business's own Meta app
+   * platform's sign-in. No guide, code or chat key: Shopify connects this way
+   * (POST /channels/connect). 'whatsapp', 'messenger' and 'instagram' use the business's own Meta app
    * (POST /channels/whatsapp, /channels/messenger, /channels/instagram), with a
    * step-by-step guide in the connect sheet. 'discord' adds Truplexy's own
    * Discord bot to a server (POST /channels/connect) and keeps the guide for a
    * business that runs its own bot.
    */
-  connect?: 'shopify' | 'whatsapp' | 'messenger' | 'instagram' | 'discord' | 'soon';
+  connect?: 'shopify' | 'whatsapp' | 'messenger' | 'instagram' | 'discord';
   /** Words in a key name that mean this integration is set up, for integrations with no channel type. */
   match?: string[];
   /** Setup on the platform's side, in order. Guides only. */
   steps?: string[];
   /** Server languages with a guide, most common first. Code is in snippets/<lang>.ts. */
   langs?: Lang[];
-  /** Internal tools reply as the team instead of chatting as the customer. */
-  teamSide?: boolean;
   /** Customers chat in the Truplexy widget, which picks up the team's replies itself: no webhook. */
   widget?: boolean;
   /** A ready-made file to download and install instead of code samples (the WordPress plugin zip). */
@@ -168,48 +164,6 @@ export const INTEGRATIONS: Integration[] = [
       'WooCommerce store? Connect it below so the assistant can look up orders and products, then turn the two lookups on under Tools.',
       'Set how the chat looks under Integrations → Chat widget: title, greeting, colour, picture and position.',
     ],
-  },
-  {
-    id: 'hubspot',
-    channelType: 'hubspot',
-    name: 'HubSpot',
-    group: 'business',
-    blurb: 'Answer HubSpot conversations inbox threads automatically.',
-    icon: '/brands/hubspot.svg',
-    color: 'var(--color-ink)',
-    connect: 'soon',
-  },
-  {
-    id: 'zendesk',
-    channelType: 'zendesk',
-    name: 'Zendesk',
-    group: 'business',
-    blurb: 'Suggest or send first replies on new Zendesk tickets.',
-    icon: '/brands/zendesk.svg',
-    color: 'var(--color-ink)',
-    connect: 'soon',
-  },
-  {
-    id: 'slack',
-    channelType: 'slack',
-    name: 'Slack',
-    group: 'internal',
-    blurb: 'Get escalations in a Slack channel and reply to customers from the thread.',
-    icon: '/brands/slack.svg',
-    color: 'var(--color-ink)',
-    teamSide: true,
-    connect: 'soon',
-  },
-  {
-    id: 'teams',
-    channelType: 'teams',
-    name: 'Microsoft Teams',
-    group: 'internal',
-    blurb: 'Route escalations to a Teams channel and answer from there.',
-    icon: '/brands/microsoft-teams.svg',
-    color: 'var(--color-ink)',
-    teamSide: true,
-    connect: 'soon',
   },
   {
     id: 'api',

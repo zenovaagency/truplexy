@@ -30,9 +30,7 @@ export function buildLlmGuide(o: {
     `Task: write the server code that connects ${i.widget ? 'a website or plugin' : i.name} to the Truplexy assistant "${o.botName}". ` +
       (i.widget
         ? "The Truplexy widget sends each message to one route on the customer's server, which asks Truplexy with a chat key. Team replies from Tickets show up in the widget by themselves."
-        : i.teamSide
-          ? 'Escalations are posted to the team, and their replies go back to the customer.'
-          : `${i.name} sends each message to the customer's server, which asks Truplexy with a chat key and sends the reply back. When the team replies from Tickets, Truplexy signs a webhook so the server can deliver the message.`),
+        : `${i.name} sends each message to the customer's server, which asks Truplexy with a chat key and sends the reply back. When the team replies from Tickets, Truplexy signs a webhook so the server can deliver the message.`),
   );
 
   add(
@@ -40,7 +38,7 @@ export function buildLlmGuide(o: {
     `- API base URL: ${PUBLIC_API}`,
     '- Call it from the server only, with `Authorization: Bearer $TRUPLEXY_CHAT_KEY`. Read the key from the environment. Never put it in a website, mobile app or theme file.',
     '- Keep the platform\'s own token (for example a bot token) in the environment too. Never hard-code or log secrets.',
-    ...(i.teamSide || i.widget ? [] : ['- Verify the `X-Truplexy-Signature` header on every webhook (`TRUPLEXY_WEBHOOK_SECRET`), on the raw body, and answer 2xx within 2.5 seconds.']),
+    ...(i.widget ? [] : ['- Verify the `X-Truplexy-Signature` header on every webhook (`TRUPLEXY_WEBHOOK_SECRET`), on the raw body, and answer 2xx within 2.5 seconds.']),
   );
 
   if (i.channelType) {
@@ -55,13 +53,11 @@ export function buildLlmGuide(o: {
 
   if (i.steps?.length) add(`## Setup on ${i.widget ? 'your site' : i.name}`, i.steps.map((s, n) => `${n + 1}. ${s}`).join('\n'));
 
-  if (!i.teamSide) {
-    add(
-      '## Identify the customer before starting a conversation',
-      CUSTOMER_RULES.map((r) => `- ${r}`).join('\n'),
-      "Use the sender's platform user ID as a contact. Keep chat, thread and ticket IDs so replies can be routed back. Use durable storage for those mappings in production.",
-    );
-  }
+  add(
+    '## Identify the customer before starting a conversation',
+    CUSTOMER_RULES.map((r) => `- ${r}`).join('\n'),
+    "Use the sender's platform user ID as a contact. Keep chat, thread and ticket IDs so replies can be routed back. Use durable storage for those mappings in production.",
+  );
 
   add('## Chat API', CHAT_API_ENDPOINTS.map(([method, path, , what]) => `- \`${method} ${path}\`: ${what}`).join('\n'));
 
@@ -76,7 +72,7 @@ export function buildLlmGuide(o: {
   }
 
   // Not for the website widget, which has no attach button.
-  if (!i.teamSide && !i.widget && !IMAGE_GUIDE_HIDDEN) {
+  if (!i.widget && !IMAGE_GUIDE_HIDDEN) {
     add(
       '## Sending pictures (optional)',
       'A customer can attach 1 to 3 pictures to a message and the assistant reads them. Only add this if the platform lets customers send pictures. Each picture takes three steps:',
@@ -101,7 +97,7 @@ export function buildLlmGuide(o: {
     '## Check it works',
     [
       `- Send a message on ${i.widget ? 'the site' : i.name}. The reply should arrive within a few seconds.`,
-      ...(i.teamSide ? [] : ['- Open Customers and check the contact and conversation link.']),
+      '- Open Customers and check the contact and conversation link.',
       '- Ask for a person. The conversation should show under Tickets → Handoffs.',
       `- Take it over and reply from the ticket. The reply should appear on ${i.widget ? 'the site' : i.name}.`,
     ].join('\n'),
