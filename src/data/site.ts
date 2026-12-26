@@ -54,6 +54,7 @@ export interface NavLink {
 export const PRODUCT_LINKS: NavLink[] = [
   { label: 'Human-like AI', href: '#features', blurb: 'Replies with the right tone, and no canned loops' },
   { label: 'Smart handoff', href: '#handoff', blurb: 'Your team steps in with the conversation and context' },
+  { label: 'How it works', href: '#how-it-works', blurb: 'Add your knowledge, connect a channel, go live' },
 ];
 
 export const DOCS_LINKS: NavLink[] = [

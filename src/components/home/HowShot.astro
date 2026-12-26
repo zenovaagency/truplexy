@@ -1,0 +1,212 @@
+---
+import { FileText, MessageSquareText, NotebookPen, Plus, Upload } from 'lucide-react';
+import ChannelIcon from '../ui/ChannelIcon';
+import { isLive } from '../../data/channels';
+import { CONNECTED, DOCS } from '../../data/dashboard-demo';
+
+/**
+ * One screen of the dashboard, on its sample store, for a step of How it works.
+ * Decorative: the step's own text carries the meaning.
+ *
+ * The styles without animation are the finished screen. HowItWorks.astro sets
+ * [data-wait] (not played yet) and [data-run] (playing: 'first' or 'again') on
+ * it, and gives it --tone (fills), --tone-text (the same as text), --soft (a
+ * tint), --at (a delay) and --shift: how far the visible right edge is from the
+ * screen's own. Whatever belongs at that edge has the class `edge`. The screen is
+ * never resized, so the columns of a table are layers: the ones on the right lie
+ * over the names, with a soft edge.
+ */
+interface Props {
+  view: 'knowledge' | 'channels' | 'playground';
+}
+const { view } = Astro.props;
+
+// Files, articles and answers from tickets: the first one is still being read.
+const docs = DOCS.filter((d) => d.kind !== 'web').slice(0, 5);
+const DOC_ICON = { file: FileText, article: NotebookPen, ticket: MessageSquareText, web: FileText };
+const linen = DOCS.find((d) => d.title === 'Caring for linen')!;
+
+const pick = (id: string) => CONNECTED.find((c) => c.id === id)!;
+const channels = ['whatsapp', 'web', 'instagram', 'messenger', 'email'].map(pick);
+for (const c of channels) if (!isLive(c.id)) throw new Error(`HowShot shows "${c.id}" as connected, but it is not live.`);
+const live = pick('whatsapp');
+---
+
+<div class="shot" aria-hidden="true" data-shot>
+  {view === 'knowledge' && (
+    <>
+      <div class="head"><span>Knowledge base</span><span class="act edge"><Upload size={13} strokeWidth={2.2} />Upload</span></div>
+      <div class="list">
+        <div class="names">
+          <span class="label">Document</span>
+          {docs.map((d, i) => {
+            const Icon = DOC_ICON[d.kind];
+            return (
+              <span class="cell in" style={`--d: ${i * 90}ms`}><span class="ico"><Icon size={15} strokeWidth={1.9} /></span><span class="two"><b>{d.title}</b><small>{d.source}</small></span></span>
+            );
+          })}
+        </div>
+        <div class="nums edge">
+          <span class="label">Passages</span>
+          {docs.map((d, i) => <span class="cell in" style={`--d: ${i * 90}ms`}>{d.passages}</span>)}
+        </div>
+        <div class="states edge">
+          <span class="label">Status</span>
+          {docs.map((_, i) => (
+            <span class="cell in" style={`--d: ${i * 90}ms`}>
+              {i === 0 ? (
+                <span class="swap"><span class="status busy" style="--d: 300ms; --for: 2000ms">Processing</span><span class="status late" style="--d: 2250ms">Indexed</span></span>
+              ) : <span class="status">Indexed</span>}
+            </span>
+          ))}
+        </div>
+        <i class="meter"></i>
+      </div>
+    </>
+  )}
+
+  {view === 'channels' && (
+    <>
+      <div class="head"><span>Integrations</span><span class="act edge"><Plus size={13} strokeWidth={2.4} />Add a channel</span></div>
+      <div class="list">
+        <div class="names">
+          <span class="label">Channel</span>
+          {channels.map((c, i) => (
+            <span class="cell in" style={`--d: ${i * 90}ms`}><span class="ico plain"><ChannelIcon id={c.id} size={18} /></span><span class="two"><b>{c.name}</b><small>{c.detail}</small></span></span>
+          ))}
+        </div>
+        <div class="nums edge">
+          <span class="label">Tickets</span>
+          {channels.map((c, i) => <span class="cell in" style={`--d: ${i * 90}ms`}>{c.tickets}</span>)}
+        </div>
+        <div class="states edge">
+          <span class="label">Status</span>
+          {channels.map((_, i) => (
+            <span class="cell in" style={`--d: ${i * 90}ms`}>
+              <span class="swap">
+                <span class="status busy" style={`--d: ${200 + i * 90}ms; --for: ${600 + i * 330}ms`}>Connecting</span>
+                <span class="status late" style={`--d: ${750 + i * 420}ms`}>Connected</span>
+              </span>
+            </span>
+          ))}
+        </div>
+      </div>
+    </>
+  )}
+
+  {view === 'playground' && (
+    <>
+      <div class="head"><span>Playground</span><span class="act edge"><Plus size={13} strokeWidth={2.4} />New conversation</span></div>
+      <div class="talk">
+        <p class="q edge" data-demo><span class="in" style="--d: 100ms">Can I machine wash the linen shirt?</span></p>
+        <div class="reply">
+          <span class="dots" style="--d: 650ms; --for: 1150ms"><i></i><i></i><i></i></span>
+          <div class="a">
+            <p class="late" style="--d: 1800ms" data-demo>Yes, at 30° on a gentle cycle. Then dry it on a line, not in the dryer.</p>
+            <span class="src late" style="--d: 2250ms"><NotebookPen size={13} strokeWidth={2} />{linen.title}</span>
+          </div>
+        </div>
+      </div>
+      <div class="foot">
+        <span class="ico plain"><ChannelIcon id={live.id} size={18} /></span>
+        <span class="two">
+          <b>{live.name}</b>
+          <small class="swap"><span class="busy" style="--d: 0ms; --for: 3000ms">Off while you test</span><span class="late" style="--d: 3000ms">Answering customers</span></small>
+        </span>
+        <span class="switch edge"><i style="--d: 2900ms"></i></span>
+      </div>
+    </>
+  )}
+</div>
+
+<style>
+  .shot { height: 100%; background: #fff; font-size: 0.8125rem; line-height: 1.4; color: var(--color-ink); }
+  .edge { translate: var(--shift, 0px) 0; will-change: translate; }
+
+  .head { position: relative; display: flex; height: 52px; align-items: center; padding-left: 18px; font-size: 0.875rem; font-weight: 600; letter-spacing: -0.01em; white-space: nowrap; }
+  .act { position: absolute; right: 12px; display: inline-flex; align-items: center; gap: 5px; padding: 6px 10px; border-radius: 8px; background: var(--tone); font-size: 0.75rem; font-weight: 500; letter-spacing: 0; color: #fff; }
+
+  .list { position: relative; }
+  .nums, .states { position: absolute; top: 0; right: 0; width: 106px; }
+  .nums { right: 106px; width: 74px; text-align: right; }
+  .label, .cell { position: relative; display: flex; align-items: center; border-top: 1px solid rgb(30 24 70 / 0.08); background: #fff; }
+  .label { height: 32px; background: #faf9fd; font-size: 0.72rem; color: var(--color-ink-muted); }
+  .cell { height: 58px; }
+  .names > * { padding-left: 18px; }
+  .names .cell { gap: 11px; }
+  .nums > * { justify-content: flex-end; padding-right: 14px; font-variant-numeric: tabular-nums; color: var(--color-ink-muted); }
+  :is(.nums, .states) .cell::before { content: ''; position: absolute; inset: 0 100% 0 auto; width: 18px; background: linear-gradient(90deg, rgb(255 255 255 / 0), #fff); }
+
+  .ico { display: grid; flex: none; width: 30px; height: 30px; place-items: center; border-radius: 9px; background: var(--soft); color: var(--tone-text); }
+  .ico.plain { background: #f4f3f9; color: var(--color-ink); }
+  .two { white-space: nowrap; }
+  .two b, .two small { display: block; }
+  .two b { font-weight: 600; letter-spacing: -0.005em; }
+  .two small { font-size: 0.75rem; color: var(--color-ink-muted); }
+
+  /* Two states share a cell; the finished one is what stays. */
+  .swap, .two small.swap { display: grid; }
+  .swap > * { grid-area: 1 / 1; }
+  .busy { opacity: 0; }
+  .status { display: inline-flex; align-items: center; gap: 6px; font-size: 0.78rem; font-weight: 500; white-space: nowrap; color: var(--tone-text); }
+  .status::before { content: ''; flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--tone); }
+  .status.busy { color: var(--color-ink-muted); }
+  .status.busy::before { background: none; box-shadow: inset 0 0 0 1.5px #8d88a6; }
+  .meter { position: absolute; inset: 89px 0 auto; height: 2px; background: var(--tone); opacity: 0; transform-origin: left; }
+
+  /* The chat's lines break the same way at every width. */
+  .talk { display: flex; height: 258px; flex-direction: column; gap: 14px; overflow: clip; padding: 18px; border-top: 1px solid rgb(30 24 70 / 0.08); font-size: 0.875rem; line-height: 1.5; }
+  .q { align-self: flex-end; }
+  .q span { display: block; width: 172px; padding: 9px 13px; border-radius: 14px 14px 4px 14px; background: var(--tone); color: #fff; }
+  .reply { display: grid; align-items: start; justify-items: start; }
+  .reply > * { grid-area: 1 / 1; }
+  .a { width: 232px; }
+  .src { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; padding: 5px 10px; border-radius: 8px; background: var(--soft); font-size: 0.78rem; font-weight: 600; color: var(--tone-text); }
+  .dots { display: inline-flex; gap: 4px; padding: 11px 13px; border-radius: 14px 14px 14px 4px; background: #f1eff8; opacity: 0; }
+  .dots i { width: 6px; height: 6px; border-radius: 50%; background: #8d88a6; }
+  .foot { position: relative; display: flex; height: 64px; align-items: center; gap: 11px; padding-left: 18px; border-top: 1px solid rgb(30 24 70 / 0.08); }
+  .switch { position: absolute; right: 18px; width: 36px; height: 21px; border-radius: 99px; background: #c9c5d8; box-shadow: 0 0 0 9px #fff, 16px 0 0 9px #fff, 32px 0 0 9px #fff; }
+  .switch::before { content: ''; position: absolute; left: 2.5px; top: 2.5px; width: 16px; height: 16px; border-radius: 50%; background: #fff; }
+  .switch i { position: absolute; inset: 0; border-radius: 99px; background: var(--tone); }
+  .switch i::after { content: ''; position: absolute; right: 2.5px; top: 2.5px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgb(0 0 0 / 0.2); }
+
+  /* No room for the middle column: in a closed step, on a phone, in a narrow row of three. */
+  :global([data-opened] [data-step]:not([data-open])) .nums { opacity: 0; }
+  @container how (max-width: 400px) {
+    .nums { opacity: 0; }
+  }
+  @media (min-width: 1024px) {
+    @container how (max-width: 1100px) {
+      :global([data-step]:not([data-open])) .nums { opacity: 0; }
+      .a { width: 190px; }
+      .states :is(.label, .status) { transition: color 200ms ease; }
+      :global([data-opened] [data-step]:not([data-open])) .states :is(.label, .status) { color: transparent; }
+      /* Closed, the status is its dot, and the button is out of the way. */
+      :global([data-opened] [data-step]:not([data-open])) .states { translate: calc(var(--shift) + 70px) 0; }
+      :global([data-opened] [data-step]:not([data-open])) .act { opacity: 0; }
+    }
+  }
+
+  /* ---------------------------------------------------------------- *
+   * Plays when it comes into view. When its step is opened, only the
+   * changes play again: nothing that is already there blinks.
+   * ---------------------------------------------------------------- */
+  @media (prefers-reduced-motion: no-preference) {
+    .shot[data-wait] :is(.in, .late, .switch i) { opacity: 0; }
+
+    .shot[data-run='first'] .in { animation: how-in 520ms var(--ease-out-expo) calc(var(--at) + var(--d)) backwards; }
+    .shot[data-run='first'] :is(.late, .switch i) { animation: how-late 260ms ease calc(var(--at) + var(--d)) backwards; }
+    .shot[data-run='again'] :is(.late, .switch i) { animation: how-out 180ms ease var(--at) forwards, how-late 260ms ease calc(var(--at) + var(--d)) forwards; }
+    .shot[data-run] :is(.busy, .dots) { animation: how-busy var(--for) linear calc(var(--at) + var(--d)); }
+    .shot[data-run] .meter { animation: how-meter 2000ms cubic-bezier(0.5, 0, 0.3, 1) calc(var(--at) + 300ms); }
+    .shot[data-run] .dots i { animation: how-dot 900ms ease-in-out calc(var(--at) + var(--k, 0ms)) 4; }
+    .dots i:nth-child(2) { --k: 130ms; }
+    .dots i:nth-child(3) { --k: 260ms; }
+  }
+  @keyframes how-in { from { opacity: 0; transform: translateY(8px); } }
+  @keyframes how-late { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes how-out { to { opacity: 0; } }
+  @keyframes how-busy { 0% { opacity: 0; } 10%, 92% { opacity: 1; } 100% { opacity: 0; } }
+  @keyframes how-meter { 0% { opacity: 1; transform: scaleX(0); } 85% { opacity: 1; transform: scaleX(1); } 100% { opacity: 0; transform: scaleX(1); } }
+  @keyframes how-dot { 0%, 60%, 100% { transform: none; opacity: 0.45; } 30% { transform: translateY(-3px); opacity: 1; } }
+</style>

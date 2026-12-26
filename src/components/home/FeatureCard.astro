@@ -21,13 +21,15 @@ export interface Props {
   body: string;
   layout?: 'stack' | 'side';
   class?: string;
+  /** Anchor, for links straight to this card. */
+  id?: string;
   /** Entrance delay in ms, to ripple a row of cards. */
   delay?: number;
 }
-const { title, body, layout = 'stack', class: className = '', delay = 0 } = Astro.props;
+const { title, body, layout = 'stack', class: className = '', id, delay = 0 } = Astro.props;
 ---
 
-<article class:list={['fx-card', layout === 'side' && 'fx-side', className]} style={`--enter-delay: ${delay}ms`} data-fx>
+<article id={id} class:list={['fx-card', layout === 'side' && 'fx-side', className]} style={`--enter-delay: ${delay}ms`} data-fx>
   <div class="fx-backdrop" aria-hidden="true"><slot name="backdrop" /></div>
   <div class="fx-inner">
     <div class="fx-stage" aria-hidden="true"><slot /></div>
@@ -42,6 +44,7 @@ const { title, body, layout = 'stack', class: className = '', delay = 0 } = Astr
   .fx-card {
     container: fx / inline-size;
     position: relative;
+    scroll-margin-top: calc(var(--nav-h) + 16px);
     isolation: isolate;
     display: grid;
     overflow: hidden;

@@ -1,0 +1,225 @@
+---
+import Button from '../ui/Button.astro';
+import HowShot from './HowShot.astro';
+import { TRIAL_DAYS } from '../../data/pricing';
+import { SITE } from '../../data/site';
+
+/**
+ * Sign-up to live, in the order the quickstart gives (/docs#quickstart): three
+ * columns in one sheet, each with its colour and a screen of the dashboard
+ * (HowShot.astro). Clicking a column opens it: it takes most of the width and
+ * shows its screen whole, while the others close up.
+ *
+ * Nothing is resized on the way, which would lay the text out again on every
+ * frame and make it jitter. Each step is a panel at its full, open size, lying
+ * partly under the next one; opening only slides the panels (`translate`) and
+ * fades the text. What sits at a screen's right edge slides by the same amount
+ * (--shift), so it stays at the edge that shows.
+ */
+const steps = [
+  {
+    view: 'knowledge',
+    title: 'Add your knowledge',
+    body: 'Write articles or upload the files you already have, such as PDFs, Word documents and CSVs. The assistant answers from these.',
+  },
+  {
+    view: 'channels',
+    title: 'Connect a channel',
+    body: 'Choose where customers write to you under Integrations. Each channel has its own steps, and you can add more at any time.',
+  },
+  {
+    view: 'playground',
+    title: 'Test it, then go live',
+    body: 'Ask your own questions in the Playground and check the source behind each answer. Then switch the channel on.',
+  },
+] as const;
+---
+
+<section id="how-it-works" class="section scroll-mt-[calc(var(--section-y)*-1)] bg-ground-cream" aria-labelledby="how-title">
+  <div class="container-t">
+    <div class="mx-auto max-w-[760px] text-center">
+      <p class="eyebrow">How it works</p>
+      <h2 id="how-title" class="h2 mt-5">Up and running in three steps.</h2>
+    </div>
+
+    <div class="frame mt-12">
+      <ol class="sheet" data-how>
+        {steps.map((s, i) => (
+          <li class={`step step-${i + 1}`} style={`--at: ${i * 450}ms`} data-step>
+            <div class="txt">
+              <span class="no" aria-hidden="true">{i + 1}</span>
+              <h3><button type="button" aria-pressed="false">{s.title}</button></h3>
+              <div class="body"><p>{s.body}</p></div>
+            </div>
+            <div class="crop"><div class="lift"><i class="tail"></i><i class="whole"></i><div class="screen"><HowShot view={s.view} /></div></div></div>
+          </li>
+        ))}
+      </ol>
+    </div>
+
+    <div class="mt-10 flex justify-center">
+      <Button href={SITE.signupUrl}>Start {TRIAL_DAYS}-day free trial</Button>
+    </div>
+  </div>
+</section>
+
+<style>
+  .frame { container: how / inline-size; }
+  .sheet { --move: 620ms cubic-bezier(0.3, 0.9, 0.25, 1); display: grid; overflow: clip; border-radius: 24px; }
+  /* Only while a step opens or closes, so that resizing the window doesn't animate. */
+  .sheet[data-moving] :is(.step, .lift) { transition: translate var(--move), background-color 300ms ease; }
+  .sheet[data-moving] :global(.edge) { transition: translate var(--move), opacity 260ms ease; }
+  .sheet[data-moving] :is(.body, .tail, .whole) { transition: opacity 260ms ease; }
+
+  /* Brand colours only (tokens.css). Each step is a flat tint from Bubbly's ramp:
+     cyan, violet, lilac. What sits on them is the brand's ink throughout. */
+  .step-1 { --hue: var(--color-cyan); }
+  .step-2 { --hue: var(--color-violet); }
+  .step-3 { --hue: var(--color-lilac); }
+  .step {
+    --tone: var(--color-btn);
+    --tone-text: var(--color-ink);
+    --soft: #f4f3f9;
+    --tint: color-mix(in oklab, var(--hue) 32%, #fff);
+    --deep: color-mix(in oklab, var(--hue) 46%, #fff);
+  }
+
+  /* Stacked: a panel is 162px taller than what shows of it, and the next one
+     covers the rest. The open one shows it all; the other two give up 81px each. */
+  .step { position: relative; display: flex; flex-direction: column; margin-bottom: -162px; background: var(--tint); transition: background-color 300ms ease; will-change: translate; }
+  .sheet[data-opened='0'] .step-2 { translate: 0 162px; }
+  .sheet[data-opened='0'] .step-3 { translate: 0 81px; }
+  .sheet[data-opened='1'] .step-2 { translate: 0 -81px; }
+  .sheet[data-opened='1'] .step-3 { translate: 0 81px; }
+  .sheet[data-opened='2'] .step-2 { translate: 0 -81px; }
+  .sheet[data-opened='2'] .step-3 { translate: 0 -162px; }
+  .step[data-open] { background: var(--deep); }
+
+  .txt { padding: 24px 20px 24px; }
+  .no { display: grid; width: 30px; height: 30px; place-items: center; border-radius: 10px; background: var(--tone); font-size: 0.875rem; font-weight: 600; font-variant-numeric: tabular-nums; color: #fff; }
+  @media (hover: hover) and (pointer: fine) {
+    .step:hover { background: var(--deep); }
+  }
+
+  h3 { margin-top: 18px; font-size: 1.1875rem; font-weight: 600; line-height: 1.35; letter-spacing: -0.018em; }
+  h3 button { cursor: pointer; text-align: left; white-space: nowrap; }
+  /* The button covers its column, and so does its focus ring. */
+  h3 button::after { content: ''; position: absolute; inset: 0; z-index: 1; }
+  h3 button:focus-visible { outline: none; }
+  h3 button:focus-visible::after { border-radius: 24px; outline: 2px solid var(--color-ink); outline-offset: -5px; }
+
+  .body p { padding-top: 8px; font-size: 0.9688rem; line-height: 1.6; color: #47445a; }
+
+  .crop { position: relative; height: 394px; margin-inline: 20px; }
+  .lift { position: relative; }
+  .screen { position: relative; height: 374px; overflow: clip; border-radius: 14px; }
+  /* The card behind the screen: `whole` ends with it, `tail` runs off the bottom of the sheet. */
+  .tail, .whole { position: absolute; inset: 0; border-radius: 14px; background: #fff; box-shadow: 0 0 0 1px rgb(30 24 70 / 0.08), 0 14px 34px -8px rgb(30 24 70 / 0.16); }
+  .tail { display: none; }
+
+  @media (min-width: 1024px) {
+    /* Side by side: every panel is --open wide, and shows --vis of it. */
+    .sheet { --open: 50cqw; --third: 33.333cqw; --closed: 25cqw; }
+    @supports (width: round(1px, 1px)) {
+      /* Whole pixels, so the text is as sharp at rest as it is on the way. */
+      .sheet { --open: calc(100cqw - 2 * round(25cqw, 1px)); --third: round(33.333cqw, 1px); --closed: round(25cqw, 1px); }
+    }
+    .step { --vis: var(--third); --shift: calc(var(--vis) - var(--open) + 28px); grid-area: 1 / 1; width: var(--open); margin: 0; overflow: clip; }
+    .sheet[data-opened] .step { --vis: var(--closed); }
+    .sheet[data-opened] .step[data-open] { --vis: calc(var(--open)); --shift: 0px; }
+
+    .sheet .step-2 { translate: var(--third) 0; }
+    .sheet .step-3 { translate: calc(2 * var(--third)) 0; }
+    .sheet[data-opened='0'] .step-2 { translate: var(--open) 0; }
+    .sheet[data-opened='0'] .step-3 { translate: calc(var(--open) + var(--closed)) 0; }
+    .sheet[data-opened='1'] .step-2 { translate: var(--closed) 0; }
+    .sheet[data-opened='1'] .step-3 { translate: calc(var(--open) + var(--closed)) 0; }
+    .sheet[data-opened='2'] .step-2 { translate: var(--closed) 0; }
+    .sheet[data-opened='2'] .step-3 { translate: calc(2 * var(--closed)) 0; }
+    h3 button::after { right: auto; width: var(--vis); }
+
+    .txt { padding: 28px 28px 30px; }
+    .body p { width: calc(var(--third) - 56px); }
+    .sheet[data-opened] .step:not([data-open]) .body { opacity: 0; }
+
+    /* In a closed step the screen slides up over the text, by its height (--lift,
+       set by the script); the tail of its card is long enough to fill what that uncovers. */
+    .crop { flex: 1 0 402px; height: 402px; margin-inline: 28px; }
+    .lift { will-change: translate; }
+    .tail { display: block; bottom: -220px; }
+    .whole, .step[data-open] .tail { opacity: 0; }
+    .step[data-open] .whole { opacity: 1; }
+    .sheet[data-opened] .step:not([data-open]) .lift { translate: 0 calc(var(--lift, 0px) * -1); }
+  }
+</style>
+
+<script>
+  const sheet = document.querySelector<HTMLElement>('[data-how]');
+
+  if (sheet) {
+    const steps = [...sheet.querySelectorAll<HTMLElement>('[data-step]')];
+    const still = matchMedia('(prefers-reduced-motion: reduce)');
+    const shotOf = (step: HTMLElement) => step.querySelector<HTMLElement>('[data-shot]')!;
+
+    const MOVE = 620;
+
+    /** 'first' brings the screen in. 'again' leaves it in place and only replays what happens on it. */
+    const play = (step: HTMLElement, run: 'first' | 'again', at: string) => {
+      const shot = shotOf(step);
+      shot.removeAttribute('data-wait');
+      if (still.matches) return;
+      shot.style.setProperty('--at', at);
+      shot.removeAttribute('data-run');
+      void shot.offsetWidth; // so the animations start over
+      shot.dataset.run = run;
+    };
+
+    // How far a closed step's screen slides up: the height of its text.
+    const measure = () => {
+      for (const s of steps) s.style.setProperty('--lift', `${s.querySelector<HTMLElement>('.body')!.offsetHeight}px`);
+    };
+    new ResizeObserver(measure).observe(sheet);
+
+    let moving = 0;
+
+    steps.forEach((step, i) => {
+      step.querySelector('button')!.addEventListener('click', () => {
+        const open = !step.hasAttribute('data-open');
+        sheet.toggleAttribute('data-moving', true);
+        clearTimeout(moving);
+        moving = window.setTimeout(() => sheet.removeAttribute('data-moving'), MOVE + 80);
+        for (const s of steps) {
+          const on = open && s === step;
+          s.toggleAttribute('data-open', on);
+          s.querySelector('button')!.setAttribute('aria-pressed', String(on));
+        }
+        if (open) {
+          sheet.dataset.opened = String(i);
+          // Once the panels have settled.
+          play(step, shotOf(step).hasAttribute('data-wait') ? 'first' : 'again', `${MOVE + 60}ms`);
+        } else {
+          delete sheet.dataset.opened;
+        }
+      });
+    });
+
+    // Each screen plays when it comes into view: one after the other across a
+    // row, on its own when the steps are stacked. A screen already on show is left as it is.
+    const seen = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (!e.isIntersecting) continue;
+          const step = e.target as HTMLElement;
+          seen.unobserve(step);
+          if (shotOf(step).hasAttribute('data-wait')) play(step, 'first', matchMedia('(min-width: 1024px)').matches ? step.style.getPropertyValue('--at') : '0ms');
+        }
+      },
+      { threshold: 0.45 },
+    );
+    for (const step of steps) {
+      if (step.getBoundingClientRect().top < window.innerHeight) continue;
+      shotOf(step).toggleAttribute('data-wait', !still.matches);
+      seen.observe(step);
+    }
+  }
+</script>
