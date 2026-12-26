@@ -228,16 +228,6 @@ export function CatalogTab() {
                       </div>
                     </div>
                   );
-                if (i.connect === 'soon')
-                  return (
-                    <div key={i.id} className={cn(CARD, 'opacity-80')} aria-disabled="true">
-                      <CardHead i={i} />
-                      <div className="mt-auto flex items-center justify-between pt-3">
-                        <Badge tone="accent" dot>Coming soon</Badge>
-                        <span className="text-xs text-ink-faint">One-click connect is on its way</span>
-                      </div>
-                    </div>
-                  );
                 if (i.connect === 'shopify') return <ShopifyCard key={i.id} i={i} channels={(channels.data ?? []).filter(isShopifyChannel)} prefill={shop} />;
                 if (i.connect === 'whatsapp') return <WhatsAppCard key={i.id} i={i} channels={(channels.data ?? []).filter(isWhatsAppChannel)} />;
                 if (i.connect === 'discord')
@@ -299,7 +289,6 @@ function CardHead({ i }: { i: Integration }) {
       <div className="grid min-w-0 flex-1 gap-0.5">
         <span className="flex items-center gap-2 font-semibold text-ink">
           {i.name}
-          {i.teamSide && <Badge tone="outline" className="px-1.5 py-0 text-[0.65rem]">For your team</Badge>}
         </span>
         <span className="text-[0.8125rem] leading-snug text-ink-muted">{i.blurb}</span>
       </div>
@@ -480,7 +469,7 @@ function GuideSheet({ integration: i, onClose }: { integration?: Integration; on
       onOpenChange={(o) => !o && onClose()}
       width="lg"
       title={i ? `Connect ${i.name}` : ''}
-      description={i?.teamSide ? 'Bring escalations to your team, and send their replies back to the customer.' : `Customers on ${i?.name} talk to ${bot.name}. Your server sits in between and holds the key.`}
+      description={`Customers on ${i?.name} talk to ${bot.name}. Your server sits in between and holds the key.`}
     >
       {i && (
         <div className="grid gap-6">
@@ -524,7 +513,7 @@ function GuideSheet({ integration: i, onClose }: { integration?: Integration; on
             </div>
           )}
 
-          {!i.teamSide && (i.id === 'api' ? <ChatApiReference /> : <CustomerGuide />)}
+          {i.id === 'api' ? <ChatApiReference /> : <CustomerGuide />}
           <ol className="grid">
             <Step n={1} title={i.channelType ? 'Add the channel and issue its key' : 'Issue a chat key'} done={existing.length > 0 || issued}>
               {i.channelType && <GuideChannel integration={i} channels={ofType} value={channelId} onChange={setChannelId} />}
@@ -558,7 +547,7 @@ function GuideSheet({ integration: i, onClose }: { integration?: Integration; on
               </p>
             </Step>
 
-            <Step n={2} title={i.id === 'web' ? 'Add the route to your server' : i.widget ? 'Install the plugin' : i.teamSide ? `Set up ${i.name}` : `Receive ${i.name} messages`}>
+            <Step n={2} title={i.id === 'web' ? 'Add the route to your server' : i.widget ? 'Install the plugin' : `Receive ${i.name} messages`}>
               <ol className={cn('grid gap-1.5 text-[0.8125rem] text-ink-muted marker:text-ink-faint', steps.length > 1 && 'list-decimal pl-5')}>
                 {steps.map((s) => (
                   <li key={s}>{s}</li>
@@ -636,17 +625,9 @@ function GuideSheet({ integration: i, onClose }: { integration?: Integration; on
                 </p>
               </Step>
             ) : (
-              <Step n={3} title={i.teamSide ? 'Bring escalations to your team' : "Send your team's replies back"} done={Boolean(webhook.data?.enabled)}>
+              <Step n={3} title="Send your team's replies back" done={Boolean(webhook.data?.enabled)}>
                 <p className="text-[0.8125rem] text-ink-muted">
-                  {i.teamSide ? (
-                    <>
-                      When a ticket is escalated, Truplexy calls your webhook with <code className="text-xs">ticket.updated</code>. Verify the signature, then post it for your team.
-                    </>
-                  ) : (
-                    <>
-                      When someone replies from Tickets, Truplexy calls your webhook with <code className="text-xs">message.created</code>. Verify the signature, then deliver it.
-                    </>
-                  )}
+                  When someone replies from Tickets, Truplexy calls your webhook with <code className="text-xs">message.created</code>. Verify the signature, then deliver it.
                 </p>
                 {webhook.data ? (
                   <p className="flex items-center gap-2 text-[0.8125rem]">
@@ -674,7 +655,7 @@ function GuideSheet({ integration: i, onClose }: { integration?: Integration; on
             <Step n={i.id === 'web' ? 5 : 4} title="Try it">
               <ul className="grid gap-1.5 text-[0.8125rem] text-ink-muted">
                 <li className="flex gap-2"><CircleDot className="mt-0.5 size-3.5 shrink-0 text-accent" /> Send a message on {where}. The reply should arrive within a few seconds.</li>
-                {!i.teamSide && <li className="flex gap-2"><CircleDot className="mt-0.5 size-3.5 shrink-0 text-accent" /> For an identified visitor, open Customers and check the contact and conversation link. Any tickets should carry that customer too.</li>}
+                <li className="flex gap-2"><CircleDot className="mt-0.5 size-3.5 shrink-0 text-accent" /> For an identified visitor, open Customers and check the contact and conversation link. Any tickets should carry that customer too.</li>
                 <li className="flex gap-2"><CircleDot className="mt-0.5 size-3.5 shrink-0 text-accent" /> Ask for a person. The conversation shows up under Tickets → Handoffs.</li>
                 <li className="flex gap-2"><CircleDot className="mt-0.5 size-3.5 shrink-0 text-accent" /> Take it over and reply from the ticket. Your reply should appear on {where}.</li>
               </ul>

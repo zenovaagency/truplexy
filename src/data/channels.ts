@@ -12,7 +12,7 @@
  */
 export type ChannelStatus = 'live' | 'soon';
 
-export type ChannelGroup = 'messaging' | 'business' | 'internal' | 'developer';
+export type ChannelGroup = 'messaging' | 'business' | 'developer';
 
 export type ChannelId =
   | 'web'
@@ -25,10 +25,6 @@ export type ChannelId =
   | 'shopify'
   | 'woocommerce'
   | 'wordpress'
-  | 'hubspot'
-  | 'zendesk'
-  | 'slack'
-  | 'teams'
   | 'api'
   | 'webhooks'
   | 'custom';
@@ -61,7 +57,6 @@ export interface Channel {
 export const GROUP_LABEL: Record<ChannelGroup, string> = {
   messaging: 'Customer messaging',
   business: 'Business platforms',
-  internal: 'Internal collaboration',
   developer: 'Developer',
 };
 
@@ -82,13 +77,6 @@ export const CHANNELS: readonly Channel[] = [
   { id: 'shopify', name: 'Shopify', group: 'business', status: 'live', icon: '/brands/shopify.svg', color: INK, connect: true },
   { id: 'woocommerce', name: 'WooCommerce', group: 'business', status: 'live', icon: '/brands/woocommerce.svg', color: INK },
   { id: 'wordpress', name: 'WordPress', group: 'business', status: 'live', icon: '/brands/wordpress.svg', color: INK },
-  { id: 'hubspot', name: 'HubSpot', group: 'business', status: 'soon', icon: '/brands/hubspot.svg', color: INK, connect: true },
-  { id: 'zendesk', name: 'Zendesk', group: 'business', status: 'soon', icon: '/brands/zendesk.svg', color: INK, connect: true },
-
-  // Internal collaboration
-  { id: 'slack', name: 'Slack', group: 'internal', status: 'soon', icon: '/brands/slack.svg', color: INK, connect: true },
-  { id: 'teams', name: 'Microsoft Teams', group: 'internal', status: 'soon', icon: '/brands/microsoft-teams.svg', color: INK, connect: true },
-
   // Developer
   { id: 'api', name: 'REST API', group: 'developer', status: 'live', color: INK },
   { id: 'custom', name: 'Custom integrations', group: 'developer', status: 'live', color: INK, note: 'Built on the REST API' },

@@ -1,7 +1,4 @@
 import { SITE } from './site';
-import { channel, type ChannelId } from './channels';
-
-const isSoon = (id: ChannelId | string) => channel(id as ChannelId).status === 'soon';
 
 /**
  * Plans. `PLANS` feeds the plan cards on the home page and /pricing;
@@ -78,7 +75,6 @@ export const PLANS: Plan[] = [
     usage: { replies: '12,500', tickets: '3,000' },
     includes: 'Everything in Starter, plus',
     features: [
-      `HubSpot, Zendesk, Slack & Microsoft Teams${['hubspot', 'zendesk', 'slack', 'teams'].some(isSoon) ? ' (coming soon)' : ''}`,
       'Web search for your AI agent',
       'Full REST API & webhooks',
       'Priority support',
@@ -186,10 +182,6 @@ export const COMPARISON: { group: string; rows: CompareRow[] }[] = [
       { label: 'Shopify', values: all },
       { label: 'WooCommerce', values: all },
       { label: 'WordPress', values: all },
-      { label: 'HubSpot', values: proUp, soon: isSoon('hubspot') },
-      { label: 'Zendesk', values: proUp, soon: isSoon('zendesk') },
-      { label: 'Slack', values: proUp, soon: isSoon('slack') },
-      { label: 'Microsoft Teams', values: proUp, soon: isSoon('teams') },
     ],
   },
   {

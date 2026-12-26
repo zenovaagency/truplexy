@@ -100,7 +100,7 @@ A picture error happens before anything is stored or paid for, so there is nothi
 - The API finds a customer matching any supplied contact and adds missing contacts. Existing primary flags remain unchanged. At most one contact per type is primary; the first is primary when none is marked.
 - Contacts are unique within a bot. `CUSTOMER_CONFLICT` means the supplied contacts identify different customers; nothing changes. Resolve that conflict in the dashboard. `CUSTOMER_EXISTS` means another request claimed the contact; the client and language helpers retry once, then throw.
 - Store the returned `cus_…` ID on **new** conversations. Their tickets inherit the customer. Existing conversations cannot be relinked through this API. Identifying a customer does not authenticate them or authorize access to their other conversations.
-- Use sender/user IDs as contacts, and chat/thread/ticket IDs for routing. The guides namespace account-scoped Shopify, HubSpot and Zendesk identities with their account. Telegram group routing includes both chat and sender. Slack and Teams staff replies attach to an existing customer conversation.
+- Use sender/user IDs as contacts, and chat/thread/ticket IDs for routing. The guides namespace account-scoped Shopify identities with their account. Telegram group routing includes both chat and sender.
 
 An identified conversation must not silently become anonymous if customer saving fails. Calling `createConversation()` without a customer remains supported. A channel-bound key supplies the channel automatically; `channel_id` overrides it. An inactive bound channel disables every chat endpoint with `CHANNEL_DISABLED`. A chat key reaches chat API conversations for its bot, including those created using another key for that bot.
 

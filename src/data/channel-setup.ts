@@ -10,7 +10,7 @@
  */
 import type { OverviewId } from './channel-pages';
 
-export type LiveChannelId = Exclude<OverviewId, 'hubspot' | 'zendesk' | 'slack' | 'teams'>;
+export type LiveChannelId = OverviewId;
 
 export interface ChannelSetup {
   /** The question the page answers first, and its answer: complete on its own, in 40 to 60 words. */

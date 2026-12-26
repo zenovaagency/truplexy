@@ -34,10 +34,8 @@ describe('the "Copy for AI" guide: pictures', () => {
     expect(guide('telegram')).not.toMatch(/tpx_|whsec_[A-Za-z0-9]/);
   });
 
-  it('is left out for the website widget and for team-side integrations', () => {
+  it('is left out for the website widget', () => {
     const widget = INTEGRATIONS.find((i) => i.widget)!;
-    const team = INTEGRATIONS.find((i) => i.teamSide)!;
     expect(guide(widget.id)).not.toContain('Sending pictures');
-    expect(guide(team.id)).not.toContain('Sending pictures');
   });
 });

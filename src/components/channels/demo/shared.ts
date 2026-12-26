@@ -25,5 +25,3 @@ export const face = (name?: string) => (name ? portraitStyle(name.split(' · ')[
 
 export type SiteVariant = 'site' | 'shopify' | 'woocommerce' | 'wordpress';
 export type PhoneVariant = 'whatsapp' | 'telegram' | 'messenger' | 'instagram';
-export type TeamVariant = 'discord' | 'slack' | 'teams';
-export type HelpdeskVariant = 'zendesk' | 'hubspot';

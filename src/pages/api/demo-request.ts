@@ -11,8 +11,8 @@ import { SITE } from '../../data/site';
  *   website@truplexy.com; its domain must be verified in Resend). Reply-To is
  *   the visitor, so replying answers them. Plain text only.
  * - A webhook, when DEMO_REQUEST_WEBHOOK_URL is set: the request is posted as
- *   JSON with the text as `text` and as `content`, so a Slack incoming
- *   webhook, a Discord webhook, or a Zapier/Make catch hook all accept it.
+ *   JSON with the text as `text` and as `content`, so a Discord webhook
+ *   or a Zapier/Make catch hook accepts it.
  *
  * The request counts as sent when at least one target took it. With neither
  * configured the form tells visitors to email instead.

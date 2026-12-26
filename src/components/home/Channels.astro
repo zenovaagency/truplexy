@@ -8,7 +8,7 @@ import { channelHref } from '../../data/setup-guides';
 // Conversations arrive on the left; the systems Truplexy works with sit on
 // the right, beneath the capabilities that make up the layer itself.
 const left: ChannelGroup[] = ['messaging', 'developer'];
-const right: ChannelGroup[] = ['business', 'internal'];
+const right: ChannelGroup[] = ['business'];
 
 const core = [
   { icon: BookOpen, name: 'Knowledge', note: 'Your docs, policies and product info' },
@@ -177,7 +177,7 @@ const core = [
   .stage :global(.link.on .base) { stroke-width: 2.5; opacity: 1; }
   .stage :global(.link.on .base.dashed) { stroke: #8a63f5; stroke-width: 1.8; }
 
-  /* The narrow three-column width: room for "Microsoft Teams" beside its tag. */
+  /* The narrow three-column width: room for a long name beside its tag. */
   @media (min-width: 1024px) and (max-width: 1279px) {
     .row { gap: 8px; padding-right: 10px; }
     .row .soon-tag { padding-inline: 6px; letter-spacing: 0.03em; }

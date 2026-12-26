@@ -16,12 +16,6 @@ Truplexy works on website chat, WhatsApp, Messenger, Instagram, Telegram, Discor
 - Telegram: create a bot with @BotFather and point it at a webhook handler on your server.
 - Email: route your support address to an inbound mail webhook (Postmark, SendGrid, Mailgun or similar) and use a handler on your server. Email drafts answers to support emails.
 
-## Which integrations are coming soon?
-HubSpot, Zendesk, Slack and Microsoft Teams are coming soon. They are not available yet and cannot be connected today. The plan is for HubSpot and Zendesk to answer conversations and tickets, and for Slack and Teams to receive escalations so teammates can reply from the thread. The pricing page lists them under Pro and above.
-
-## Do customers need Slack or Teams?
-No. Customers stay on their own channel. Slack and Teams are planned only as places where your team sees escalations and answers them.
-
 ## Is there a REST API?
 Yes. Starter has a limited REST API and Pro and Enterprise have the full REST API. Webhooks are on Pro and Enterprise. See the developers article.
 
