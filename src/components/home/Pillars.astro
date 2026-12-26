@@ -7,8 +7,8 @@ import ChannelsScene from './features/ChannelsScene.astro';
 
 // The five things Truplexy combines, as a bento. Each card has its own scene
 // (background and looping illustration) in ./features, drawn on the page's
-// sample cast from demo.ts, so the stories match the hero and the handoff
-// section. FeatureCard.astro is the shell they share.
+// sample cast from demo.ts, so the stories match the hero. FeatureCard.astro
+// is the shell they share.
 ---
 
 <section id="features" class="section scroll-mt-[calc(var(--section-y)*-1)] bg-ground-white" aria-labelledby="pillars-title">
@@ -36,6 +36,7 @@ import ChannelsScene from './features/ChannelsScene.astro';
         body="Answers before work, after work and at weekends — including the hours your team is offline."
       />
       <HandoffScene
+        id="handoff"
         class="lg:col-span-4"
         delay={160}
         title="Smart human handoff"
