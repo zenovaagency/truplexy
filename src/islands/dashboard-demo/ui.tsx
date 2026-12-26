@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { cn } from '@/lib/utils';
-import { AVATAR_INK, avatarBackground, avatarSeed } from './avatar';
+import { portrait } from '@/data/people';
+import { AVATAR_INK, avatarBackground, avatarSeed } from '@/lib/avatar';
 
 /**
  * Small copies of the dashboard's primitives (dashboard/src/components/ui),
@@ -17,14 +18,16 @@ const initialsOf = (name: string) =>
     .join('')
     .toUpperCase();
 
+/** A demo person's photo; for anything else (the business), its letters. */
 export function Avatar({ name, size = 28, className }: { name: string; size?: number; className?: string }) {
+  const photo = portrait(name);
   return (
     <span
       className={cn('inline-grid shrink-0 select-none place-items-center rounded-full font-semibold', className)}
-      style={{ width: size, height: size, fontSize: Math.max(8, size * 0.38), color: AVATAR_INK, background: avatarBackground(avatarSeed(name)) }}
+      style={{ width: size, height: size, fontSize: Math.max(8, size * 0.38), color: AVATAR_INK, background: photo ?? avatarBackground(avatarSeed(name)) }}
       aria-hidden="true"
     >
-      {initialsOf(name)}
+      {!photo && initialsOf(name)}
     </span>
   );
 }

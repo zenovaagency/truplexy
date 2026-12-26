@@ -3,7 +3,7 @@ import { Image } from 'astro:assets';
 import { Check, CircleCheck, Headset, UserRound, X } from 'lucide-react';
 import bubbly from '../../assets/brand/bubbly-avatar.png';
 import { INBOX } from '../../data/demo';
-import { avatarBackground, avatarSeed, AVATAR_INK } from '../../islands/dashboard-demo/avatar';
+import { portraitStyle } from '../../data/people';
 
 // Human + AI, in two parts: one path that forks (Truplexy resolves it, or a
 // person joins and does), then the same moment with and without context, on
@@ -15,8 +15,6 @@ const reply = said('ai');
 const answer = said('agent');
 const agent = daniel.assignee!;
 
-const initials = (name: string) => name.split(' ').map((w) => w[0]).join('');
-const face = (name: string) => `background: ${avatarBackground(avatarSeed(name))}; color: ${AVATAR_INK}`;
 ---
 
 <section id="handoff" class="section scroll-mt-[calc(var(--section-y)*-1)] bg-ground-cream" aria-labelledby="handoff-title">
@@ -98,7 +96,7 @@ const face = (name: string) => `background: ${avatarBackground(avatarSeed(name))
           </div>
           <p class="joined"><span>{agent.split(' ')[0]} joined</span></p>
           <div class="turn">
-            <span class="face" style={face(agent)} aria-hidden="true">{initials(agent)}</span>
+            <span class="face" style={portraitStyle(agent)} aria-hidden="true"></span>
             <div class="bubble agent-says"><span class="by">{answer.author}</span>{answer.text}</div>
           </div>
         </div>
@@ -270,7 +268,7 @@ const face = (name: string) => `background: ${avatarBackground(avatarSeed(name))
   .ai-says { border-bottom-left-radius: 6px; background: #ecebfb; }
   .agent-says { border-bottom-left-radius: 6px; background: var(--color-human-soft); }
   .by { display: block; margin-bottom: 2px; font-size: 0.72rem; font-weight: 600; color: var(--color-ink-muted); }
-  .face { display: grid; flex: none; width: 28px; height: 28px; place-items: center; border-radius: 50%; font-size: 0.62rem; font-weight: 600; }
+  .face { flex: none; width: 28px; height: 28px; border-radius: 50%; }
 
   .joined { display: flex; align-items: center; gap: 12px; font-size: 0.75rem; font-weight: 600; color: var(--color-human); }
   .joined::before, .joined::after { content: ''; flex: 1; height: 1px; background: rgb(154 75 0 / 0.18); }

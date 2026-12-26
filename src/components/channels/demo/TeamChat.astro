@@ -3,7 +3,7 @@ import { getImage } from 'astro:assets';
 import { Bell, CircleCheck, Hash, MessageSquare, Plus, Reply, Search, SmilePlus, Users } from 'lucide-react';
 import bubbly from '../../../assets/brand/bubbly-avatar.png';
 import type { DemoLine, Scenario } from '../../../data/channel-demos';
-import { initials, times, type TeamVariant } from './shared';
+import { face, initials, times, type TeamVariant } from './shared';
 
 /**
  * A desktop workspace app. On Discord it's a private ticket in the store's server, where
@@ -38,6 +38,8 @@ const nameOf = (l: DemoLine) => {
   if (l.from === 'agent') return l.author ?? 'Teammate';
   return variant === 'discord' ? 'Loom & Lane' : (l.author ?? 'Truplexy');
 };
+/** The person behind a line, if it has a named one. */
+const personOf = (l: DemoLine) => (l.from === 'customer' ? demo.customer : l.from === 'agent' ? l.author : undefined);
 const tagOf = (l: DemoLine) => (l.from === 'ai' ? (variant === 'discord' ? 'BOT' : variant === 'slack' ? 'APP' : null) : null);
 const timeLabel = (t: string) => (variant === 'discord' ? `Today at ${t} AM` : `${t} AM`);
 ---
@@ -83,7 +85,7 @@ const timeLabel = (t: string) => (variant === 'discord' ? `Today at ${t} AM` : `
             <p class="tc-sys" data-line>{l.text}</p>
           ) : (
             <div class="tc-msg" data-line>
-              {l.from === 'ai' ? <img class="tc-ava tc-logo" src={logo.src} width="40" height="40" alt="" /> : <span class={`tc-ava from-${l.from}`} aria-hidden="true">{initials(l.from === 'agent' ? nameOf(l) : demo.customer)}</span>}
+              {l.from === 'ai' ? <img class="tc-ava tc-logo" src={logo.src} width="40" height="40" alt="" /> : <span class={`tc-ava from-${l.from}`} style={face(personOf(l))} aria-hidden="true">{!personOf(l) && initials(nameOf(l))}</span>}
               <div class="tc-msg-body">
                 <p class="tc-meta"><b>{nameOf(l)}</b>{tagOf(l) && <span class="tc-tag">{tagOf(l)}</span>}<span class="tc-time">{timeLabel(l.time)}</span></p>
                 <p class="tc-text whitespace-pre-line">{l.text}</p>
@@ -107,7 +109,7 @@ const timeLabel = (t: string) => (variant === 'discord' ? `Today at ${t} AM` : `
                 <p class="tc-context" data-line><CircleCheck size={14} aria-hidden="true" />{l.text}</p>
               ) : (
                 <div class="tc-msg tc-reply" data-line>
-                  <span class={`tc-ava from-${l.from}`} aria-hidden="true">{initials(nameOf(l))}</span>
+                  <span class={`tc-ava from-${l.from}`} style={face(personOf(l))} aria-hidden="true">{!personOf(l) && initials(nameOf(l))}</span>
                   <div class="tc-msg-body">
                     <p class="tc-meta"><b>{nameOf(l)}</b><span class="tc-time">{timeLabel(l.time)}</span></p>
                     <p class="tc-text whitespace-pre-line">{l.text}</p>

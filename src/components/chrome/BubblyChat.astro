@@ -3,10 +3,11 @@
  * The site's own chat: Bubbly floats in the corner and opens the real
  * Truplexy widget, in demo mode (canned replies, nothing leaves the page).
  *
- * The SDK is imported from source on first intent (hover, focus or tap), so
- * pages pay nothing for it until someone reaches for the chat. Its own
- * launcher is hidden: Bubbly is the launcher, and makes way for the panel
- * while it is open. A small nudge introduces it once per session.
+ * The SDK is imported from source once the page has loaded and is idle (or on
+ * hover, focus or tap, if sooner), so the look set in the dashboard is there
+ * before the first open. Its own launcher is hidden: Bubbly is the launcher,
+ * and makes way for the panel while it is open. A small nudge introduces it
+ * once per session.
  *
  * Live or demo: when TRUPLEXY_CHAT_KEY is set (server env, see
  * src/pages/api/truplexy.ts) the widget talks to that bot through
@@ -165,6 +166,8 @@ const live = Boolean(process.env.TRUPLEXY_CHAT_KEY ?? import.meta.env.TRUPLEXY_C
 </style>
 
 <script>
+  import type { TruplexyChatElement } from '../../../sdk/packages/web/src/index';
+
   const root = document.querySelector<HTMLElement>('[data-bubbly-chat]');
   const launch = root?.querySelector<HTMLButtonElement>('[data-launch]');
   const live = root?.hasAttribute('data-live') ?? false;
@@ -191,12 +194,13 @@ const live = Boolean(process.env.TRUPLEXY_CHAT_KEY ?? import.meta.env.TRUPLEXY_C
     markSeen();
   };
 
-  let chat: HTMLElement | null = null;
-  let loading: Promise<{ open(): void; close(): void } | undefined> | null = null;
+  let chat: TruplexyChatElement | null = null;
+  let loading: Promise<TruplexyChatElement> | null = null;
+  let ready: Promise<void> | undefined;
 
   function load() {
-    loading ??= import('../../../sdk/packages/web/src/index').then(({ truplexy }) => {
-      chat = document.createElement('truplexy-chat');
+    loading ??= import('../../../sdk/packages/web/src/index').then(() => {
+      chat = document.createElement('truplexy-chat') as TruplexyChatElement;
       chat.setAttribute('data-site-chat', '');
       if (live) {
         // A real bot. Only the endpoint is set here: the title, greeting, suggestions, picture, colour,
@@ -222,9 +226,28 @@ const live = Boolean(process.env.TRUPLEXY_CHAT_KEY ?? import.meta.env.TRUPLEXY_C
         requestAnimationFrame(() => launch?.focus({ preventScroll: true }));
       });
       document.body.append(chat);
-      return truplexy;
+      // Counted from here, once: a look that never comes holds back at most the first open.
+      ready = dressed(chat);
+      return chat;
     });
+    // A failed download is tried again on the next click.
+    loading.catch(() => (loading = null));
     return loading;
+  }
+
+  /** Resolves once the look set in the dashboard has arrived, so the window never opens in the default one. Not for long: without it, the chat still works. */
+  function dressed(el: TruplexyChatElement) {
+    const client = el.client;
+    if (!live || !client || client.getState().profile) return;
+    return new Promise<void>((resolve) => {
+      const done = () => {
+        clearTimeout(timer);
+        stop();
+        resolve();
+      };
+      const timer = setTimeout(done, 1200);
+      const stop = client.subscribe((s) => s.profile && done());
+    });
   }
 
   // Tucked away while the hero's own Bubbly is on screen (never while the chat is open).
@@ -246,14 +269,20 @@ const live = Boolean(process.env.TRUPLEXY_CHAT_KEY ?? import.meta.env.TRUPLEXY_C
   }
 
   if (root && launch) {
-    // Load on intent, so the first tap opens instantly.
-    for (const type of ['pointerenter', 'focus', 'touchstart'] as const) launch.addEventListener(type, () => void load(), { once: true, passive: true });
+    // Ready before the first tap: once the page has loaded, or on intent if that comes sooner.
+    const preload = () => void load().catch(() => {});
+    const whenIdle = () => ('requestIdleCallback' in window ? requestIdleCallback(preload, { timeout: 3000 }) : setTimeout(preload, 300));
+    if (document.readyState === 'complete') whenIdle();
+    else window.addEventListener('load', whenIdle, { once: true });
+    for (const type of ['pointerenter', 'focus', 'touchstart'] as const) launch.addEventListener(type, preload, { once: true, passive: true });
 
     launch.addEventListener('click', async () => {
       hideNudge();
-      const api = await load();
-      if (launch.getAttribute('aria-expanded') === 'true') api?.close();
-      else api?.open();
+      const el = await load().catch(() => null);
+      if (!el) return;
+      if (isOpen()) return el.close();
+      await ready;
+      el.open();
     });
 
     const heroStage = document.querySelector('[data-hero-stage]');
