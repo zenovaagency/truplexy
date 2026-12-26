@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { AVATAR_INK, AVATAR_PALETTES, avatarBackground, avatarSeed } from './avatar';
+import { AVATAR_INK, AVATAR_TINTS, avatarBackground, avatarSeed } from './avatar';
 
 const luminance = (hex: string) => {
   const [r, g, b] = [1, 3, 5].map((i) => {
@@ -24,15 +24,13 @@ describe('generated avatar backgrounds', () => {
     expect(avatarSeed(null, null)).toBe('?');
   });
 
-  it('differ for anagrams and spread over the palettes', () => {
+  it('differ for anagrams and use every tint', () => {
     expect(avatarBackground('amy')).not.toBe(avatarBackground('may'));
-    const seeds = Array.from({ length: 200 }, (_, i) => `person ${i}`);
-    expect(new Set(seeds.map(avatarBackground)).size).toBeGreaterThan(190);
-    const bases = new Set(seeds.map((s) => avatarBackground(s).split('linear-gradient(')[1]!.replace(/^\d+deg, /, '')));
-    expect(bases.size).toBe(AVATAR_PALETTES.length);
+    const seen = new Set(Array.from({ length: 200 }, (_, i) => avatarBackground(`person ${i}`)));
+    expect(seen.size).toBe(Object.keys(AVATAR_TINTS).length);
   });
 
-  it('keep the letters readable on every palette colour', () => {
-    for (const c of AVATAR_PALETTES.flat()) expect(contrast(c, AVATAR_INK), c).toBeGreaterThanOrEqual(4.5);
+  it('keep the letters readable on every tint', () => {
+    for (const c of Object.values(AVATAR_TINTS).flat()) expect(contrast(c, AVATAR_INK), c).toBeGreaterThanOrEqual(4.5);
   });
 });

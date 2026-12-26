@@ -97,13 +97,14 @@
   }
 
   /* The highlight in the homepage headline ("24/7"): the aurora's blue, violet
-     and pink, deep enough to read (3.7:1 or more on the aurora). */
+     and pink, kept light on purpose (about 2:1 on the aurora, so for this one
+     large, bold figure only). */
   .hero-mark {
     white-space: nowrap;
     /* The tight tracking would cut off the last figure. */
     padding-right: 0.07em;
     margin-right: -0.07em;
-    background: linear-gradient(95deg, #2360e0, #7838e0 52%, #c22a7c);
+    background: linear-gradient(95deg, #5b9bff, #a880ff 52%, #f272b0);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;

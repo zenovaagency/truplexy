@@ -2,7 +2,7 @@
 import FeatureCard, { type Props } from '../FeatureCard.astro';
 import ChannelIcon from '../../ui/ChannelIcon';
 import { INBOX, type InboxThread } from '../../../data/demo';
-import { avatarBackground, avatarSeed, AVATAR_INK } from '../../../islands/dashboard-demo/avatar';
+import { portraitStyle } from '../../../data/people';
 
 /**
  * One inbox: the hero dashboard's tickets arrive at the top, one at a time,
@@ -18,7 +18,6 @@ const status = (t: InboxThread) => {
   if (t.escalation === 'taken_over' && t.assignee) return { label: `With ${t.assignee.split(' ')[0]}`, tone: 'bg-ai-soft text-ai' };
   return { label: 'Handled by AI', tone: 'bg-live-soft text-live' };
 };
-const initials = (name: string) => name.split(' ').map((w) => w[0]).join('');
 ---
 
 <FeatureCard layout="side" {...Astro.props as Props}>
@@ -36,7 +35,7 @@ const initials = (name: string) => name.split(' ').map((w) => w[0]).join('');
         return (
           <li class="row">
             <span class="face">
-              <span class="letters" style={`background: ${avatarBackground(avatarSeed(t.name))}; color: ${AVATAR_INK}`}>{initials(t.name)}</span>
+              <span class="person" style={portraitStyle(t.name)}></span>
               <span class="via"><ChannelIcon id={t.channel} size={11} strokeWidth={2.4} /></span>
             </span>
             <span class="min-w-0 flex-1">
@@ -87,7 +86,7 @@ const initials = (name: string) => name.split(' ').map((w) => w[0]).join('');
     box-shadow: 0 1px 2px rgb(10 70 70 / 0.05), 0 6px 16px rgb(10 70 70 / 0.07);
   }
   .face { position: relative; flex: none; }
-  .letters { display: grid; width: 32px; height: 32px; place-items: center; border-radius: 50%; font-size: 0.68rem; font-weight: 600; }
+  .person { display: block; width: 32px; height: 32px; border-radius: 50%; }
   .via { position: absolute; right: -5px; bottom: -3px; display: grid; width: 18px; height: 18px; place-items: center; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px rgb(40 32 100 / 0.08); }
 
   @media (prefers-reduced-motion: no-preference) {

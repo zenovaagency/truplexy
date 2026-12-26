@@ -1,7 +1,7 @@
 ---
 import { Archive, ArrowLeft, Forward, Reply, Star, Trash2 } from 'lucide-react';
 import type { Scenario } from '../../../data/channel-demos';
-import { initials, times } from './shared';
+import { face, times } from './shared';
 import { getImage } from 'astro:assets';
 import bubbly from '../../../assets/brand/bubbly-avatar.png';
 
@@ -31,8 +31,8 @@ const avatar = await getImage({ src: bubbly, width: 72, format: 'webp' });
         <p class="ml-event" data-line>{l.text}</p>
       ) : (
         <article class="ml-msg" data-line>
-          {l.from === 'ai' ? <img class="ml-ava" src={avatar.src} width="36" height="36" alt="" /> : <span class={`ml-ava ${l.from === 'customer' ? 'is-me' : ''}`} aria-hidden="true">
-            {initials(l.from === 'customer' ? demo.customer : l.author ?? 'Team')}
+          {l.from === 'ai' ? <img class="ml-ava" src={avatar.src} width="36" height="36" alt="" /> : <span class="ml-ava" style={face(l.from === 'customer' ? demo.customer : l.author)} aria-hidden="true">
+            {l.from !== 'customer' && !l.author && 'T'}
           </span>}
           <div class="ml-main">
             <p class="ml-from">
@@ -126,7 +126,6 @@ const avatar = await getImage({ src: bubbly, width: 72, format: 'webp' });
     font-weight: 700;
   }
   img.ml-ava { object-fit: cover; }
-  .ml-ava.is-me { background: #7b1fa2; }
   .ml-main { min-width: 0; flex: 1; }
   .ml-from { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; }
   .ml-addr { font-size: 12px; color: #5f6368; }

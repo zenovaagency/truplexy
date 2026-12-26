@@ -4,7 +4,7 @@ import { Check, Headset } from 'lucide-react';
 import FeatureCard, { type Props } from '../FeatureCard.astro';
 import bubbly from '../../../assets/brand/bubbly-avatar.png';
 import { DAY, INBOX } from '../../../data/demo';
-import { avatarBackground, avatarSeed, AVATAR_INK } from '../../../islands/dashboard-demo/avatar';
+import { portraitStyle } from '../../../data/people';
 
 /**
  * Smart human handoff: Bubbly passes what it knows to Priya, one piece at a
@@ -14,7 +14,6 @@ import { avatarBackground, avatarSeed, AVATAR_INK } from '../../../islands/dashb
 const handoff = DAY.find((d) => d.id === 'handoff')!;
 const packet = ['Intent', 'Previous actions', 'Suggested next step'].map((label) => handoff.packet!.find((p) => p.label === label)!);
 const agent = INBOX.find((t) => t.id === 'daniel')!.assignee!;
-const initials = agent.split(' ').map((w) => w[0]).join('');
 const author = handoff.messages.find((m) => m.from === 'agent')!.author!;
 ---
 
@@ -32,7 +31,7 @@ const author = handoff.messages.find((m) => m.from === 'agent')!.author!;
         {packet.map((_, i) => <circle class={`spark spark-${i}`} cx="80" cy="8" r="4.5" fill="#e8743b" stroke="#fff" stroke-width="2" />)}
       </svg>
       <span class="who">
-        <span class="agent" style={`background: ${avatarBackground(avatarSeed(agent))}; color: ${AVATAR_INK}`}>{initials}</span>
+        <span class="agent" style={portraitStyle(agent)}></span>
         <span class="badge"><Headset size={11} strokeWidth={2.4} aria-hidden="true" /></span>
       </span>
     </div>
@@ -77,7 +76,7 @@ const author = handoff.messages.find((m) => m.from === 'agent')!.author!;
   .pair { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; }
   .pair > svg { flex: 0 1 150px; height: auto; margin-top: -14px; overflow: visible; }
   .who { position: relative; flex: none; border-radius: 50%; box-shadow: 0 0 0 4px rgb(255 255 255 / 0.9), var(--shadow-md); }
-  .agent { display: grid; width: 52px; height: 52px; place-items: center; border-radius: 50%; font-size: 1rem; font-weight: 600; }
+  .agent { display: block; width: 52px; height: 52px; border-radius: 50%; }
   .badge {
     position: absolute;
     right: -5px;

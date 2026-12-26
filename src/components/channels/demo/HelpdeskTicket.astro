@@ -1,7 +1,7 @@
 ---
 import { ArrowRightLeft, Inbox, Mail, Search, Tag, UserRound } from 'lucide-react';
 import type { Scenario } from '../../../data/channel-demos';
-import { initials, times, type HelpdeskVariant } from './shared';
+import { face, times, type HelpdeskVariant } from './shared';
 import { getImage } from 'astro:assets';
 import bubbly from '../../../assets/brand/bubbly-avatar.png';
 
@@ -78,7 +78,7 @@ const avatar = await getImage({ src: bubbly, width: 72, format: 'webp' });
             <p class="hd-event" data-line><ArrowRightLeft size={13} aria-hidden="true" />{l.text}</p>
           ) : (
             <article class={`hd-msg from-${l.from}`} data-line>
-              {l.from === 'ai' ? <img class="hd-ava" src={avatar.src} width="32" height="32" alt="" /> : <span class="hd-ava" aria-hidden="true">{initials(l.from === 'customer' ? demo.customer : l.author ?? 'Team')}</span>}
+              {l.from === 'ai' ? <img class="hd-ava" src={avatar.src} width="32" height="32" alt="" /> : <span class="hd-ava" style={face(l.from === 'customer' ? demo.customer : l.author)} aria-hidden="true">{l.from !== 'customer' && !l.author && 'T'}</span>}
               <div class="hd-body">
                 <p class="hd-meta">
                   <b>{l.from === 'customer' ? demo.customer : l.from === 'agent' ? l.author : SUPPORT}</b>
