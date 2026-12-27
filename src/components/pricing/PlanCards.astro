@@ -1,5 +1,5 @@
 ---
-import { Check, Sparkles } from 'lucide-react';
+import { Check } from 'lucide-react';
 import Button from '../ui/Button.astro';
 import { PLANS, USAGE_TERMS, YEARLY_SAVING, signupAttrs, type Billing } from '../../data/pricing';
 
@@ -60,7 +60,7 @@ const BILLING = [
 const shape =
   'inline-flex h-9 items-center justify-center gap-2 whitespace-nowrap rounded-full px-4 text-[0.875rem] font-semibold';
 const option = `btn ${shape} border-0 text-ink-muted [--btn-lift:0px] aria-[pressed=false]:hover:bg-surface-2 aria-[pressed=false]:hover:text-ink`;
-const badge = 'chip save-chip bg-live-soft !px-2 !py-0.5 text-[0.72rem] font-semibold text-live';
+const badge = 'chip save-chip !px-2 !py-0.5 text-[0.72rem] font-semibold';
 ---
 
 <div class="group/pricing" data-billing="monthly" data-plan-cards>
@@ -113,10 +113,7 @@ const badge = 'chip save-chip bg-live-soft !px-2 !py-0.5 text-[0.72rem] font-sem
         <div class="flex items-center justify-between gap-3">
           <h3 class="text-xl font-semibold tracking-tight">{plan.name}</h3>
           {plan.featured && (
-            <span class="plan-pill chip">
-              <Sparkles size={12} strokeWidth={2.4} aria-hidden="true" />
-              Most popular
-            </span>
+            <span class="plan-pill chip">Most popular</span>
           )}
         </div>
         <p class="mt-2 text-[0.95rem] leading-relaxed text-ink-muted">{plan.blurb}</p>
@@ -238,14 +235,15 @@ const badge = 'chip save-chip bg-live-soft !px-2 !py-0.5 text-[0.72rem] font-sem
     top: 0;
     left: 50%;
     translate: -50% -50%;
-    gap: 0.35rem;
     padding: 0.3rem 0.8rem;
-    background: var(--color-ink);
+    background: linear-gradient(135deg, var(--color-ai), var(--color-indigo));
     color: #fff;
     font-size: 0.72rem;
     font-weight: 700;
     letter-spacing: 0.02em;
-    box-shadow: var(--shadow-sm);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.25),
+      0 6px 16px -4px color-mix(in oklab, var(--color-indigo) 55%, transparent);
   }
 
   /* Toggle thumb. The script measures the pressed button into --l/--t/--r/--b;
@@ -257,6 +255,17 @@ const badge = 'chip save-chip bg-live-soft !px-2 !py-0.5 text-[0.72rem] font-sem
 
   [data-billing-thumb][data-ready] {
     transition: clip-path 500ms var(--ease-out-expo);
+  }
+
+  /* "Save 20%": violet on the toggle, translucent white on the inked thumb. */
+  .save-chip {
+    background: var(--color-accent-soft);
+    color: var(--color-ai);
+  }
+
+  [data-billing-thumb] .save-chip {
+    background: rgb(255 255 255 / 0.18);
+    color: #fff;
   }
 
   /* Pops each time Yearly is picked: the animation only exists in that state,
