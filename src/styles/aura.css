@@ -256,7 +256,7 @@
     font-size: 0.875rem;
   }
 
-  /* Channel pills under the CTA: white capsules with a hairline edge, each a
+  /* Channel pills (/channels): white capsules with a hairline edge, each a
      link. On hover the pill rises a little and takes a wash of its channel's
      colour (--tint, set inline). */
   .logo-chip {
@@ -286,8 +286,6 @@
       box-shadow 300ms var(--ease-out-expo);
   }
   .logo-chip:focus-visible { border-radius: 999px; }
-  .logo-chip-all { padding-inline: 1rem 0.85rem; background-color: transparent; }
-  .logo-chip-all svg { transition: transform 300ms var(--ease-out-expo); }
   @media (hover: hover) and (pointer: fine) {
     .logo-chip:hover {
       transform: translateY(-2px);
@@ -298,7 +296,6 @@
         0 1px 2px rgb(40 32 100 / 0.06),
         0 12px 22px -10px color-mix(in oklab, var(--tint) 45%, transparent);
     }
-    .logo-chip-all:hover svg { transform: translateX(3px); }
   }
   /* Phones: small enough for three in a row. */
   @media (max-width: 639px) {
