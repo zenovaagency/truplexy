@@ -1,34 +1,13 @@
 ---
-import { ArrowRight } from 'lucide-react';
 import Button from '../ui/Button.astro';
-import ChannelIcon from '../ui/ChannelIcon';
 import DashboardDemo from '../../islands/dashboard-demo/DashboardDemo';
 import HeroAurora from './HeroAurora.astro';
 import { SITE } from '../../data/site';
-import { channel, isLive, type ChannelId } from '../../data/channels';
-import { channelHref } from '../../data/setup-guides';
-
-// Channel pills: each links to its channel's page, and the last one to the full
-// list. Names and links come from the registry, and a channel that is not live
-// is left out. `tint` colours the pill on hover, never its text.
-//
-// One icon style: every pill carries a full-colour mark. ChannelIcon has the
-// brand logos; it draws website chat and email as outline glyphs, so here chat
-// uses a brand file (public/brands) and email a coloured tile drawn below.
-const PILLS: { id: ChannelId; tint: string }[] = [
-  { id: 'web', tint: '#2f7bff' },
-  { id: 'whatsapp', tint: '#25d366' },
-  { id: 'messenger', tint: '#8a3cff' },
-  { id: 'instagram', tint: '#e8408a' },
-  { id: 'discord', tint: '#5865f2' },
-  { id: 'email', tint: '#3b8df5' },
-];
-const pills = PILLS.filter((p) => isLive(p.id));
 ---
 
-<!-- First screen: the headline, one call to action, the channels as a row of
-     linked pills, then the product card. Centred. The parts rise in one after
-     another (.hero-in, .hero-fade in aura.css). -->
+<!-- First screen: the headline, one call to action, then the product card.
+     Centred. The parts rise in one after another (.hero-in, .hero-fade in
+     aura.css). -->
 <section class="hero relative isolate overflow-hidden bg-paper">
   <div class="aura" aria-hidden="true"></div>
 
@@ -47,37 +26,9 @@ const pills = PILLS.filter((p) => isLive(p.id));
       <Button href="/pricing" variant="ghost" arrow={false} class="btn-hero-2">Pricing</Button>
     </div>
 
-    <div class="hero-in mt-8 flex flex-col items-center gap-4 sm:mt-10" style="--d:210ms">
-      <p class="text-balance text-[0.8125rem] text-ink-muted">Works with the channels your customers already use. Nothing new for them to install.</p>
-      <ul class="flex max-w-[920px] flex-wrap items-center justify-center gap-1.5 sm:gap-2">
-        {pills.map(({ id, tint }) => (
-          <li>
-            <a href={channelHref(id)} class="logo-chip" style={`--tint:${tint}`}>
-              {id === 'web' ? (
-                <img src="/brands/chatbot.svg" width="17" height="17" alt="" decoding="async" />
-              ) : id === 'email' ? (
-                <svg width="17" height="17" viewBox="0 0 16 16" aria-hidden="true">
-                  <defs><linearGradient id="chip-mail" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5db2ff" /><stop offset="1" stop-color="#2f6df0" /></linearGradient></defs>
-                  <rect width="16" height="16" rx="4.5" fill="url(#chip-mail)" />
-                  <rect x="3" y="4.6" width="10" height="6.8" rx="1.5" fill="#fff" />
-                  <path d="M3.9 6.1 8 9l4.1-2.9" fill="none" stroke="#3b7df5" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" />
-                </svg>
-              ) : (
-                <ChannelIcon id={id} size={17} />
-              )}
-              {channel(id).name}
-            </a>
-          </li>
-        ))}
-        <li>
-          <a href="/channels" class="logo-chip logo-chip-all">All channels <ArrowRight size={14} strokeWidth={2.2} aria-hidden="true" /></a>
-        </li>
-      </ul>
-    </div>
-
     <!-- The island draws the window and the caption; the aurora is passed in
          because it lies behind the window alone. -->
-    <div class="mt-8 w-full sm:mt-10">
+    <div class="mt-10 w-full sm:mt-14">
       <DashboardDemo client:load fade><HeroAurora /></DashboardDemo>
     </div>
   </div>
