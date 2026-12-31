@@ -109,7 +109,7 @@ const hasPixel = Boolean(
     </div>
 
     <div class="mt-10 flex flex-col gap-3 border-t border-white/10 pt-5 text-[0.82rem] text-white/60 md:flex-row md:items-center md:justify-between">
-      <p>© {year} {SITE.name}. All rights reserved.</p>
+      <p>© <span data-year>{year}</span> {SITE.name}. All rights reserved.</p>
       <nav aria-label="Legal">
         <ul class="flex flex-wrap gap-x-5 gap-y-1">
           {LEGAL_PAGES.map((page) => <li><a href={page.href} class={link}>{page.label}</a></li>)}
@@ -277,7 +277,13 @@ const hasPixel = Boolean(
   const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const fine = window.matchMedia('(pointer: fine)').matches;
 
+  // The page is built ahead of time, so the year in the HTML is the build's.
+  // Read it again in the browser, so New Year needs no redeploy.
+  const currentYear = () => new Date().getFullYear();
+
   if (footer) {
+    footer.querySelector('[data-year]')!.textContent = String(currentYear());
+
     const lockup = footer.querySelector<HTMLElement>('.lockup')!;
     const mark = lockup.querySelector<SVGGElement>('[data-lockup] g')!;
     const bars = [...lockup.querySelectorAll<SVGPathElement>('[data-bar]')];
